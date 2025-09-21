@@ -1,4 +1,4 @@
-package com.bank.online_web_bank.dto.respone;
+package com.bank.online_web_bank.dto.response;
 
 import lombok.Data;
 import lombok.Builder;

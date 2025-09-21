@@ -1,4 +1,4 @@
-package com.bank.online_web_bank.dto.respone;
+package com.bank.online_web_bank.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;

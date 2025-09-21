@@ -1,9 +1,9 @@
 package com.bank.online_web_bank.mapper;
 
 import com.bank.online_web_bank.dto.request.UserRegistrationRequest;
+import com.bank.online_web_bank.dto.response.LoginResponse;
+import com.bank.online_web_bank.dto.response.UserResponse;
 import com.bank.online_web_bank.dto.request.UpdateProfileRequest;
-import com.bank.online_web_bank.dto.respone.LoginResponsed;
-import com.bank.online_web_bank.dto.respone.UserResponse;
 import com.bank.online_web_bank.entity.User;
 import com.bank.online_web_bank.enums.UserRole;
 import com.bank.online_web_bank.enums.UserStatus;
@@ -93,12 +93,12 @@ public class UserMapper {
     }
     
     // User entity → LoginResponse (user info part)
-    public static LoginResponsed toLoginResponse(User user, String sessionId, String token) {
+    public static LoginResponse toLoginResponse(User user, String sessionId, String token) {
         if (user == null) {
             return null;
         }
         
-        return LoginResponsed.builder()
+        return LoginResponse.builder()
                 .userId(user.getUserId())
                 .firstName(user.getFirstName())
                 .lastName(user.getLastName())
@@ -106,16 +106,63 @@ public class UserMapper {
                 .role(user.getRole())
                 .status(user.getStatus())
                 .sessionId(sessionId)
-                .token(token)
                 .loginTime(LocalDateTime.now())
                 .twoFactorEnabled(user.getTwoFactorEnabled())
                 .requiresPasswordChange(false) // Set based on business logic
                 .build();
     }
     
-    // Overloaded method without token
-    public static LoginResponsed toLoginResponse(User user, String sessionId) {
-        return toLoginResponse(user, sessionId, null);
+    // User entity → LoginResponse (session-based)
+    public static LoginResponse toLoginResponse(User user, String sessionId) {
+        if (user == null) {
+            return null;
+        }
+        
+        LocalDateTime loginTime = LocalDateTime.now();
+        LocalDateTime sessionExpiry = loginTime.plusMinutes(30); // Default 30 minutes
+        
+        return LoginResponse.builder()
+                .userId(user.getUserId())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .email(user.getEmail())
+                .role(user.getRole())
+                .status(user.getStatus())
+                .sessionId(sessionId)
+                .loginTime(loginTime)
+                .sessionExpiresAt(sessionExpiry)
+                .twoFactorEnabled(user.getTwoFactorEnabled())
+                .requiresPasswordChange(false) // Set based on business logic
+                .sessionTimeoutMinutes(30)
+                .rememberMe(false)
+                .build();
+    }
+    
+    // Overloaded method with remember me and custom timeout
+    public static LoginResponse toLoginResponse(User user, String sessionId, boolean rememberMe, int timeoutMinutes) {
+        if (user == null) {
+            return null;
+        }
+        
+        LocalDateTime loginTime = LocalDateTime.now();
+        int actualTimeout = rememberMe ? (7 * 24 * 60) : timeoutMinutes; // 7 days if remember me
+        LocalDateTime sessionExpiry = loginTime.plusMinutes(actualTimeout);
+        
+        return LoginResponse.builder()
+                .userId(user.getUserId())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .email(user.getEmail())
+                .role(user.getRole())
+                .status(user.getStatus())
+                .sessionId(sessionId)
+                .loginTime(loginTime)
+                .sessionExpiresAt(sessionExpiry)
+                .twoFactorEnabled(user.getTwoFactorEnabled())
+                .requiresPasswordChange(false)
+                .sessionTimeoutMinutes(actualTimeout)
+                .rememberMe(rememberMe)
+                .build();
     }
     
     // Helper method for staff registration validation
@@ -192,5 +239,33 @@ public class UserMapper {
                 .isStaff(user.isStaff())
                 .createdAt(user.getCreatedAt())
                 .build();
+    }
+    public static boolean isValidUserRegistration(UserRegistrationRequest request) {
+    if (request == null) {
+        return false;
+    }
+    
+    // Basic validation
+    if (!hasValidNameFormat(request)) {
+        return false;
+    }
+    
+    // Sri Lankan specific validation
+    return isValidForSriLankanBanking(request);
+    }
+
+    // Helper method for name validation
+    private static boolean hasValidNameFormat(UserRegistrationRequest request) {
+        return request.getFirstName() != null && 
+            request.getLastName() != null &&
+            request.getFirstName().trim().length() > 0 &&
+            request.getLastName().trim().length() > 0;
+    }
+
+    // Helper method for Sri Lankan banking validation
+    private static boolean isValidForSriLankanBanking(UserRegistrationRequest request) {
+        // Add your Sri Lankan specific validation logic
+        return request.getNicPassport() != null && 
+            request.getNicPassport().matches("^[0-9]{9}[vVxX]$|^[0-9]{12}$"); // NIC format
     }
 }

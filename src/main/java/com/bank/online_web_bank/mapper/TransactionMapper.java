@@ -1,7 +1,7 @@
 package com.bank.online_web_bank.mapper;
 
-import com.bank.online_web_bank.dto.respone.TransactionResponse;
 import com.bank.online_web_bank.entity.Transaction;
+import com.bank.online_web_bank.dto.response.TransactionResponse;
 import com.bank.online_web_bank.entity.LoanTransaction;
 import com.bank.online_web_bank.enums.TransactionStatus;
 import com.bank.online_web_bank.enums.TransactionType;

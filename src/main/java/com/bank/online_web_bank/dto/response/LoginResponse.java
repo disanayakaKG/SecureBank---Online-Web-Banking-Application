@@ -1,4 +1,4 @@
-package com.bank.online_web_bank.dto.respone;
+package com.bank.online_web_bank.dto.response;
 
 import lombok.Data;
 import lombok.Builder;
@@ -12,12 +12,16 @@ import com.bank.online_web_bank.enums.UserStatus;
 
 import java.time.LocalDateTime;
 
+/**
+ * LoginResponse - Session-based login response DTO
+ * Based on User entity with HTTP session information
+ */
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class LoginResponsed {
+public class LoginResponse {
     
     // Basic user information
     private Long userId;
@@ -27,22 +31,35 @@ public class LoginResponsed {
     private UserRole role;
     private UserStatus status;
     
-    // Session information
+    // Session information (HTTP sessions)
     private String sessionId;
-    private String token; // JWT token if using JWT
     
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime loginTime;
+    
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime sessionExpiresAt;
     
     // Security flags
     private Boolean twoFactorEnabled;
     private Boolean requiresPasswordChange;
     
+    // Session management
+    private Integer sessionTimeoutMinutes;
+    private Boolean rememberMe;
+    
+    // Add this constructor if it doesn't exist
+    public LoginResponse(String sessionId, Long userId, String email) {
+    this.sessionId = sessionId;
+    this.userId = userId;
+    this.email = email;
+    }
+
     // Helper methods for display
     public String getFullName() {
         return firstName + " " + lastName;
     }
-    
+
     public String getRoleDisplayName() {
         return role != null ? role.getDisplayName() : "Unknown";
     }

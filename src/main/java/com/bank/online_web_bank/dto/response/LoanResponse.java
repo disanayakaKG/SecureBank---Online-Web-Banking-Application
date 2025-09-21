@@ -1,4 +1,4 @@
-package com.bank.online_web_bank.dto.respone;
+package com.bank.online_web_bank.dto.response;
 
 import lombok.Data;
 import lombok.Builder;
@@ -73,6 +73,7 @@ public class LoanResponse {
     private LocalDateTime createdAt;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updatedAt;
+    
     
     // Helper methods for display formatting
     public String getFormattedPrincipalAmount() {

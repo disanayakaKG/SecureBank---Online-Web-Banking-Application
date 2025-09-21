@@ -2,7 +2,7 @@ package com.bank.online_web_bank.mapper;
 
 import com.bank.online_web_bank.dto.request.CreateLoanProductRequest;
 import com.bank.online_web_bank.dto.request.UpdateLoanProductRequest;
-import com.bank.online_web_bank.dto.respone.LoanProductResponse;
+import com.bank.online_web_bank.dto.response.LoanProductResponse;
 import com.bank.online_web_bank.entity.LoanProduct;
 
 /**

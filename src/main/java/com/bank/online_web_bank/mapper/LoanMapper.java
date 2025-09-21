@@ -1,8 +1,8 @@
 package com.bank.online_web_bank.mapper;
 
 import com.bank.online_web_bank.dto.request.LoanApplicationRequest;
-import com.bank.online_web_bank.dto.respone.LoanResponse;
-import com.bank.online_web_bank.dto.respone.LoanSummaryResponse;
+import com.bank.online_web_bank.dto.response.LoanResponse;
+import com.bank.online_web_bank.dto.response.LoanSummaryResponse;
 import com.bank.online_web_bank.entity.Loan;
 import com.bank.online_web_bank.entity.LoanProduct;
 import com.bank.online_web_bank.entity.User;

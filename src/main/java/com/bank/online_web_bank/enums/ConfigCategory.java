@@ -3,9 +3,14 @@ package com.bank.online_web_bank.enums;
 public enum ConfigCategory {
     BANKING("Banking Operations"),
     SECURITY("Security Settings"),
-    NOTIFICATION("Notification Settings"),
-    COMPLIANCE("Compliance & Regulatory"),
-    SYSTEM("Technical System Settings");
+    INTEREST_RATES("Interest Rates"),
+    TRANSACTION_LIMITS("Transaction Limits"),
+    FEES_AND_CHARGES("Fees and Charges"),
+    LOAN_POLICIES("Loan Policies"),
+    SYSTEM_SETTINGS("System Settings"),
+    NOTIFICATION_SETTINGS("Notification Settings"),
+    COMPLIANCE("Compliance and Regulatory"),
+    GENERAL("General Settings");
 
     private final String displayName;
 
@@ -17,35 +22,27 @@ public enum ConfigCategory {
         return displayName;
     }
 
-    public boolean isBanking() {
-        return this == BANKING;
+    public boolean isBankingRelated() {
+        return this == BANKING || this == INTEREST_RATES || this == TRANSACTION_LIMITS || this == LOAN_POLICIES;
     }
 
-    public boolean isSecurity() {
-        return this == SECURITY;
+    public boolean isSecurityRelated() {
+        return this == SECURITY || this == COMPLIANCE;
     }
 
-    public boolean isNotification() {
-        return this == NOTIFICATION;
+    public boolean isSystemRelated() {
+        return this == SYSTEM_SETTINGS || this == NOTIFICATION_SETTINGS;
     }
 
-    public boolean isCompliance() {
-        return this == COMPLIANCE;
+    public boolean isFinancialRelated() {
+        return this == INTEREST_RATES || this == FEES_AND_CHARGES || this == TRANSACTION_LIMITS;
     }
 
-    public boolean isSystem() {
-        return this == SYSTEM;
+    public boolean requiresManagerApproval() {
+        return this == INTEREST_RATES || this == LOAN_POLICIES || this == SECURITY || this == COMPLIANCE;
     }
 
-    public boolean requiresHighPrivilege() {
-        return this == SECURITY || this == COMPLIANCE || this == SYSTEM;
-    }
-
-    public boolean affectsCustomerExperience() {
-        return this == BANKING || this == NOTIFICATION;
-    }
-
-    public boolean requiresSystemRestart() {
-        return this == SYSTEM;
+    public boolean isCustomerVisible() {
+        return this == INTEREST_RATES || this == FEES_AND_CHARGES || this == GENERAL;
     }
 }

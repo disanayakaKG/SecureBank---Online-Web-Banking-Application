@@ -2,7 +2,7 @@ package com.bank.online_web_bank.mapper;
 
 import com.bank.online_web_bank.dto.request.AddBeneficiaryRequest;
 import com.bank.online_web_bank.dto.request.UpdateBeneficiaryRequest;
-import com.bank.online_web_bank.dto.respone.BeneficiaryResponse;
+import com.bank.online_web_bank.dto.response.BeneficiaryResponse;
 import com.bank.online_web_bank.entity.Beneficiary;
 import com.bank.online_web_bank.entity.User;
 import com.bank.online_web_bank.enums.BeneficiaryStatus;
