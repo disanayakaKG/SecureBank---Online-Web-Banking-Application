@@ -76,6 +76,9 @@ public class User {
 
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
+
+    @Column(name = "deleted_by_id")
+    private Long deletedById;
     
 
     public String getFullName() {
