@@ -13,12 +13,12 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "loans", 
-       indexes = {
-           @Index(name = "idx_loan_number", columnList = "loanNumber"),
-           @Index(name = "idx_customer_id", columnList = "customerId"),
-           @Index(name = "idx_loan_status", columnList = "status"),
-           @Index(name = "idx_loan_type", columnList = "loanType")
-       })
+    indexes = {
+        @Index(name = "idx_loan_number", columnList = "loanNumber"),
+        @Index(name = "idx_customer_id", columnList = "customerId"),
+        @Index(name = "idx_loan_status", columnList = "status"),
+        @Index(name = "idx_loan_type", columnList = "loanType")
+    })
 @Data
 @Builder
 @NoArgsConstructor
@@ -112,62 +112,86 @@ public class Loan {
     
     // Business methods
     public boolean isPending() {
-        return status == LoanStatus.PENDING;
+     return status == LoanStatus.PENDING;
     }
     
     public boolean isApproved() {
-        return status == LoanStatus.APPROVED;
+     return status == LoanStatus.APPROVED;
     }
     
     public boolean isActive() {
-        return status == LoanStatus.ACTIVE;
+     return status == LoanStatus.ACTIVE;
     }
     
     public boolean isCompleted() {
-        return status == LoanStatus.COMPLETED;
+     return status == LoanStatus.COMPLETED;
     }
     
     public boolean canBeDisbursed() {
-        return status == LoanStatus.APPROVED;
+     return status == LoanStatus.APPROVED;
     }
     
     public boolean requiresPayments() {
-        return status == LoanStatus.ACTIVE;
+     return status == LoanStatus.ACTIVE;
     }
     
     public void approve(Long approvedBy) {
-        this.status = LoanStatus.APPROVED;
-        this.approvedById = approvedBy;
-        this.approvedAt = LocalDateTime.now();
-        this.rejectionReason = null;
+     this.status = LoanStatus.APPROVED;
+     this.approvedById = approvedBy;
+     this.approvedAt = LocalDateTime.now();
+     this.rejectionReason = null;
     }
     
     public void reject(String reason) {
-        this.status = LoanStatus.REJECTED;
-        this.rejectionReason = reason;
+     this.status = LoanStatus.REJECTED;
+     this.rejectionReason = reason;
     }
     
     public void activate() {
-        this.status = LoanStatus.ACTIVE;
-        this.disbursedAt = LocalDate.now();
+     this.status = LoanStatus.ACTIVE;
+     this.disbursedAt = LocalDate.now();
     }
     
     public void recordPayment(BigDecimal amount) {
-        this.remainingBalance = this.remainingBalance.subtract(amount);
-        this.lastPaymentDate = LocalDate.now();
-        this.paymentsMade++;
-        
-        // Calculate next EMI date
-        this.nextEmiDate = LocalDate.now().plusMonths(1);
-        
-        // Check if loan is completed
-        if (this.remainingBalance.compareTo(BigDecimal.ZERO) <= 0) {
-            this.status = LoanStatus.COMPLETED;
-        }
+     this.remainingBalance = this.remainingBalance.subtract(amount);
+     this.lastPaymentDate = LocalDate.now();
+     this.paymentsMade++;
+     
+     // Calculate next EMI date
+     this.nextEmiDate = LocalDate.now().plusMonths(1);
+     
+     // Check if loan is completed
+     if (this.remainingBalance.compareTo(BigDecimal.ZERO) <= 0) {
+         this.status = LoanStatus.COMPLETED;
+     }
     }
 
     public void setDisbursedAt(LocalDateTime disbursementDateTime) {
-        this.disbursedAt = disbursementDateTime.toLocalDate();
-        this.status = LoanStatus.ACTIVE;
+     this.disbursedAt = disbursementDateTime.toLocalDate();
+     this.status = LoanStatus.ACTIVE;
+    }
+
+    public String getLoanReference() {
+     return this.loanNumber;
+    }
+
+    public BigDecimal getRequestedAmount() {
+     return this.principalAmount;
+    }
+
+    public LocalDateTime getApplicationDate() {
+     return this.createdAt;
+    }
+
+    public BigDecimal getApprovedAmount() {
+     return this.principalAmount;
+    }
+
+    public Integer getTermMonths() {
+     return this.tenureMonths;
+    }
+
+    public BigDecimal getMonthlyPayment() {
+     return this.emiAmount;
     }
 }

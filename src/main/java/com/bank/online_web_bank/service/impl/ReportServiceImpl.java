@@ -485,8 +485,6 @@ public class ReportServiceImpl implements ReportService {
     @Override
     public Map<String, Object> generateNewCustomerReport(LocalDate startDate, LocalDate endDate) {
         try {
-            LocalDateTime start = startDate.atStartOfDay();
-            LocalDateTime end = endDate.atTime(23, 59, 59);
             
             Map<String, Object> report = new HashMap<>();
             report.put("reportType", "NEW_CUSTOMERS");
