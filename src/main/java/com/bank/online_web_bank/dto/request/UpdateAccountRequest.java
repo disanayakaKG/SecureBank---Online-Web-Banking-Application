@@ -64,25 +64,10 @@ public class UpdateAccountRequest {
                (jointHolderEmail != null && !jointHolderEmail.trim().isEmpty()) ||
                (jointHolderPhone != null && !jointHolderPhone.trim().isEmpty());
     }
-    
-    public boolean hasUpdateReason() {
-        return updateReason != null && !updateReason.trim().isEmpty();
-    }
+
     
     public boolean hasAnyUpdate() {
         return hasContactUpdate() || hasEmailUpdate() || hasBranchUpdate() || 
                hasAlertPreferenceUpdate() || hasJointHolderUpdate();
-    }
-    
-    public String getNormalizedPhone() {
-        if (contactNumber == null) return null;
-        String phone = contactNumber.trim().replaceAll("[^0-9+]", "");
-        return phone.startsWith("+94") ? phone : "+94" + phone.replaceFirst("^0", "");
-    }
-    
-    public String getNormalizedJointHolderPhone() {
-        if (jointHolderPhone == null) return null;
-        String phone = jointHolderPhone.trim().replaceAll("[^0-9+]", "");
-        return phone.startsWith("+94") ? phone : "+94" + phone.replaceFirst("^0", "");
     }
 }
