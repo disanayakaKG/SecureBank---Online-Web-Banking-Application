@@ -1,5 +1,6 @@
 package com.bank.online_web_bank.dto.response;
 
+import com.bank.online_web_bank.entity.KYCDocument;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;

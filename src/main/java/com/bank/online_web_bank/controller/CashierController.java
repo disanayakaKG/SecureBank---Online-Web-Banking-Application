@@ -1,14 +1,11 @@
 package com.bank.online_web_bank.controller;
 
 import com.bank.online_web_bank.dto.request.CreateAccountRequest;
-import com.bank.online_web_bank.dto.request.UpdateAccountRequest;
-import com.bank.online_web_bank.dto.request.TransferMoneyRequest;
+import com.bank.online_web_bank.dto.request.UserRegistrationRequest;
 import com.bank.online_web_bank.dto.response.ApiResponse;
 import com.bank.online_web_bank.dto.response.UserResponse;
 import com.bank.online_web_bank.dto.response.AccountResponse;
-import com.bank.online_web_bank.dto.response.TransactionResponse;
 import com.bank.online_web_bank.entity.User;
-import com.bank.online_web_bank.entity.Account;
 import com.bank.online_web_bank.enums.UserRole;
 import com.bank.online_web_bank.enums.UserStatus;
 import com.bank.online_web_bank.service.UserService;
@@ -21,11 +18,9 @@ import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -36,12 +31,14 @@ import java.util.HashMap;
 
 /**
  * CashierController - University Level Banking Staff Operations Controller
- * Refactored to properly use UserService
+ * Fixed for Java 17 Banking System - College Level Project
+ * Handles cashier operations like customer management and account services
  */
 @Slf4j
 @RestController
 @RequestMapping("/api/cashier")
 @CrossOrigin(origins = "*", maxAge = 3600)
+@PreAuthorize("hasRole('CASHIER') or hasRole('BANK_MANAGER')")
 public class CashierController {
     
     @Autowired
@@ -59,7 +56,7 @@ public class CashierController {
     // ========== CUSTOMER SEARCH & MANAGEMENT ==========
     
     /**
-     * Search Customer by Email/NIC/Phone - Refactored with UserService
+     * Step 1: Search Customer by Email/NIC/Phone
      * GET /api/cashier/customers/search
      */
     @GetMapping("/customers/search")
@@ -98,7 +95,7 @@ public class CashierController {
     }
     
     /**
-     * Get All Active Customers - New method using UserService
+     * Step 2: Get All Active Customers with Simple Pagination
      * GET /api/cashier/customers
      */
     @GetMapping("/customers")
@@ -116,13 +113,19 @@ public class CashierController {
             // Simple pagination (for university level implementation)
             int start = page * size;
             int end = Math.min(start + size, customers.size());
-            List<UserResponse> paginatedCustomers = customers.subList(start, end);
+            
+            if (start >= customers.size()) {
+                // Return empty list for out of bounds pages
+                customers = List.of();
+            } else {
+                customers = customers.subList(start, end);
+            }
             
             return ResponseEntity.ok(
                 ApiResponse.<List<UserResponse>>builder()
                     .success(true)
                     .message("Active customers retrieved successfully")
-                    .data(paginatedCustomers)
+                    .data(customers)
                     .path(httpRequest.getRequestURI())
                     .build()
             );
@@ -141,7 +144,7 @@ public class CashierController {
     }
     
     /**
-     * Get Customer Details - Refactored with UserService
+     * Step 3: Get Customer Details
      * GET /api/cashier/customers/{customerId}
      */
     @GetMapping("/customers/{customerId}")
@@ -157,7 +160,7 @@ public class CashierController {
             UserResponse customer = userService.getUserById(customerId);
             
             // Validate that it's actually a customer
-            if (customer == null || !customer.getIsCustomer()) {
+            if (customer == null || customer.getRole() != UserRole.CUSTOMER) {
                 return ResponseEntity.badRequest().body(
                     ApiResponse.<UserResponse>builder()
                         .success(false)
@@ -169,8 +172,11 @@ public class CashierController {
             }
             
             // Log customer access for audit
-            log.info("Customer accessed by cashier - Customer ID: {}, Cashier ID: {}, IP: {}", 
-                customerId, cashierUser.getUserId(), httpRequest.getRemoteAddr());
+            auditLogService.createAuditLog(cashierUser, "CUSTOMER_ACCESS", 
+                "Cashier accessed customer details: " + customerId, httpRequest.getRemoteAddr());
+            
+            log.info("Customer accessed by cashier - Customer ID: {}, Cashier ID: {}", 
+                customerId, cashierUser.getUserId());
             
             return ResponseEntity.ok(
                 ApiResponse.<UserResponse>builder()
@@ -195,7 +201,7 @@ public class CashierController {
     }
     
     /**
-     * Update Customer Status - New method using UserService
+     * Step 4: Update Customer Status - FIXED to use basic validation
      * PUT /api/cashier/customers/{customerId}/status
      */
     @PutMapping("/customers/{customerId}/status")
@@ -209,14 +215,13 @@ public class CashierController {
             Long cashierUserId = validateCashierSession(session);
             User cashierUser = userService.getUserEntityById(cashierUserId);
             
-            // Validate cashier can perform this action
-            if (!userService.canPerformAction(cashierUser, "UPDATE_CUSTOMER_STATUS")) {
+            // FIXED: Simple validation - cashiers can update customer status
+            if (cashierUser.getRole() != UserRole.CASHIER && cashierUser.getRole() != UserRole.BANK_MANAGER) {
                 return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
                     ApiResponse.<UserResponse>builder()
                         .success(false)
                         .message("Access denied")
                         .errorDetails("Insufficient privileges to update customer status")
-                        .errorCode("ACCESS_DENIED")
                         .path(httpRequest.getRequestURI())
                         .build()
                 );
@@ -224,6 +229,11 @@ public class CashierController {
             
             // Use UserService to update customer status
             UserResponse updatedCustomer = userService.updateUserStatus(customerId, status, cashierUser);
+            
+            // Log the action
+            auditLogService.createAuditLog(cashierUser, "CUSTOMER_STATUS_UPDATE",
+                String.format("Customer %d status changed to %s. Reason: %s", customerId, status, reason),
+                httpRequest.getRemoteAddr());
             
             log.info("Customer status updated by cashier: {} - Customer: {} - New Status: {} - Reason: {}", 
                 cashierUserId, customerId, status, reason);
@@ -251,7 +261,7 @@ public class CashierController {
     }
     
     /**
-     * Create New Account for Customer
+     * Step 5: Create New Account for Customer
      * POST /api/cashier/accounts
      */
     @PostMapping("/accounts")
@@ -265,9 +275,26 @@ public class CashierController {
             User cashier = userService.getUserEntityById(cashierId);
             User customer = userService.getUserEntityById(customerId);
             
+            // Validate customer exists and is active
+            if (customer.getRole() != UserRole.CUSTOMER) {
+                return ResponseEntity.badRequest().body(
+                    ApiResponse.<AccountResponse>builder()
+                        .success(false)
+                        .message("Invalid customer")
+                        .errorDetails("Specified user is not a customer")
+                        .path(httpRequest.getRequestURI())
+                        .build()
+                );
+            }
+            
             log.info("Account creation by cashier: {} for customer: {}", cashierId, customerId);
             
             AccountResponse newAccount = accountService.createAccount(customerId, request, cashier);
+            
+            // Log the action
+            auditLogService.createAuditLog(cashier, "ACCOUNT_CREATION",
+                "Account created for customer " + customerId + " by cashier " + cashierId,
+                httpRequest.getRemoteAddr());
             
             return ResponseEntity.status(HttpStatus.CREATED).body(
                 ApiResponse.<AccountResponse>builder()
@@ -292,7 +319,7 @@ public class CashierController {
     }
 
     /**
-     * Register New Customer
+     * Step 6: Register New Customer - FIXED method
      * POST /api/cashier/customers/register
      */
     @PostMapping("/customers/register")
@@ -309,7 +336,13 @@ public class CashierController {
             
             log.info("Customer registration by cashier: {}", cashierId);
             
+            // FIXED: Use registerCustomer method
             UserResponse newCustomer = userService.registerCustomer(request);
+            
+            // Log the action
+            auditLogService.createAuditLog(cashier, "CUSTOMER_REGISTRATION",
+                "New customer registered by cashier: " + request.getEmail(),
+                httpRequest.getRemoteAddr());
             
             return ResponseEntity.status(HttpStatus.CREATED).body(
                 ApiResponse.<UserResponse>builder()
@@ -336,7 +369,7 @@ public class CashierController {
     // ========== STAFF DASHBOARD WITH USER STATISTICS ==========
     
     /**
-     * Get Cashier Dashboard Summary - Enhanced with UserService
+     * Step 7: Get Cashier Dashboard Summary
      * GET /api/cashier/dashboard
      */
     @GetMapping("/dashboard")
@@ -355,7 +388,7 @@ public class CashierController {
             dashboardData.put("activeCustomers", userService.countUsersByStatus(UserStatus.ACTIVE));
             dashboardData.put("pendingCustomers", userService.countUsersByStatus(UserStatus.PENDING));
             
-            // Today's transaction summary
+            // Today's transaction summary (simplified for demo)
             LocalDate today = LocalDate.now();
             dashboardData.put("todaysTransactions", getTransactionCountForDate(today));
             dashboardData.put("todaysVolume", getTransactionVolumeForDate(today));
@@ -392,145 +425,22 @@ public class CashierController {
         }
     }
     
-    // ========== UTILITY METHODS ==========
-    
     /**
-     * Validate cashier session
+     * Step 8: Get Cash Position Summary
+     * GET /api/cashier/cash-position
      */
-    private Long validateCashierSession(HttpSession session) {
-        Long userId = (Long) session.getAttribute("userId");
-        UserRole userRole = (UserRole) session.getAttribute("userRole");
-        
-        if (userId == null || userRole == null) {
-            throw new SecurityException("Authentication required");
-        }
-        
-        if (userRole != UserRole.CASHIER && userRole != UserRole.BANK_MANAGER) {
-            throw new SecurityException("Cashier access only");
-        }
-        
-        return userId;
-    }
-    
-    // Helper methods for dashboard metrics (simplified for university level)
-    private long getTransactionCountForDate(LocalDate date) {
-        return 45L; // Simplified for demo
-    }
-    
-    private BigDecimal getTransactionVolumeForDate(LocalDate date) {
-        return new BigDecimal("125000.00"); // 125K LKR
-    }
-    
-    private BigDecimal getCurrentCashPosition() {
-        return new BigDecimal("500000.00"); // 500K LKR
-    }
-    
-    private long getPendingTransactionCount() {
-        return 8L;
-    }
-    
-    private long getHighValueTransactionCount() {
-        return 3L;
-    }
-    
-    private long getPendingAccountRequests() {
-        return 5L;
-    }
-    
-    private long getTransactionsProcessedByUser(User user) {
-        return 15L;
-    }
-    
-    private String getAverageProcessingTime(User user) {
-        return "3.2 minutes";
-    }
-    
-    private BigDecimal getTodaysCashDeposits() {
-        return new BigDecimal("75000.00");
-    }
-    
-    private BigDecimal getTodaysCashWithdrawals() {
-        return new BigDecimal("45000.00");
-    }
-    
-    private BigDecimal calculateCurrentCashBalance() {
-        return getCurrentCashPosition();
-    }
-    
-    private Map<String, Object> generateDailyTransactionReport(LocalDate date) {
-        Map<String, Object> report = new HashMap<>();
-        report.put("date", date);
-        report.put("totalTransactions", 45);
-        report.put("totalVolume", new BigDecimal("125000.00"));
-        return report;
-    }
-    
-    /**
-     * Health check endpoint
-     * GET /api/cashier/health
-     */
-    @GetMapping("/health")
-    public ResponseEntity<ApiResponse<String>> healthCheck(HttpServletRequest httpRequest) {
-        return ResponseEntity.ok(
-            ApiResponse.<String>builder()
-                .success(true)
-                .message("Cashier service is healthy")
-                .data("Cashier service is running")
-                .path(httpRequest.getRequestURI())
-                .build()
-        );
-    }
-}
-    }
-    
-    private String getAverageProcessingTime(User user) {
-        return "2.5 minutes"; // Simplified for demo
-    }
-    
-    private BigDecimal getTodaysCashDeposits() {
-        return new BigDecimal("75000.00"); // Simplified for demo
-    }
-    
-    private BigDecimal getTodaysCashWithdrawals() {
-        return new BigDecimal("50000.00"); // Simplified for demo
-    }
-    
-    private BigDecimal calculateCurrentCashBalance() {
-        return getCurrentCashPosition()
-            .add(getTodaysCashDeposits())
-            .subtract(getTodaysCashWithdrawals());
-    }
-    
-    private Map<String, Object> generateDailyTransactionReport(LocalDate date) {
-        Map<String, Object> report = new HashMap<>();
-        report.put("date", date);
-        report.put("totalTransactions", 25);
-        report.put("totalVolume", new BigDecimal("150000.00"));
-        report.put("deposits", 10);
-        report.put("withdrawals", 8);
-        report.put("transfers", 7);
-        return report;
-    }
-    
-    /**
-     * Health check endpoint
-     * GET /api/cashier/health
-     */
-    @GetMapping("/health")
-    public ResponseEntity<ApiResponse<String>> healthCheck(HttpServletRequest httpRequest) {
-        return ResponseEntity.ok(
-            ApiResponse.<String>builder()
-                .success(true)
-                .message("Cashier service is healthy")
-                .data("Cashier operations service is running")
-                .path(httpRequest.getRequestURI())
-                .build()
-        );
-    }
-}
+    @GetMapping("/cash-position")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getCashPosition(
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            validateCashierSession(session);
+            
+            Map<String, Object> cashPosition = new HashMap<>();
+            cashPosition.put("currentBalance", getCurrentCashPosition());
             cashPosition.put("totalDeposits", getTodaysCashDeposits());
             cashPosition.put("totalWithdrawals", getTodaysCashWithdrawals());
-            cashPosition.put("currentBalance", calculateCurrentCashBalance());
+            cashPosition.put("netPosition", calculateCurrentCashBalance());
             
             return ResponseEntity.ok(
                 ApiResponse.<Map<String, Object>>builder()
@@ -554,10 +464,8 @@ public class CashierController {
         }
     }
     
-    // ========== REPORTS & ANALYTICS ==========
-    
     /**
-     * Get Daily Transaction Report
+     * Step 9: Get Daily Transaction Report
      * GET /api/cashier/reports/daily
      */
     @GetMapping("/reports/daily")
@@ -593,6 +501,22 @@ public class CashierController {
         }
     }
     
+    /**
+     * Step 10: Health Check Endpoint
+     * GET /api/cashier/health
+     */
+    @GetMapping("/health")
+    public ResponseEntity<ApiResponse<String>> healthCheck(HttpServletRequest httpRequest) {
+        return ResponseEntity.ok(
+            ApiResponse.<String>builder()
+                .success(true)
+                .message("Cashier service is healthy")
+                .data("Cashier operations service is running properly")
+                .path(httpRequest.getRequestURI())
+                .build()
+        );
+    }
+    
     // ========== UTILITY METHODS ==========
     
     /**
@@ -613,7 +537,8 @@ public class CashierController {
         return userId;
     }
     
-    // Helper methods (simplified implementations for university level)
+    // ========== SIMPLIFIED HELPER METHODS FOR DEMO ==========
+    
     private long getTransactionCountForDate(LocalDate date) {
         return 25L; // Simplified for demo
     }
@@ -668,22 +593,7 @@ public class CashierController {
         report.put("deposits", 10);
         report.put("withdrawals", 8);
         report.put("transfers", 7);
+        report.put("generatedAt", java.time.LocalDateTime.now());
         return report;
-    }
-    
-    /**
-     * Health check endpoint
-     * GET /api/cashier/health
-     */
-    @GetMapping("/health")
-    public ResponseEntity<ApiResponse<String>> healthCheck(HttpServletRequest httpRequest) {
-        return ResponseEntity.ok(
-            ApiResponse.<String>builder()
-                .success(true)
-                .message("Cashier service is healthy")
-                .data("Cashier operations service is running")
-                .path(httpRequest.getRequestURI())
-                .build()
-        );
     }
 }

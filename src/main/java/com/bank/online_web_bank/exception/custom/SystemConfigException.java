@@ -1,9 +1,5 @@
 package com.bank.online_web_bank.exception.custom;
 
-/**
- * SystemConfigException - Custom exception for system configuration operations
- * University Level Implementation for Sri Lankan banking system
- */
 public class SystemConfigException extends RuntimeException {
     
     private static final long serialVersionUID = 1L;

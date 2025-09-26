@@ -207,4 +207,6 @@ public interface SupportTicketService {
      * Get available support staff for assignment
      */
     List<User> getAvailableSupportStaff();
+
+    Page<SupportTicket> getAllTickets(Pageable pageable);
 }

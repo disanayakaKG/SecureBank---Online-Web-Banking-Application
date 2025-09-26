@@ -12,10 +12,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * SystemConfigMapper - Simple mapper for system configuration operations
- * University Level Implementation for Sri Lankan banking system
- */
 public class SystemConfigMapper {
     
     // CreateSystemConfigRequest → SystemConfig entity

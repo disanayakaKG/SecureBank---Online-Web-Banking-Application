@@ -68,4 +68,5 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
        @Query("SELECT u FROM User u WHERE u.isSoftDeleted = false AND u.role = :role")
        List<User> findActiveUsersByRole(@Param("role") UserRole role);
+       List<User> findByRoleAndStatus(UserRole role, UserStatus status);
 }

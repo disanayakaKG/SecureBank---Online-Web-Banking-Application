@@ -396,4 +396,31 @@ public class UserServiceImpl implements UserService {
             System.err.println("❌ Error creating default admin: " + e.getMessage());
         }
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<UserResponse> findByRoleAndStatus(UserRole role, UserStatus status) {
+        List<User> users = userRepository.findByRoleAndStatus(role, status);
+        return users.stream()
+                .map(UserMapper::toResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<UserResponse> findUserByRole(UserRole role) {
+        List<User> users = userRepository.findByRole(role);
+        return users.stream()
+                .map(UserMapper::toResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<UserResponse> findUserByStatus(UserStatus status) {
+        List<User> users = userRepository.findByStatus(status);
+        return users.stream()
+                .map(UserMapper::toResponse)
+                .collect(Collectors.toList());
+    }
 }

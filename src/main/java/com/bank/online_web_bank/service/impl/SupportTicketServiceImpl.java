@@ -758,4 +758,14 @@ public class SupportTicketServiceImpl implements SupportTicketService {
             return new ArrayList<>();
         }
     }
+
+    @Override
+    public Page<SupportTicket> getAllTickets(Pageable pageable) {
+        try {
+            return supportTicketRepository.findAll(pageable);
+        } catch (Exception e) {
+            log.error("Error retrieving all tickets: {}", e.getMessage());
+            throw new SupportTicketException("Failed to retrieve support tickets", e);
+        }
+    }
 }

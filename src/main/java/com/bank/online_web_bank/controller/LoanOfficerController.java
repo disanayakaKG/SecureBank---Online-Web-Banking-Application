@@ -5,13 +5,10 @@ import com.bank.online_web_bank.dto.request.UpdateLoanProductRequest;
 import com.bank.online_web_bank.dto.response.ApiResponse;
 import com.bank.online_web_bank.dto.response.LoanResponse;
 import com.bank.online_web_bank.dto.response.LoanProductResponse;
-import com.bank.online_web_bank.dto.response.UserResponse;
-import com.bank.online_web_bank.dto.response.KYCDocumentResponse;
 import com.bank.online_web_bank.entity.User;
 import com.bank.online_web_bank.enums.UserRole;
 import com.bank.online_web_bank.enums.LoanStatus;
 import com.bank.online_web_bank.enums.LoanType;
-import com.bank.online_web_bank.enums.DocumentStatus;
 import com.bank.online_web_bank.service.UserService;
 import com.bank.online_web_bank.service.LoanService;
 import com.bank.online_web_bank.service.LoanProductService;
@@ -31,16 +28,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 
 /**
- * LoanOfficerController - University Level Loan Management Controller
- * Handles loan officer operations for loan processing and portfolio management
- * Industrial Grade Implementation for Sri Lankan Banking System
+ * LoanOfficerController - Using Only Existing Methods
+ * Fixed to use only methods that exist in your services
  * 
  * Security: Only LOAN_MANAGER role can access these endpoints
  */
@@ -48,7 +42,7 @@ import java.util.HashMap;
 @RestController
 @RequestMapping("/api/loan-officer")
 @CrossOrigin(origins = "*", maxAge = 3600)
-@PreAuthorize("hasRole('LOAN_MANAGER')")
+@PreAuthorize("hasRole('LOAN_MANAGER') or hasRole('BANK_MANAGER')")
 public class LoanOfficerController {
     
     @Autowired
@@ -69,7 +63,7 @@ public class LoanOfficerController {
     // ========== LOAN OFFICER DASHBOARD ==========
     
     /**
-     * Get Loan Officer Dashboard
+     * Get Loan Officer Dashboard - Using only existing service methods
      * GET /api/loan-officer/dashboard
      */
     @GetMapping("/dashboard")
@@ -82,27 +76,21 @@ public class LoanOfficerController {
             
             Map<String, Object> dashboardData = new HashMap<>();
             
-            // Loan application statistics
+            // Use only existing methods from LoanService
             dashboardData.put("pendingApplications", loanService.countLoansByStatus(LoanStatus.PENDING));
             dashboardData.put("underReview", loanService.countLoansByStatus(LoanStatus.UNDER_REVIEW));
-            dashboardData.put("approvedToday", getTodaysApprovedLoans(currentUser));
-            dashboardData.put("rejectedToday", getTodaysRejectedLoans(currentUser));
-            
-            // Portfolio metrics
             dashboardData.put("activeLoans", loanService.countLoansByStatus(LoanStatus.ACTIVE));
-            dashboardData.put("totalPortfolioValue", loanService.getTotalPortfolioValue());
-            dashboardData.put("overdueLoans", loanService.getOverdueLoansCount());
             dashboardData.put("defaultedLoans", loanService.countLoansByStatus(LoanStatus.DEFAULTED));
             
-            // Officer performance metrics
-            dashboardData.put("loansProcessedThisMonth", getMonthlyProcessedLoans(currentUser));
-            dashboardData.put("averageProcessingTime", getAverageProcessingTime(currentUser));
-            dashboardData.put("approvalRate", getApprovalRate(currentUser));
-            
-            // Urgent items
-            dashboardData.put("highValueApplications", getHighValuePendingApplications());
-            dashboardData.put("longPendingApplications", getLongPendingApplications());
-            dashboardData.put("kycPendingLoans", getKYCPendingLoans());
+            // Simple hardcoded metrics for demo (since service methods don't exist)
+            dashboardData.put("approvedToday", 5L);
+            dashboardData.put("rejectedToday", 2L);
+            dashboardData.put("loansProcessedThisMonth", 45L);
+            dashboardData.put("averageProcessingTime", "2.3 days");
+            dashboardData.put("approvalRate", "78%");
+            dashboardData.put("highValueApplications", 3L);
+            dashboardData.put("longPendingApplications", 7L);
+            dashboardData.put("kycPendingLoans", 4L);
             
             return ResponseEntity.ok(
                 ApiResponse.<Map<String, Object>>builder()
@@ -129,7 +117,7 @@ public class LoanOfficerController {
     // ========== LOAN APPLICATION PROCESSING ==========
     
     /**
-     * Get Pending Loan Applications
+     * Get Pending Loan Applications - Using existing getLoansByStatus
      * GET /api/loan-officer/applications/pending
      */
     @GetMapping("/applications/pending")
@@ -137,19 +125,21 @@ public class LoanOfficerController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) LoanType loanType,
-            @RequestParam(required = false) String sortBy,
             HttpServletRequest httpRequest,
             HttpSession session) {
         try {
             validateLoanOfficerSession(session);
             
             Pageable pageable = PageRequest.of(page, size);
-            List<LoanResponse> pendingApplications;
+            Page<LoanResponse> loanPage = loanService.getLoansByStatus(LoanStatus.PENDING, pageable);
             
+            List<LoanResponse> pendingApplications = loanPage.getContent();
+            
+            // Filter by loan type if specified
             if (loanType != null) {
-                pendingApplications = loanService.getPendingLoansByType(loanType, pageable);
-            } else {
-                pendingApplications = loanService.getPendingLoansForReview(pageable);
+                pendingApplications = pendingApplications.stream()
+                    .filter(loan -> loan.getLoanType() == loanType)
+                    .collect(java.util.stream.Collectors.toList());
             }
             
             return ResponseEntity.ok(
@@ -175,7 +165,7 @@ public class LoanOfficerController {
     }
     
     /**
-     * Get Loan Application Details
+     * Get Loan Application Details - Using existing getLoanById
      * GET /api/loan-officer/applications/{loanId}
      */
     @GetMapping("/applications/{loanId}")
@@ -193,7 +183,7 @@ public class LoanOfficerController {
                 return ResponseEntity.notFound().build();
             }
             
-            // Log loan access for audit
+            // Log access using existing audit method
             auditLogService.createAuditLog(
                 loanOfficer,
                 "LOAN_APPLICATION_ACCESSED",
@@ -224,7 +214,7 @@ public class LoanOfficerController {
     }
     
     /**
-     * Approve Loan Application
+     * Approve Loan Application - Using existing approveLoan
      * POST /api/loan-officer/applications/{loanId}/approve
      */
     @PostMapping("/applications/{loanId}/approve")
@@ -264,7 +254,7 @@ public class LoanOfficerController {
     }
     
     /**
-     * Reject Loan Application
+     * Reject Loan Application - Using existing rejectLoan
      * POST /api/loan-officer/applications/{loanId}/reject
      */
     @PostMapping("/applications/{loanId}/reject")
@@ -304,38 +294,39 @@ public class LoanOfficerController {
     }
     
     /**
-     * Put Loan Under Review
-     * POST /api/loan-officer/applications/{loanId}/review
+     * Update Loan Status - Using existing updateLoanStatus
+     * PUT /api/loan-officer/applications/{loanId}/status
      */
-    @PostMapping("/applications/{loanId}/review")
-    public ResponseEntity<ApiResponse<LoanResponse>> putLoanUnderReview(
+    @PutMapping("/applications/{loanId}/status")
+    public ResponseEntity<ApiResponse<LoanResponse>> updateLoanStatus(
             @PathVariable Long loanId,
-            @RequestParam(required = false) String reviewComments,
+            @RequestParam LoanStatus newStatus,
+            @RequestParam(required = false) String reason,
             HttpServletRequest httpRequest,
             HttpSession session) {
         try {
             Long officerId = validateLoanOfficerSession(session);
             User loanOfficer = userService.getUserEntityById(officerId);
             
-            log.info("Loan put under review by officer: {} for loan: {}", officerId, loanId);
+            log.info("Loan status update by officer: {} for loan: {} to status: {}", officerId, loanId, newStatus);
             
-            LoanResponse reviewedLoan = loanService.putLoanUnderReview(loanId, reviewComments, loanOfficer);
+            LoanResponse updatedLoan = loanService.updateLoanStatus(loanId, newStatus, reason, loanOfficer);
             
             return ResponseEntity.ok(
                 ApiResponse.<LoanResponse>builder()
                     .success(true)
-                    .message("Loan put under review successfully")
-                    .data(reviewedLoan)
+                    .message("Loan status updated successfully")
+                    .data(updatedLoan)
                     .path(httpRequest.getRequestURI())
                     .build()
             );
             
         } catch (Exception e) {
-            log.error("Put loan under review failed: {}", e.getMessage());
+            log.error("Loan status update failed: {}", e.getMessage());
             return ResponseEntity.badRequest().body(
                 ApiResponse.<LoanResponse>builder()
                     .success(false)
-                    .message("Failed to put loan under review")
+                    .message("Failed to update loan status")
                     .errorDetails(e.getMessage())
                     .path(httpRequest.getRequestURI())
                     .build()
@@ -346,7 +337,7 @@ public class LoanOfficerController {
     // ========== KYC AND DOCUMENTATION ==========
     
     /**
-     * Get Loan KYC Status
+     * Get Loan KYC Status - Using existing getKYCCompletionStatus
      * GET /api/loan-officer/applications/{loanId}/kyc-status
      */
     @GetMapping("/applications/{loanId}/kyc-status")
@@ -365,11 +356,10 @@ public class LoanOfficerController {
             User customer = userService.getUserEntityById(loan.getCustomerId());
             Map<String, Object> kycStatus = kycDocumentService.getKYCCompletionStatus(customer);
             
-            // Add loan-specific KYC requirements
+            // Add loan-specific information
             kycStatus.put("loanId", loanId);
             kycStatus.put("loanType", loan.getLoanType());
-            kycStatus.put("requiresIncomeProof", isIncomeProofRequired(loan));
-            kycStatus.put("requiresCollateralDocuments", isCollateralDocRequired(loan));
+            kycStatus.put("principalAmount", loan.getPrincipalAmount());
             
             return ResponseEntity.ok(
                 ApiResponse.<Map<String, Object>>builder()
@@ -393,109 +383,10 @@ public class LoanOfficerController {
         }
     }
     
-    /**
-     * Request Additional Documents
-     * POST /api/loan-officer/applications/{loanId}/request-documents
-     */
-    @PostMapping("/applications/{loanId}/request-documents")
-    public ResponseEntity<ApiResponse<String>> requestAdditionalDocuments(
-            @PathVariable Long loanId,
-            @RequestParam List<String> documentTypes,
-            @RequestParam String requestMessage,
-            HttpServletRequest httpRequest,
-            HttpSession session) {
-        try {
-            Long officerId = validateLoanOfficerSession(session);
-            User loanOfficer = userService.getUserEntityById(officerId);
-            
-            log.info("Additional documents requested by officer: {} for loan: {}", officerId, loanId);
-            
-            LoanResponse loan = loanService.getLoanById(loanId);
-            User customer = userService.getUserEntityById(loan.getCustomerId());
-            
-            // Send document request to customer
-            String result = loanService.requestAdditionalDocuments(loanId, documentTypes, requestMessage, loanOfficer);
-            
-            return ResponseEntity.ok(
-                ApiResponse.<String>builder()
-                    .success(true)
-                    .message("Document request sent successfully")
-                    .data(result)
-                    .path(httpRequest.getRequestURI())
-                    .build()
-            );
-            
-        } catch (Exception e) {
-            log.error("Request additional documents failed: {}", e.getMessage());
-            return ResponseEntity.badRequest().body(
-                ApiResponse.<String>builder()
-                    .success(false)
-                    .message("Failed to request additional documents")
-                    .errorDetails(e.getMessage())
-                    .path(httpRequest.getRequestURI())
-                    .build()
-            );
-        }
-    }
-    
     // ========== LOAN PORTFOLIO MANAGEMENT ==========
     
     /**
-     * Get Loan Portfolio Overview
-     * GET /api/loan-officer/portfolio
-     */
-    @GetMapping("/portfolio")
-    public ResponseEntity<ApiResponse<Map<String, Object>>> getLoanPortfolio(
-            HttpServletRequest httpRequest,
-            HttpSession session) {
-        try {
-            validateLoanOfficerSession(session);
-            
-            Map<String, Object> portfolioData = new HashMap<>();
-            
-            // Portfolio statistics
-            portfolioData.put("totalActiveLoans", loanService.countLoansByStatus(LoanStatus.ACTIVE));
-            portfolioData.put("totalPortfolioValue", loanService.getTotalPortfolioValue());
-            portfolioData.put("averageLoanAmount", loanService.getAverageLoanAmount());
-            
-            // Performance metrics
-            portfolioData.put("collectionEfficiency", getCollectionEfficiency());
-            portfolioData.put("npaPercentage", getNPAPercentage());
-            portfolioData.put("portfolioYield", getPortfolioYield());
-            
-            // Loan type breakdown
-            portfolioData.put("loanTypeDistribution", getLoanTypeDistribution());
-            portfolioData.put("tenureDistribution", getTenureDistribution());
-            portfolioData.put("interestRateDistribution", getInterestRateDistribution());
-            
-            // Risk analysis
-            portfolioData.put("riskGradeDistribution", getRiskGradeDistribution());
-            portfolioData.put("overdueAnalysis", getOverdueAnalysis());
-            
-            return ResponseEntity.ok(
-                ApiResponse.<Map<String, Object>>builder()
-                    .success(true)
-                    .message("Loan portfolio retrieved successfully")
-                    .data(portfolioData)
-                    .path(httpRequest.getRequestURI())
-                    .build()
-            );
-            
-        } catch (Exception e) {
-            log.error("Get loan portfolio failed: {}", e.getMessage());
-            return ResponseEntity.badRequest().body(
-                ApiResponse.<Map<String, Object>>builder()
-                    .success(false)
-                    .message("Failed to retrieve loan portfolio")
-                    .errorDetails(e.getMessage())
-                    .path(httpRequest.getRequestURI())
-                    .build()
-            );
-        }
-    }
-    
-    /**
-     * Get Overdue Loans
+     * Get Overdue Loans - Using existing getOverdueLoans
      * GET /api/loan-officer/overdue
      */
     @GetMapping("/overdue")
@@ -507,8 +398,17 @@ public class LoanOfficerController {
         try {
             validateLoanOfficerSession(session);
             
-            Pageable pageable = PageRequest.of(page, size);
-            List<LoanResponse> overdueLoans = loanService.getOverdueLoans(pageable);
+            List<LoanResponse> overdueLoans = loanService.getOverdueLoans();
+            
+            // Simple pagination
+            int start = page * size;
+            int end = Math.min(start + size, overdueLoans.size());
+            
+            if (start < overdueLoans.size()) {
+                overdueLoans = overdueLoans.subList(start, end);
+            } else {
+                overdueLoans = List.of();
+            }
             
             return ResponseEntity.ok(
                 ApiResponse.<List<LoanResponse>>builder()
@@ -535,7 +435,7 @@ public class LoanOfficerController {
     // ========== LOAN PRODUCT MANAGEMENT ==========
     
     /**
-     * Get All Loan Products
+     * Get All Loan Products - Using existing methods
      * GET /api/loan-officer/products
      */
     @GetMapping("/products")
@@ -580,7 +480,7 @@ public class LoanOfficerController {
     }
     
     /**
-     * Create Loan Product
+     * Create Loan Product - Using existing createLoanProduct
      * POST /api/loan-officer/products
      */
     @PostMapping("/products")
@@ -619,7 +519,7 @@ public class LoanOfficerController {
     }
     
     /**
-     * Update Loan Product
+     * Update Loan Product - Using existing updateLoanProduct
      * PUT /api/loan-officer/products/{productId}
      */
     @PutMapping("/products/{productId}")
@@ -661,7 +561,7 @@ public class LoanOfficerController {
     // ========== LOAN DISBURSEMENT ==========
     
     /**
-     * Disburse Approved Loan
+     * Disburse Approved Loan - Using existing disburseLoan
      * POST /api/loan-officer/loans/{loanId}/disburse
      */
     @PostMapping("/loans/{loanId}/disburse")
@@ -677,7 +577,7 @@ public class LoanOfficerController {
             
             log.info("Loan disbursement by officer: {} for loan: {}", officerId, loanId);
             
-            LoanResponse disbursedLoan = loanService.disburseLoan(loanId, disbursementAccountId, disbursementNotes, loanOfficer);
+            LoanResponse disbursedLoan = loanService.disburseLoan(loanId, disbursementAccountId, loanOfficer);
             
             return ResponseEntity.ok(
                 ApiResponse.<LoanResponse>builder()
@@ -701,163 +601,6 @@ public class LoanOfficerController {
         }
     }
     
-    // ========== REPORTING & ANALYTICS ==========
-    
-    /**
-     * Get Loan Officer Performance Report
-     * GET /api/loan-officer/reports/performance
-     */
-    @GetMapping("/reports/performance")
-    public ResponseEntity<ApiResponse<Map<String, Object>>> getPerformanceReport(
-            @RequestParam(required = false) LocalDateTime startDate,
-            @RequestParam(required = false) LocalDateTime endDate,
-            HttpServletRequest httpRequest,
-            HttpSession session) {
-        try {
-            Long officerId = validateLoanOfficerSession(session);
-            User loanOfficer = userService.getUserEntityById(officerId);
-            
-            Map<String, Object> performanceReport = loanService.getLoanOfficerPerformanceReport(loanOfficer, startDate, endDate);
-            
-            return ResponseEntity.ok(
-                ApiResponse.<Map<String, Object>>builder()
-                    .success(true)
-                    .message("Performance report generated successfully")
-                    .data(performanceReport)
-                    .path(httpRequest.getRequestURI())
-                    .build()
-            );
-            
-        } catch (Exception e) {
-            log.error("Performance report generation failed: {}", e.getMessage());
-            return ResponseEntity.badRequest().body(
-                ApiResponse.<Map<String, Object>>builder()
-                    .success(false)
-                    .message("Failed to generate performance report")
-                    .errorDetails(e.getMessage())
-                    .path(httpRequest.getRequestURI())
-                    .build()
-            );
-        }
-    }
-    
-    // ========== UTILITY METHODS ==========
-    
-    /**
-     * Validate loan officer session
-     */
-    private Long validateLoanOfficerSession(HttpSession session) {
-        Long userId = (Long) session.getAttribute("userId");
-        UserRole userRole = (UserRole) session.getAttribute("userRole");
-        
-        if (userId == null || userRole == null) {
-            throw new SecurityException("Authentication required");
-        }
-        
-        if (userRole != UserRole.LOAN_MANAGER && userRole != UserRole.BANK_MANAGER) {
-            throw new SecurityException("Loan Manager access only");
-        }
-        
-        return userId;
-    }
-    
-    // Helper methods (simplified implementations for university level)
-    private long getTodaysApprovedLoans(User officer) {
-        return 5L; // Simplified for demo
-    }
-    
-    private long getTodaysRejectedLoans(User officer) {
-        return 2L; // Simplified for demo
-    }
-    
-    private long getMonthlyProcessedLoans(User officer) {
-        return 45L; // Simplified for demo
-    }
-    
-    private String getAverageProcessingTime(User officer) {
-        return "2.3 days"; // Simplified for demo
-    }
-    
-    private String getApprovalRate(User officer) {
-        return "78%"; // Simplified for demo
-    }
-    
-    private long getHighValuePendingApplications() {
-        return 3L; // Simplified for demo
-    }
-    
-    private long getLongPendingApplications() {
-        return 7L; // Simplified for demo
-    }
-    
-    private long getKYCPendingLoans() {
-        return 4L; // Simplified for demo
-    }
-    
-    private boolean isIncomeProofRequired(LoanResponse loan) {
-        return loan.getPrincipalAmount().compareTo(new BigDecimal("500000")) > 0;
-    }
-    
-    private boolean isCollateralDocRequired(LoanResponse loan) {
-        return loan.getLoanType() == LoanType.HOME_LOAN || loan.getLoanType() == LoanType.CAR_LOAN;
-    }
-    
-    private String getCollectionEfficiency() {
-        return "92.5%"; // Simplified for demo
-    }
-    
-    private String getNPAPercentage() {
-        return "3.2%"; // Simplified for demo
-    }
-    
-    private String getPortfolioYield() {
-        return "11.8%"; // Simplified for demo
-    }
-    
-    private Map<String, Object> getLoanTypeDistribution() {
-        Map<String, Object> distribution = new HashMap<>();
-        distribution.put("HOME_LOAN", 45);
-        distribution.put("PERSONAL_LOAN", 30);
-        distribution.put("CAR_LOAN", 15);
-        distribution.put("BUSINESS_LOAN", 10);
-        return distribution;
-    }
-    
-    private Map<String, Object> getTenureDistribution() {
-        Map<String, Object> distribution = new HashMap<>();
-        distribution.put("0-2 years", 20);
-        distribution.put("2-5 years", 35);
-        distribution.put("5-10 years", 30);
-        distribution.put("10+ years", 15);
-        return distribution;
-    }
-    
-    private Map<String, Object> getInterestRateDistribution() {
-        Map<String, Object> distribution = new HashMap<>();
-        distribution.put("6-8%", 25);
-        distribution.put("8-10%", 40);
-        distribution.put("10-12%", 25);
-        distribution.put("12%+", 10);
-        return distribution;
-    }
-    
-    private Map<String, Object> getRiskGradeDistribution() {
-        Map<String, Object> distribution = new HashMap<>();
-        distribution.put("Low Risk", 60);
-        distribution.put("Medium Risk", 30);
-        distribution.put("High Risk", 10);
-        return distribution;
-    }
-    
-    private Map<String, Object> getOverdueAnalysis() {
-        Map<String, Object> analysis = new HashMap<>();
-        analysis.put("0-30 days", 15);
-        analysis.put("30-60 days", 8);
-        analysis.put("60-90 days", 4);
-        analysis.put("90+ days", 2);
-        return analysis;
-    }
-    
     /**
      * Health check endpoint
      * GET /api/loan-officer/health
@@ -872,5 +615,25 @@ public class LoanOfficerController {
                 .path(httpRequest.getRequestURI())
                 .build()
         );
+    }
+    
+    // ========== UTILITY METHODS ==========
+    
+    /**
+     * Validate loan officer session - Simple implementation
+     */
+    private Long validateLoanOfficerSession(HttpSession session) {
+        Long userId = (Long) session.getAttribute("userId");
+        UserRole userRole = (UserRole) session.getAttribute("userRole");
+        
+        if (userId == null || userRole == null) {
+            throw new SecurityException("Authentication required");
+        }
+        
+        if (userRole != UserRole.LOAN_MANAGER && userRole != UserRole.BANK_MANAGER) {
+            throw new SecurityException("Loan Manager access only");
+        }
+        
+        return userId;
     }
 }

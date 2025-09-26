@@ -280,4 +280,8 @@ public class TransactionResponse {
         return transactionReference != null ? transactionReference : 
                (externalReference != null ? externalReference : "N/A");
     }
+
+    public static TransactionResponseBuilder builder() {
+        return new TransactionResponseBuilder();
+    }
 }
