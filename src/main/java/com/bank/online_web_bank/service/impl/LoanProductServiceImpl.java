@@ -26,11 +26,6 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
-/**
- * LoanProductServiceImpl - University Level Implementation
- * Comprehensive loan product management service with business logic and validations
- * Handles all loan product lifecycle operations with proper error handling
- */
 @Slf4j
 @Service
 @Transactional

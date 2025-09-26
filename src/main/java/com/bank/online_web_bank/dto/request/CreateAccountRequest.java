@@ -10,10 +10,6 @@ import com.bank.online_web_bank.enums.AccountType;
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 
-/**
- * CreateAccountRequest - DTO for creating new bank accounts
- * University Level Implementation with Sri Lankan banking context
- */
 @Data
 @Builder
 @NoArgsConstructor

@@ -9,10 +9,6 @@ import com.bank.online_web_bank.enums.ConfigStatus;
 
 import jakarta.validation.constraints.*;
 
-/**
- * UpdateSystemConfigRequest - DTO for updating system configurations
- * University Level Implementation
- */
 @Data
 @Builder
 @NoArgsConstructor

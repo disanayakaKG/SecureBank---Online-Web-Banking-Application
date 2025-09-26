@@ -9,10 +9,6 @@ import com.bank.online_web_bank.enums.BeneficiaryStatus;
 
 import jakarta.validation.constraints.*;
 
-/**
- * UpdateBeneficiaryRequest - DTO for updating existing beneficiaries
- * University Level Implementation with partial update support
- */
 @Data
 @Builder
 @NoArgsConstructor

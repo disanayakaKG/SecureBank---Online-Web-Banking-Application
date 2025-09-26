@@ -14,10 +14,6 @@ import com.bank.online_web_bank.enums.TicketType;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * SupportTicketResponse - Comprehensive DTO for support ticket responses
- * University Level Implementation with Sri Lankan banking context
- */
 @Data
 @Builder
 @NoArgsConstructor

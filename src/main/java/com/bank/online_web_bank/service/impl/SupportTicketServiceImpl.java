@@ -25,10 +25,6 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
-/**
- * SupportTicketServiceImpl - University Level Implementation
- * Simple support ticket management with basic workflow and notifications
- */
 @Slf4j
 @Service
 @Transactional

@@ -22,10 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * BeneficiaryServiceImpl - University Level Implementation
- * Based strictly on existing Beneficiary entity and repository methods
- */
 @Service
 @Transactional
 public class BeneficiaryServiceImpl implements BeneficiaryService {

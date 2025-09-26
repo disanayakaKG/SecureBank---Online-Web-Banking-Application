@@ -7,11 +7,6 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 
-/**
- * FileUploadService - University Level Interface
- * Comprehensive file management system for banking operations
- * Handles document uploads, storage, validation, security, and lifecycle management
- */
 public interface FileUploadService {
     
     // ========== FILE UPLOAD OPERATIONS ==========

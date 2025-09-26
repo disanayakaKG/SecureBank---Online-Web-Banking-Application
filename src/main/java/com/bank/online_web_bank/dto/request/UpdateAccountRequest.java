@@ -7,10 +7,6 @@ import lombok.AllArgsConstructor;
 
 import jakarta.validation.constraints.*;
 
-/**
- * UpdateAccountRequest - DTO for updating account information
- * University Level Implementation
- */
 @Data
 @Builder
 @NoArgsConstructor

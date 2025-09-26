@@ -10,10 +10,6 @@ import com.bank.online_web_bank.enums.ConfigType;
 
 import jakarta.validation.constraints.*;
 
-/**
- * CreateSystemConfigRequest - DTO for creating system configurations
- * University Level Implementation with Sri Lankan banking context
- */
 @Data
 @Builder
 @NoArgsConstructor

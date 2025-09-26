@@ -10,10 +10,6 @@ import com.bank.online_web_bank.enums.ConfigType;
 
 import java.time.LocalDateTime;
 
-/**
- * SystemConfig Entity - University Level Banking System
- * Manages all system configurations with approval workflow
- */
 @Entity
 @Table(name = "system_configs", 
        indexes = {

@@ -10,10 +10,6 @@ import com.bank.online_web_bank.enums.TicketPriority;
 
 import jakarta.validation.constraints.*;
 
-/**
- * CreateSupportTicketRequest - DTO for creating support tickets
- * University Level Implementation with Sri Lankan banking context
- */
 @Data
 @Builder
 @NoArgsConstructor

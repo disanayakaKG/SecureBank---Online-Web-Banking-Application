@@ -7,10 +7,6 @@ import lombok.AllArgsConstructor;
 
 import jakarta.validation.constraints.*;
 
-/**
- * ChangeEmailRequest - Secure email change with verification
- * Separate from profile update due to security requirements
- */
 @Data
 @Builder
 @NoArgsConstructor

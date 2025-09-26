@@ -13,11 +13,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
-/**
- * SupportTicketService - University Level Interface
- * Comprehensive customer support ticket management system
- * Handles ticket lifecycle, assignment, escalation, and reporting
- */
 public interface SupportTicketService {
     
     // ========== TICKET CREATION & MANAGEMENT ==========

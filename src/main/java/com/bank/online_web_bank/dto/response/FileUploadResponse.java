@@ -11,10 +11,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.LocalDateTime;
 import java.util.Map;
 
-/**
- * FileUploadResponse - Comprehensive DTO for file upload results
- * University Level Implementation with Sri Lankan banking context
- */
 @Data
 @Builder
 @NoArgsConstructor

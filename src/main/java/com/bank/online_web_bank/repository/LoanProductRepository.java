@@ -11,10 +11,6 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * LoanProductRepository - University Level Banking System
- * Manages loan product data access
- */
 @Repository
 public interface LoanProductRepository extends JpaRepository<LoanProduct, Long> {
     

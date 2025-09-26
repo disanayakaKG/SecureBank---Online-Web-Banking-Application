@@ -15,10 +15,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * LoanRepository - University Level Banking System
- * Manages loan data access and queries
- */
 @Repository
 public interface LoanRepository extends JpaRepository<Loan, Long> {
     

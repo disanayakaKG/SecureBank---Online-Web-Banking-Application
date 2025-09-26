@@ -8,10 +8,6 @@ import lombok.AllArgsConstructor;
 
 import jakarta.validation.constraints.*;
 
-/**
- * LoginRequest - Simple DTO for user login
- * University Level Implementation
- */
 @Data
 @Builder
 @NoArgsConstructor

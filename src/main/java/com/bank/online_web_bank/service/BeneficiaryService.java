@@ -13,10 +13,6 @@ import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
-/**
- * BeneficiaryService Interface - University Level Banking System
- * Based strictly on existing Beneficiary entity and repository methods
- */
 public interface BeneficiaryService {
 
     // ========== BENEFICIARY CREATION & MANAGEMENT ==========

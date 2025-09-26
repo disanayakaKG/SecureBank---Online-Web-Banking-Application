@@ -8,10 +8,6 @@ import com.bank.online_web_bank.entity.User;
 import com.bank.online_web_bank.enums.BeneficiaryStatus;
 import com.bank.online_web_bank.enums.BeneficiaryType;
 
-/**
- * BeneficiaryMapper - Simple and comprehensive mapper for Beneficiary entity
- * University Level Implementation for Sri Lankan banking system
- */
 public class BeneficiaryMapper {
     
     // AddBeneficiaryRequest → Beneficiary entity

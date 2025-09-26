@@ -14,10 +14,6 @@ import org.springframework.data.domain.Pageable;
 import java.math.BigDecimal;
 import java.util.List;
 
-/**
- * AccountService Interface - University Level Banking System
- * Manages account operations, balance management, and account lifecycle
- */
 public interface AccountService {
     
     // ========== ACCOUNT CREATION & MANAGEMENT ==========

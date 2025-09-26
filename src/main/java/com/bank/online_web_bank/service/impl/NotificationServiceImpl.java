@@ -7,7 +7,6 @@ import com.bank.online_web_bank.entity.Account;
 import com.bank.online_web_bank.entity.Notification;
 import com.bank.online_web_bank.repository.NotificationRepository;
 import com.bank.online_web_bank.service.NotificationService;
-import com.bank.online_web_bank.service.AuditLogService;
 import com.bank.online_web_bank.mapper.NotificationMapper;
 import com.bank.online_web_bank.exception.custom.NotificationException;
 import com.bank.online_web_bank.enums.NotificationType;
@@ -26,10 +25,6 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
-/**
- * NotificationServiceImpl - University Level Implementation
- * Minimal notification service with basic email, SMS, and in-app messaging
- */
 @Slf4j
 @Service
 @Transactional
@@ -38,13 +33,9 @@ public class NotificationServiceImpl implements NotificationService {
     @Autowired
     private NotificationRepository notificationRepository;
     
-    @Autowired
-    private AuditLogService auditLogService;
-    
     // In-memory storage for university demo
     private final Map<String, Map<String, Object>> notificationTemplates = new ConcurrentHashMap<>();
     private final Map<Long, Map<String, Boolean>> userPreferences = new ConcurrentHashMap<>();
-    private final List<Map<String, Object>> scheduledNotifications = new ArrayList<>();
     
     // Validation patterns
     private static final Pattern EMAIL_PATTERN = Pattern.compile(

@@ -10,10 +10,6 @@ import com.bank.online_web_bank.enums.TicketPriority;
 
 import jakarta.validation.constraints.Size;
 
-/**
- * UpdateSupportTicketRequest - DTO for updating support tickets
- * University Level Implementation
- */
 @Data
 @Builder
 @NoArgsConstructor

@@ -12,7 +12,6 @@ import com.bank.online_web_bank.enums.LoanStatus;
 import com.bank.online_web_bank.enums.TransactionStatus;
 import com.bank.online_web_bank.enums.TransactionType;
 import com.bank.online_web_bank.service.UserService;
-import com.bank.online_web_bank.service.TransactionService;
 import com.bank.online_web_bank.service.LoanService;
 import com.bank.online_web_bank.service.ReportService;
 import com.bank.online_web_bank.service.AuditLogService;
@@ -36,12 +35,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 
-/**
- * ManagerController - Final Fixed Version
- * Uses only existing methods to avoid compilation errors
- * 
- * Security: Only BANK_MANAGER role can access these endpoints
- */
 @Slf4j
 @RestController
 @RequestMapping("/api/manager")
@@ -51,9 +44,6 @@ public class ManagerController {
     
     @Autowired
     private UserService userService;
-    
-    @Autowired
-    private TransactionService transactionService;
     
     @Autowired
     private LoanService loanService;

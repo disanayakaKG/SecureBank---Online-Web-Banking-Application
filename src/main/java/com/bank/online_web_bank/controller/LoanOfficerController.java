@@ -32,12 +32,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 
-/**
- * LoanOfficerController - Using Only Existing Methods
- * Fixed to use only methods that exist in your services
- * 
- * Security: Only LOAN_MANAGER role can access these endpoints
- */
 @Slf4j
 @RestController
 @RequestMapping("/api/loan-officer")
@@ -71,12 +65,8 @@ public class LoanOfficerController {
             HttpServletRequest httpRequest,
             HttpSession session) {
         try {
-            Long userId = validateLoanOfficerSession(session);
-            User currentUser = userService.getUserEntityById(userId);
-            
             Map<String, Object> dashboardData = new HashMap<>();
             
-            // Use only existing methods from LoanService
             dashboardData.put("pendingApplications", loanService.countLoansByStatus(LoanStatus.PENDING));
             dashboardData.put("underReview", loanService.countLoansByStatus(LoanStatus.UNDER_REVIEW));
             dashboardData.put("activeLoans", loanService.countLoansByStatus(LoanStatus.ACTIVE));

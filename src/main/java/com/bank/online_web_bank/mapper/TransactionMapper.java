@@ -8,10 +8,6 @@ import com.bank.online_web_bank.enums.TransactionType;
 
 import java.math.BigDecimal;
 
-/**
- * TransactionMapper - Simple and comprehensive mapper for Transaction entities
- * University Level Implementation for Sri Lankan banking system
- */
 public class TransactionMapper {
     
     // Transaction entity → TransactionResponse

@@ -11,10 +11,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * KYCDocumentMapper - Simple mapper for KYC document operations
- * University Level Implementation for Sri Lankan banking system
- */
 public class KYCDocumentMapper {
     
     // KYCDocument entity → KYCDocumentResponse

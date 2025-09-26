@@ -26,10 +26,6 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
-/**
- * KYCDocumentServiceImpl - University Level Implementation
- * Simple KYC document management with file upload integration
- */
 @Slf4j
 @Service
 @Transactional

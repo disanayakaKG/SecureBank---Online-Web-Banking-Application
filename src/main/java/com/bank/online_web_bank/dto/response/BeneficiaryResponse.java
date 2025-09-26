@@ -12,10 +12,6 @@ import com.bank.online_web_bank.enums.BeneficiaryType;
 
 import java.time.LocalDateTime;
 
-/**
- * BeneficiaryResponse - Comprehensive DTO for Beneficiary entity
- * University Level Implementation with Sri Lankan banking context
- */
 @Data
 @Builder
 @NoArgsConstructor

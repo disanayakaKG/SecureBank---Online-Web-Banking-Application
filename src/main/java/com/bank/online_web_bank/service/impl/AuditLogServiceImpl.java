@@ -19,11 +19,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * AuditLogServiceImpl - University Level Implementation
- * Comprehensive audit logging service for banking compliance and security
- * Handles all critical banking operations logging with proper error handling
- */
 @Slf4j
 @Service
 @Transactional

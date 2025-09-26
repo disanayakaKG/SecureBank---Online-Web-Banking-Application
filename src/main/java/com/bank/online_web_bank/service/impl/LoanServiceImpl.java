@@ -33,11 +33,6 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
-/**
- * LoanServiceImpl - University Level Implementation
- * Comprehensive loan management service with business logic and validations
- * Implements all loan lifecycle operations with proper error handling
- */
 @Slf4j
 @Service
 @Transactional

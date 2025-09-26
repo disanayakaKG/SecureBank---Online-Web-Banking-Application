@@ -11,12 +11,6 @@ import com.bank.online_web_bank.enums.TicketType;
 
 import java.time.LocalDateTime;
 
-/**
- * SupportTicket Entity - Following your existing business logic
- * 
- * Customer support system for handling banking queries and issues
- * University level implementation with Sri Lankan banking context
- */
 @Entity
 @Table(name = "support_tickets", 
        indexes = {

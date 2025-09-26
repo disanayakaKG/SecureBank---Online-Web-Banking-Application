@@ -10,7 +10,6 @@ import com.bank.online_web_bank.enums.UserRole;
 import com.bank.online_web_bank.enums.UserStatus;
 import com.bank.online_web_bank.service.UserService;
 import com.bank.online_web_bank.service.AccountService;
-import com.bank.online_web_bank.service.TransactionService;
 import com.bank.online_web_bank.service.AuditLogService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -29,11 +28,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 
-/**
- * CashierController - University Level Banking Staff Operations Controller
- * Fixed for Java 17 Banking System - College Level Project
- * Handles cashier operations like customer management and account services
- */
 @Slf4j
 @RestController
 @RequestMapping("/api/cashier")
@@ -46,9 +40,6 @@ public class CashierController {
     
     @Autowired
     private AccountService accountService;
-    
-    @Autowired
-    private TransactionService transactionService;
     
     @Autowired
     private AuditLogService auditLogService;

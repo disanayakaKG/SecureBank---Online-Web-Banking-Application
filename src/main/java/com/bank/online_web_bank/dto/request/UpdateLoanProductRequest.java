@@ -8,10 +8,6 @@ import lombok.AllArgsConstructor;
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 
-/**
- * UpdateLoanProductRequest - DTO for updating existing loan products
- * University Level Implementation with partial update support
- */
 @Data
 @Builder
 @NoArgsConstructor

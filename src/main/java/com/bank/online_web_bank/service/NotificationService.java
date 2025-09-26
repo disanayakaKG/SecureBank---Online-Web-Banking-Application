@@ -10,11 +10,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-/**
- * NotificationService - University Level Interface
- * Comprehensive notification management system for banking operations
- * Handles email, SMS, push notifications, and in-app messaging
- */
 public interface NotificationService {
     
     // ========== EMAIL NOTIFICATIONS ==========

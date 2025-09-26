@@ -11,10 +11,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-/**
- * Loan Entity - University Level Banking System
- * Represents customer loan applications and active loans
- */
 @Entity
 @Table(name = "loans", 
        indexes = {

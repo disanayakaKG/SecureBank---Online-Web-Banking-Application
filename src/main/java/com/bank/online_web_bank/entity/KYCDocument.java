@@ -9,10 +9,6 @@ import com.bank.online_web_bank.enums.DocumentType;
 
 import java.time.LocalDateTime;
 
-/**
- * KYCDocument Entity - University Level Banking System
- * Represents KYC documents uploaded by customers for verification
- */
 @Entity
 @Table(name = "kyc_documents", 
        indexes = {

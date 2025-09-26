@@ -16,11 +16,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-/**
- * LoanService - University Level Interface
- * Comprehensive loan management service for banking operations
- * Handles loan applications, approvals, EMI calculations, and lifecycle management
- */
 public interface LoanService {
     
     // ========== LOAN APPLICATION & CREATION ==========

@@ -10,10 +10,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * SupportTicketMapper - Simple mapper for support ticket operations
- * University Level Implementation for Sri Lankan banking system
- */
 public class SupportTicketMapper {
     
     // CreateSupportTicketRequest → SupportTicket entity

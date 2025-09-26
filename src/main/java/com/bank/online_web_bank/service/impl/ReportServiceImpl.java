@@ -22,10 +22,6 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
-/**
- * ReportServiceImpl - University Level Implementation
- * Simple report generation service with basic analytics and export functionality
- */
 @Slf4j
 @Service
 @Transactional(readOnly = true)

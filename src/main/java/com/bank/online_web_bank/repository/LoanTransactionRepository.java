@@ -13,10 +13,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * LoanTransactionRepository - University Level Banking System
- * Manages loan transaction data access
- */
 @Repository
 public interface LoanTransactionRepository extends JpaRepository<LoanTransaction, Long> {
     

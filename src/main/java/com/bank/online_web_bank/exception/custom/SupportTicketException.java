@@ -1,9 +1,5 @@
 package com.bank.online_web_bank.exception.custom;
 
-/**
- * SupportTicketException - Custom exception for support ticket operations
- * University Level Implementation for Sri Lankan banking system
- */
 public class SupportTicketException extends RuntimeException {
     
     private static final long serialVersionUID = 1L;

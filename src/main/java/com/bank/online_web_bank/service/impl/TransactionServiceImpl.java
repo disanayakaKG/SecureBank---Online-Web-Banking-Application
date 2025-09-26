@@ -9,7 +9,6 @@ import com.bank.online_web_bank.enums.TransactionStatus;
 import com.bank.online_web_bank.enums.TransactionType;
 import com.bank.online_web_bank.exception.custom.InvalidTransactionException;
 import com.bank.online_web_bank.exception.custom.InsufficientBalanceException;
-import com.bank.online_web_bank.exception.custom.TransactionNotFoundException;
 import com.bank.online_web_bank.mapper.TransactionMapper;
 import com.bank.online_web_bank.repository.TransactionRepository;
 import com.bank.online_web_bank.service.TransactionService;
@@ -30,10 +29,6 @@ import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
 
-/**
- * TransactionServiceImpl - University Level Implementation
- * Based strictly on existing Transaction entity and repository methods
- */
 @Slf4j
 @Service  
 @Transactional

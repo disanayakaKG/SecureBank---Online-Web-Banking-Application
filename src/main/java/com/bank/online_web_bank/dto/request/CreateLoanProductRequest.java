@@ -10,10 +10,6 @@ import com.bank.online_web_bank.enums.LoanType;
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 
-/**
- * CreateLoanProductRequest - DTO for creating new loan products
- * University Level Implementation with Sri Lankan banking context
- */
 @Data
 @Builder
 @NoArgsConstructor

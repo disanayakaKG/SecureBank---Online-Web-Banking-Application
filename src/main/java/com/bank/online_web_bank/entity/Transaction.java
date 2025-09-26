@@ -11,12 +11,6 @@ import com.bank.online_web_bank.enums.TransactionType;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * Transaction Entity - Following your existing business logic
- * 
- * Core transaction entity for all banking operations
- * University level implementation with Sri Lankan banking context
- */
 @Entity
 @Table(name = "transactions", 
        indexes = {

@@ -2,10 +2,6 @@ package com.bank.online_web_bank.exception.custom;
 
 import java.math.BigDecimal;
 
-/**
- * InsufficientBalanceException - Custom exception for insufficient balance scenarios
- * University Level Implementation for Sri Lankan banking system
- */
 public class InsufficientBalanceException extends RuntimeException {
     
     private static final long serialVersionUID = 1L;

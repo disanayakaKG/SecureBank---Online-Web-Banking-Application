@@ -13,10 +13,6 @@ import com.bank.online_web_bank.enums.ConfigType;
 
 import java.time.LocalDateTime;
 
-/**
- * SystemConfigResponse - Comprehensive DTO for system configuration responses
- * University Level Implementation with Sri Lankan banking context
- */
 @Data
 @Builder
 @NoArgsConstructor

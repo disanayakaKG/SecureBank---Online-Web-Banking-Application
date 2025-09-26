@@ -11,10 +11,6 @@ import com.bank.online_web_bank.enums.DocumentType;
 import jakarta.validation.constraints.*;
 import java.time.LocalDateTime;
 
-/**
- * KYCDocumentUploadRequest - DTO for KYC document upload
- * University Level Implementation with Sri Lankan banking context
- */
 @Data
 @Builder
 @NoArgsConstructor

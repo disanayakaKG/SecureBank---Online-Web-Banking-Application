@@ -13,10 +13,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/**
- * NotificationMapper - Simple mapper for notification operations
- * University Level Implementation for Sri Lankan banking system
- */
 public class NotificationMapper {
     
     // Notification entity → NotificationResponse

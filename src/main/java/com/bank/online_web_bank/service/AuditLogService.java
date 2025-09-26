@@ -13,11 +13,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * AuditLogService - University Level Interface
- * Handles audit logging for banking compliance and security
- * Provides comprehensive logging for all critical banking operations
- */
 public interface AuditLogService {
     
     // ========== CORE AUDIT OPERATIONS ==========

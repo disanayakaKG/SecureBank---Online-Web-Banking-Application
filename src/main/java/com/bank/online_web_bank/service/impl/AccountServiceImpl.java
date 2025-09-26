@@ -27,11 +27,6 @@ import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
 
-/**
- * AccountServiceImpl - University Level Implementation
- * Handles account management operations for banking system
- * Refactored to match actual Account entity structure
- */
 @Service
 @Transactional  
 public class AccountServiceImpl implements AccountService {
@@ -340,7 +335,6 @@ public class AccountServiceImpl implements AccountService {
     @Override
     @Transactional(readOnly = true)
     public boolean validateAccountForDebit(Long accountId, BigDecimal amount) {
-        Account account = getAccountEntityById(accountId);
         
         // Check if account is active
         if (!isAccountActiveForTransactions(accountId)) {

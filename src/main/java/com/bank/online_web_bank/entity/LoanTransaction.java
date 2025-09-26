@@ -7,10 +7,6 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * LoanTransaction Entity - University Level Banking System
- * Tracks all loan-related financial transactions
- */
 @Entity
 @Table(name = "loan_transactions", 
        indexes = {

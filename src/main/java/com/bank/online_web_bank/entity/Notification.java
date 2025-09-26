@@ -10,10 +10,6 @@ import com.bank.online_web_bank.enums.NotificationStatus;
 
 import java.time.LocalDateTime;
 
-/**
- * Notification Entity - University Level Implementation
- * Stores in-app notifications and delivery tracking
- */
 @Entity
 @Table(name = "notifications", 
        indexes = {

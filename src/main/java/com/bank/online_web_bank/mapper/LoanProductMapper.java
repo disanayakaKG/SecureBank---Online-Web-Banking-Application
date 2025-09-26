@@ -5,10 +5,6 @@ import com.bank.online_web_bank.dto.request.UpdateLoanProductRequest;
 import com.bank.online_web_bank.dto.response.LoanProductResponse;
 import com.bank.online_web_bank.entity.LoanProduct;
 
-/**
- * LoanProductMapper - Simple and comprehensive mapper for LoanProduct entity
- * University Level Implementation for Sri Lankan banking system
- */
 public class LoanProductMapper {
     
     // LoanProduct entity → LoanProductResponse

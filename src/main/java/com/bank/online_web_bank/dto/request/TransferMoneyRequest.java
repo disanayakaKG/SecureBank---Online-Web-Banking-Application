@@ -8,10 +8,6 @@ import lombok.AllArgsConstructor;
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 
-/**
- * TransferMoneyRequest - DTO for money transfer operations
- * University Level Implementation with Sri Lankan banking context
- */
 @Data
 @Builder
 @NoArgsConstructor

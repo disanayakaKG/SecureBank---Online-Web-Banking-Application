@@ -1,9 +1,5 @@
 package com.bank.online_web_bank.exception.custom;
 
-/**
- * DocumentNotFoundException - Custom exception for KYC document operations
- * University Level Implementation for Sri Lankan banking system
- */
 public class DocumentNotFoundException extends RuntimeException {
     
     private static final long serialVersionUID = 1L;

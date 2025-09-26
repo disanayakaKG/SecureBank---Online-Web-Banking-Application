@@ -9,10 +9,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
-/**
- * ReportMapper - Simple mapper for report operations
- * University Level Implementation for Sri Lankan banking system
- */
 public class ReportMapper {
     
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");

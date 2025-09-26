@@ -1,9 +1,5 @@
 package com.bank.online_web_bank.exception.custom;
 
-/**
- * ReportGenerationException - Custom exception for report generation operations
- * University Level Implementation for Sri Lankan banking system
- */
 public class ReportGenerationException extends RuntimeException {
     
     private static final long serialVersionUID = 1L;

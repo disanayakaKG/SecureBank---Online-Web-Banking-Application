@@ -10,11 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * SystemConfigService - University Level Interface
- * Comprehensive system configuration management for banking operations
- * Handles interest rates, limits, fees, and operational parameters
- */
 public interface SystemConfigService {
     
     // ========== CONFIGURATION MANAGEMENT ==========

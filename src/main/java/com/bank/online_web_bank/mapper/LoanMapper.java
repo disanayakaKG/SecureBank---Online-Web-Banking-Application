@@ -12,10 +12,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 
-/**
- * LoanMapper - Simple and comprehensive mapper for Loan entity
- * University Level Implementation for Sri Lankan banking system
- */
 public class LoanMapper {
     
     // LoanApplicationRequest → Loan entity

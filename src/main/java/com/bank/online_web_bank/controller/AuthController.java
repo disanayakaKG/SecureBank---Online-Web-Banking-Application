@@ -22,11 +22,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 import java.util.HashMap;
 
-/**
- * AuthController - University Level Authentication Controller
- * Handles authentication, registration, and session management
- * Industrial Grade Implementation for Banking System
- */
 @Slf4j
 @RestController
 @RequestMapping("/api/auth")

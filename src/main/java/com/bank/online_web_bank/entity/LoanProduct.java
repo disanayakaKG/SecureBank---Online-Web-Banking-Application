@@ -9,10 +9,6 @@ import com.bank.online_web_bank.enums.LoanType;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * LoanProduct Entity - University Level Banking System
- * Defines loan product templates with rates and limits
- */
 @Entity
 @Table(name = "loan_products", 
        indexes = {

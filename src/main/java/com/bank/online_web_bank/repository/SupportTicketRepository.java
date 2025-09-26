@@ -17,10 +17,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * SupportTicketRepository - For managing customer support tickets
- * Following your existing repository pattern
- */
 @Repository
 public interface SupportTicketRepository extends JpaRepository<SupportTicket, Long> {
     

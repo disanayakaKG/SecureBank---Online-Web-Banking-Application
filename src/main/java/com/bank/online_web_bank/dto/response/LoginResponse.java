@@ -12,10 +12,6 @@ import com.bank.online_web_bank.enums.UserStatus;
 
 import java.time.LocalDateTime;
 
-/**
- * LoginResponse - Session-based login response DTO
- * Based on User entity with HTTP session information
- */
 @Data
 @Builder
 @NoArgsConstructor

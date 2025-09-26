@@ -12,10 +12,6 @@ import com.bank.online_web_bank.enums.DocumentType;
 
 import java.time.LocalDateTime;
 
-/**
- * KYCDocumentResponse - Comprehensive DTO for KYC document responses
- * University Level Implementation with Sri Lankan banking context
- */
 @Data
 @Builder
 @NoArgsConstructor

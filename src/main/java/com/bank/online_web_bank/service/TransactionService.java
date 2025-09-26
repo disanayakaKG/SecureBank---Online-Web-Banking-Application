@@ -15,10 +15,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * TransactionService - University Level Interface
- * Comprehensive transaction management for banking operations
- */
 public interface TransactionService {
     
     // ========== TRANSACTION RETRIEVAL ==========

@@ -5,10 +5,6 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.lang.NonNull;
 
-/**
- * WebConfig - University Level Web Configuration
- * Simple CORS configuration without credentials for testing
- */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
     

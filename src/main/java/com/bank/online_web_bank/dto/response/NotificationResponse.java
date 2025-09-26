@@ -13,10 +13,6 @@ import com.bank.online_web_bank.enums.NotificationStatus;
 
 import java.time.LocalDateTime;
 
-/**
- * NotificationResponse - Comprehensive DTO for notification responses
- * University Level Implementation with Sri Lankan banking context
- */
 @Data
 @Builder
 @NoArgsConstructor

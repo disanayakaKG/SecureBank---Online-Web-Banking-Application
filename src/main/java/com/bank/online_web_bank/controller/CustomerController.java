@@ -44,13 +44,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 
-/**
- * CustomerController - University Level Customer Operations Controller
- * Handles all customer-facing banking operations
- * Industrial Grade Implementation for Banking System
- * 
- * Security: Only customers can access these endpoints
- */
 @Slf4j
 @RestController
 @RequestMapping("/api/customer")
@@ -1037,7 +1030,6 @@ public class CustomerController {
             HttpSession session) {
         try {
             Long userId = validateCustomerSession(session);
-            User currentUser = userService.getUserEntityById(userId);
             
             com.bank.online_web_bank.entity.SupportTicket ticket = supportTicketService.getTicketById(ticketId);
             

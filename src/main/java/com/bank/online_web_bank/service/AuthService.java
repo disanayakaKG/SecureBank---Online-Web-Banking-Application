@@ -6,11 +6,6 @@ import com.bank.online_web_bank.entity.User;
 
 import java.time.LocalDateTime;
 
-/**
- * AuthService Interface - University Level Session-Based Authentication
- * Comprehensive authentication service without JWT tokens
- * Uses HTTP sessions and in-memory session management
- */
 public interface AuthService {
     
     // ========== CORE AUTHENTICATION ==========

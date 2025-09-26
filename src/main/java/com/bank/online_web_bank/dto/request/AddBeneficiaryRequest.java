@@ -95,14 +95,6 @@ public class AddBeneficiaryRequest {
         return beneficiaryType == BeneficiaryType.INTERNATIONAL;
     }
     
-    public boolean requiresAdditionalVerification() {
-        return beneficiaryType != null && beneficiaryType.requiresAdditionalVerification();
-    }
-    
-    public boolean hasTransferFee() {
-        return beneficiaryType != null && beneficiaryType.hasTransferFee();
-    }
-    
     public String getDisplayName() {
         return nickname != null && !nickname.trim().isEmpty() ? nickname : beneficiaryName;
     }

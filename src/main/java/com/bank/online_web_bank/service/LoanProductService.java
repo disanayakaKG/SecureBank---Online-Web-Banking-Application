@@ -14,11 +14,6 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
-/**
- * LoanProductService - University Level Interface
- * Comprehensive loan product management service for banking operations
- * Handles loan product configuration, management, and business logic
- */
 public interface LoanProductService {
     
     // ========== LOAN PRODUCT CREATION & MANAGEMENT ==========

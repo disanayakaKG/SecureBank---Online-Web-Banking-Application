@@ -24,10 +24,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * UserServiceImpl - University Level Implementation
- * Handles user management operations for banking system
- */
 @Service
 @Transactional
 public class UserServiceImpl implements UserService {
