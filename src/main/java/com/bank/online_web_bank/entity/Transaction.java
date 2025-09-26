@@ -222,4 +222,8 @@ public class Transaction {
             processedAt = LocalDateTime.now();
         }
     }
+
+    public Long getId() {
+        return this.transactionId;
+    }
 }

@@ -104,7 +104,8 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(readOnly = true)
     public UserResponse getUserById(Long userId) {
-        User user = getUserEntityById(userId);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + userId));
         return UserMapper.toResponse(user);
     }
     
@@ -112,7 +113,7 @@ public class UserServiceImpl implements UserService {
     @Transactional(readOnly = true)
     public User getUserEntityById(Long userId) {
         return userRepository.findById(userId)
-                .orElseThrow(() -> new UserNotFoundException(userId));
+                .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + userId));
     }
     
     @Override

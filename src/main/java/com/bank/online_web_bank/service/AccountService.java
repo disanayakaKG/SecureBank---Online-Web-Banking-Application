@@ -24,12 +24,12 @@ public interface AccountService {
     
     /**
      * Create new account for customer
-     * @param request Account creation details
-     * @param customer Customer who owns the account
+     * @param customerId Account creation details
+     * @param request Customer who owns the account
      * @param createdBy User who created the account (cashier/manager)
      * @return AccountResponse with created account details
      */
-    AccountResponse createAccount(CreateAccountRequest request, User customer, User createdBy);
+    AccountResponse createAccount(Long customerId, CreateAccountRequest request, User createdBy);
     
     /**
      * Update account information

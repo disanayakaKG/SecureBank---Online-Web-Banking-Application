@@ -2,11 +2,13 @@ package com.bank.online_web_bank.enums;
 
 public enum DocumentStatus {
     PENDING("Pending Review"),
-    UNDER_REVIEW("Under Review"),
+    SUBMITTED("Submitted for Verification"),
     VERIFIED("Verified"),
     REJECTED("Rejected"),
+    RESUBMISSION_REQUIRED("Resubmission Required"),
+    FLAGGED("Flagged for Review"),
     EXPIRED("Expired"),
-    RESUBMITTED("Resubmitted");
+    DELETED("Deleted");
 
     private final String displayName;
 
@@ -19,11 +21,7 @@ public enum DocumentStatus {
     }
 
     public boolean isPending() {
-        return this == PENDING;
-    }
-
-    public boolean isUnderReview() {
-        return this == UNDER_REVIEW;
+        return this == PENDING || this == SUBMITTED;
     }
 
     public boolean isVerified() {
@@ -34,35 +32,39 @@ public enum DocumentStatus {
         return this == REJECTED;
     }
 
+    public boolean needsResubmission() {
+        return this == RESUBMISSION_REQUIRED;
+    }
+
+    public boolean isFlagged() {
+        return this == FLAGGED;
+    }
+
     public boolean isExpired() {
         return this == EXPIRED;
     }
 
-    public boolean isResubmitted() {
-        return this == RESUBMITTED;
+    public boolean isDeleted() {
+        return this == DELETED;
     }
 
-    public boolean isApproved() {
-        return this == VERIFIED;
-    }
-
-    public boolean needsAction() {
-        return this == PENDING || this == UNDER_REVIEW || this == RESUBMITTED;
-    }
-
-    public boolean isFinal() {
-        return this == VERIFIED || this == EXPIRED;
-    }
-
-    public boolean canBeReviewed() {
-        return this == PENDING || this == RESUBMITTED;
+    public boolean canBeVerified() {
+        return this == PENDING || this == SUBMITTED || this == FLAGGED || this == RESUBMISSION_REQUIRED;
     }
 
     public boolean canBeRejected() {
-        return this == PENDING || this == UNDER_REVIEW || this == RESUBMITTED;
+        return this == PENDING || this == SUBMITTED || this == FLAGGED;
     }
 
-    public boolean canBeApproved() {
-        return this == PENDING || this == UNDER_REVIEW || this == RESUBMITTED;
+    public boolean needsAction() {
+        return this == PENDING || this == SUBMITTED || this == FLAGGED;
+    }
+
+    public boolean isFinal() {
+        return this == VERIFIED || this == DELETED;
+    }
+
+    public boolean isActive() {
+        return this != DELETED && this != EXPIRED;
     }
 }

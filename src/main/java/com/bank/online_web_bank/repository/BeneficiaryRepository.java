@@ -140,4 +140,25 @@ public interface BeneficiaryRepository extends JpaRepository<Beneficiary, Long> 
     // External bank transfers
     @Query("SELECT DISTINCT b.bankName FROM Beneficiary b WHERE b.user = :user AND b.beneficiaryType = 'EXTERNAL' AND b.status = 'ACTIVE' ORDER BY b.bankName")
     List<String> findDistinctExternalBanksByUser(@Param("user") User user);
+
+       // Additional query methods
+       List<Beneficiary> findByUserOrderByCreatedAtDesc(User user);
+
+       List<Beneficiary> findByUserAndBeneficiaryTypeOrderByBeneficiaryNameAsc(User user, BeneficiaryType type);
+
+       Page<Beneficiary> findByUserOrderByCreatedAtDesc(User user, Pageable pageable);
+
+       @Query("SELECT b FROM Beneficiary b WHERE b.user = :user AND " +
+              "(LOWER(b.beneficiaryName) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
+              "LOWER(b.nickname) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
+              "b.beneficiaryAccountNumber LIKE CONCAT('%', :searchTerm, '%')) " +
+              "ORDER BY b.beneficiaryName ASC")
+       List<Beneficiary> findByUserAndSearch(@Param("user") User user, @Param("searchTerm") String searchTerm);
+
+       List<Beneficiary> findByUserAndLastUsedAtIsNotNullOrderByLastUsedAtDesc(User user);
+
+       List<Beneficiary> findByUserAndBankNameContainingIgnoreCaseAndStatusOrderByBeneficiaryNameAsc(User user,
+                     String bankName, BeneficiaryStatus status);
+
+       long countByUser(User user);
 }

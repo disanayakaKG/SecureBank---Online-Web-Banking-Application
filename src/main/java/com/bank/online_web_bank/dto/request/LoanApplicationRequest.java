@@ -182,4 +182,56 @@ public class LoanApplicationRequest {
         BigDecimal ratio = calculateLoanToIncomeRatio();
         return ratio.compareTo(new BigDecimal("5")) <= 0; // Maximum 5:1 LTI
     }
+
+    public BigDecimal getPrincipalAmount() {
+        return this.loanAmount;
+    }
+
+    public BigDecimal getInterestRate() {
+        if (loanType == null) {
+            return new BigDecimal("12.0"); // Default rate
+        }
+        
+        BigDecimal baseRate = getBaseRateByLoanType();
+        BigDecimal adjustedRate = baseRate;
+        
+        // Risk-based adjustments
+        if (!hasValidDebtToIncomeRatio()) {
+            adjustedRate = adjustedRate.add(new BigDecimal("1.5")); // +1.5% for high DTI
+        }
+        
+        if (!hasValidLoanToIncomeRatio()) {
+            adjustedRate = adjustedRate.add(new BigDecimal("1.0")); // +1.0% for high LTI
+        }
+        
+        if (isHighValueLoan()) {
+            adjustedRate = adjustedRate.subtract(new BigDecimal("0.5")); // -0.5% for high value loans
+        }
+        
+        if (isRuralApplicant()) {
+            adjustedRate = adjustedRate.subtract(new BigDecimal("0.25")); // -0.25% for rural areas
+        }
+        
+        // Tenure-based adjustments
+        if (tenureInMonths != null && tenureInMonths > 240) {
+            adjustedRate = adjustedRate.add(new BigDecimal("0.5")); // +0.5% for long-term loans
+        }
+        
+        // Ensure minimum rate
+        BigDecimal minimumRate = new BigDecimal("8.0");
+        return adjustedRate.max(minimumRate);
+    }
+    
+    private BigDecimal getBaseRateByLoanType() {
+        switch (loanType) {
+            case HOME_LOAN:
+                return new BigDecimal("9.5");
+            case CAR_LOAN:
+                return new BigDecimal("11.0");
+            case PERSONAL_LOAN:
+                return new BigDecimal("15.0");
+            default:
+                return new BigDecimal("12.0");
+        }
+    }
 }

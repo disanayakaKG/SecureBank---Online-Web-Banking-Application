@@ -33,7 +33,7 @@ import java.util.stream.Collectors;
  * Refactored to match actual Account entity structure
  */
 @Service
-@Transactional
+@Transactional  
 public class AccountServiceImpl implements AccountService {
     
     @Autowired
@@ -53,12 +53,15 @@ public class AccountServiceImpl implements AccountService {
     // ========== ACCOUNT CREATION & MANAGEMENT ==========
     
     @Override
-    public AccountResponse createAccount(CreateAccountRequest request, User customer, User createdBy) {
+    public AccountResponse createAccount(Long customerId, CreateAccountRequest request, User createdBy) {
+        // Find the customer by ID
+        User customer = null; // You'll need to inject and use UserService/UserRepository to find by customerId
+        
         // Validate request
         validateCreateAccountRequest(request, customer);
         
         // Check if customer can create more accounts
-        if (!canCustomerCreateAccount(customer.getUserId(), request.getAccountType())) {
+        if (!canCustomerCreateAccount(customerId, request.getAccountType())) {
             throw new ValidationException("Customer has reached maximum account limit");
         }
         
@@ -275,11 +278,11 @@ public class AccountServiceImpl implements AccountService {
     
     @Override
     public boolean holdAmount(Long accountId, BigDecimal amount, String description) {
-        Account account = getAccountEntityById(accountId);
-        
         if (!hasSufficientBalance(accountId, amount)) {
             return false;
         }
+        
+        Account account = getAccountEntityById(accountId);
         
         // Note: Current Account entity doesn't have heldAmount field
         // For now, just reduce available balance

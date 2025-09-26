@@ -3,389 +3,544 @@ package com.bank.online_web_bank.service.impl;
 import com.bank.online_web_bank.dto.request.LoginRequest;
 import com.bank.online_web_bank.dto.response.LoginResponse;
 import com.bank.online_web_bank.entity.User;
-import com.bank.online_web_bank.service.AuthService;
-import com.bank.online_web_bank.repository.UserRepository;
-import com.bank.online_web_bank.mapper.UserMapper;
-import com.bank.online_web_bank.exception.custom.InvalidCredentialsException;
-import com.bank.online_web_bank.exception.custom.AccountLockedException;
-import com.bank.online_web_bank.exception.custom.UserNotFoundException;
 import com.bank.online_web_bank.enums.UserStatus;
+import com.bank.online_web_bank.exception.custom.AccountLockedException;
+import com.bank.online_web_bank.exception.custom.InvalidCredentialsException;
+import com.bank.online_web_bank.exception.custom.UserNotFoundException;
+import com.bank.online_web_bank.repository.UserRepository;
+import com.bank.online_web_bank.service.AuthService;
+import com.bank.online_web_bank.service.AuditLogService;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 
-/**
- * AuthServiceImpl - Complete authentication service implementation
- * University Level Banking System with Sri Lankan context
- */
+@Slf4j
 @Service
 @Transactional
 public class AuthServiceImpl implements AuthService {
-
+    
     @Autowired
     private UserRepository userRepository;
     
-    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    @Autowired
+    private PasswordEncoder passwordEncoder;
     
-    // In-memory session storage (in production, use Redis or database)
-    private final Map<String, SessionInfo> activeSessions = new ConcurrentHashMap<>();
-    private final Map<String, Integer> failedAttempts = new ConcurrentHashMap<>();
-    private final Map<String, LocalDateTime> accountLocks = new ConcurrentHashMap<>();
+    @Autowired
+    private AuditLogService auditLogService;
+    
+    // In-memory storage for university demo (production would use Redis/database)
+    private final Map<String, UserSession> activeSessions = new ConcurrentHashMap<>();
+    private final Map<String, Integer> failedLoginAttempts = new ConcurrentHashMap<>();
+    private final Map<String, LocalDateTime> accountLockTime = new ConcurrentHashMap<>();
     private final Map<String, String> passwordResetTokens = new ConcurrentHashMap<>();
     
-    private static final int MAX_FAILED_ATTEMPTS = 3;
-    private static final int LOCK_DURATION_MINUTES = 30;
+    // Security configuration constants
+    private static final int MAX_FAILED_ATTEMPTS = 5;
+    private static final int LOCKOUT_DURATION_MINUTES = 30;
     private static final int SESSION_TIMEOUT_MINUTES = 30;
+    private static final int PASSWORD_MIN_LENGTH = 8;
     
-    // Inner class for session management
-    private static class SessionInfo {
-        private final Long userId;
-        private final LocalDateTime createdAt;
-        private LocalDateTime lastAccessedAt;
+    // Email validation pattern
+    private static final Pattern EMAIL_PATTERN = Pattern.compile(
+        "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+    );
+    
+    /**
+     * Inner class for session management
+     */
+    private static class UserSession {
+        private final User user;
         private final String ipAddress;
+        private final LocalDateTime createdAt;
+        private LocalDateTime lastAccessTime;
         
-        public SessionInfo(Long userId, String ipAddress) {
-            this.userId = userId;
+        public UserSession(User user, String ipAddress) {
+            this.user = user;
             this.ipAddress = ipAddress;
             this.createdAt = LocalDateTime.now();
-            this.lastAccessedAt = LocalDateTime.now();
+            this.lastAccessTime = LocalDateTime.now();
         }
         
-        // Getters and setters
-        public Long getUserId() { return userId; }
+        // Getters
+        public User getUser() { return user; }
         public LocalDateTime getCreatedAt() { return createdAt; }
-        public LocalDateTime getLastAccessedAt() { return lastAccessedAt; }
-        public String getIpAddress() { return ipAddress; }
-        public void updateLastAccessed() { this.lastAccessedAt = LocalDateTime.now(); }
+        public LocalDateTime getLastAccessTime() { return lastAccessTime; }
+        
+        public void updateLastAccessTime() {
+            this.lastAccessTime = LocalDateTime.now();
+        }
+        
+        public boolean isExpired() {
+            return lastAccessTime.isBefore(LocalDateTime.now().minusMinutes(SESSION_TIMEOUT_MINUTES));
+        }
     }
-
+    
+    // ========== CORE AUTHENTICATION ==========
+    
     @Override
     public LoginResponse authenticateUser(LoginRequest loginRequest) {
-        String email = loginRequest.getEmail().toLowerCase();
-        
-        // Check if account is locked
-        if (isAccountLocked(email)) {
-            throw new AccountLockedException(email, accountLocks.get(email));
-        }
-        
-        // Find user by email
-        User user = userRepository.findByEmail(email)
-            .orElseThrow(() -> new UserNotFoundException("User not found with email: " + email));
-        
-        // Verify password
-        if (!passwordEncoder.matches(loginRequest.getPassword(), user.getPassword())) {
-            recordFailedLoginAttempt(email, loginRequest.getIpAddress());
-            throw new InvalidCredentialsException("Invalid email or password");
-        }
-        
-        // Check user status
-        if (!user.canLogin()) {
-            throw new AccountLockedException("Account is " + user.getStatus().getDisplayName());
-        }
-        
-        // Reset failed attempts on successful login
-        resetFailedLoginAttempts(email);
-        
-        // Create session
-        String sessionId = createUserSession(user, loginRequest.getIpAddress());
-        
-        // Log successful authentication
-        logAuthenticationEvent(user, "LOGIN_SUCCESS", loginRequest.getIpAddress(), 
-                             loginRequest.getUserAgent(), "Successful login");
-        
-        // Create and return login response
-        return UserMapper.toLoginResponse(user, sessionId, loginRequest.isRememberMe(), 
-                                        loginRequest.isRememberMe() ? 7 * 24 * 60 : SESSION_TIMEOUT_MINUTES);
-    }
-
-    @Override
-    public String createUserSession(User user, String ipAddress) {
-        String sessionId = UUID.randomUUID().toString();
-        SessionInfo sessionInfo = new SessionInfo(user.getUserId(), ipAddress);
-        activeSessions.put(sessionId, sessionInfo);
-        return sessionId;
-    }
-
-    @Override
-    public void recordFailedLoginAttempt(String username, String ipAddress) {
-        int attempts = failedAttempts.getOrDefault(username, 0) + 1;
-        failedAttempts.put(username, attempts);
-        
-        if (attempts >= MAX_FAILED_ATTEMPTS) {
-            LocalDateTime lockUntil = LocalDateTime.now().plusMinutes(LOCK_DURATION_MINUTES);
-            accountLocks.put(username, lockUntil);
+        try {
+            // Validate input
+            if (loginRequest == null || loginRequest.getEmail() == null || loginRequest.getPassword() == null) {
+                throw new InvalidCredentialsException("Email and password are required");
+            }
             
-            // Log account lock
-            System.out.println("SECURITY ALERT: Account " + username + " locked due to " + 
-                             attempts + " failed login attempts from IP: " + ipAddress);
+            String email = loginRequest.getEmail().toLowerCase().trim();
+            String password = loginRequest.getPassword();
+            
+            // Validate email format
+            if (!isValidEmail(email)) {
+                recordFailedLoginAttempt(email, null);
+                throw new InvalidCredentialsException("Invalid email format");
+            }
+            
+            // Check if account is locked
+            if (isAccountLocked(email)) {
+                int remainingTime = getRemainingLockoutTime(email);
+                throw new AccountLockedException("Account is locked. Try again in " + remainingTime + " minutes.");
+            }
+            
+            // Find user
+            User user = userRepository.findByEmail(email)
+                    .orElseThrow(() -> {
+                        recordFailedLoginAttempt(email, null);
+                        return new UserNotFoundException("User not found with email: " + email);
+                    });
+            
+            // Validate password
+            if (!passwordEncoder.matches(password, user.getPassword())) {
+                recordFailedLoginAttempt(email, null);
+                throw new InvalidCredentialsException("Invalid password");
+            }
+            
+            // Check user status
+            if (user.getStatus() == UserStatus.SUSPENDED) {
+                throw new AccountLockedException("Account is suspended. Please contact support.");
+            }
+            
+            if (user.getStatus() == UserStatus.INACTIVE) {
+                throw new AccountLockedException("Account is inactive. Please contact support.");
+            }
+            
+            // Authentication successful - reset failed attempts
+            resetFailedLoginAttempts(email);
+            
+            // Create session
+            String sessionId = createUserSession(user, null);
+            
+            // Update last login
+            user.setLastLogin(LocalDateTime.now());
+            userRepository.save(user);
+            
+            // Log successful authentication
+            logAuthenticationEvent(user, "LOGIN_SUCCESS", null, null, 
+                "User successfully authenticated");
+            
+            // Build response
+            return LoginResponse.builder()
+                    .userId(user.getUserId())
+                    .firstName(user.getFirstName())
+                    .lastName(user.getLastName())
+                    .email(user.getEmail())
+                    .role(user.getRole())
+                    .status(user.getStatus())
+                    .sessionId(sessionId)
+                    .loginTime(LocalDateTime.now())
+                    .sessionExpiresAt(LocalDateTime.now().plusMinutes(SESSION_TIMEOUT_MINUTES))
+                    .twoFactorEnabled(user.getTwoFactorEnabled())
+                    .requiresPasswordChange(false) // Can be enhanced with password age checking
+                    .sessionTimeoutMinutes(SESSION_TIMEOUT_MINUTES)
+                    .rememberMe(loginRequest.isRememberMe())
+                    .build();
+                    
+        } catch (Exception e) {
+            log.error("Authentication failed for email: {} - {}", loginRequest.getEmail(), e.getMessage());
+            throw e;
         }
     }
-
+    
     @Override
-    public void resetFailedLoginAttempts(String username) {
-        failedAttempts.remove(username);
-        accountLocks.remove(username);
+    public void logout(String sessionId, Long userId) {
+        try {
+            if (sessionId != null) {
+                UserSession session = activeSessions.remove(sessionId);
+                if (session != null) {
+                    logAuthenticationEvent(session.getUser(), "LOGOUT", null, null, 
+                        "User logged out successfully");
+                    log.info("User logged out: {}", session.getUser().getEmail());
+                }
+            }
+        } catch (Exception e) {
+            log.error("Error during logout: {}", e.getMessage());
+        }
     }
-
+    
     @Override
-    public boolean isAccountLocked(String username) {
-        LocalDateTime lockUntil = accountLocks.get(username);
-        if (lockUntil == null) {
+    public boolean validateSession(String sessionId) {
+        if (sessionId == null || sessionId.trim().isEmpty()) {
             return false;
         }
         
-        if (LocalDateTime.now().isAfter(lockUntil)) {
-            // Lock expired, remove it
-            accountLocks.remove(username);
-            failedAttempts.remove(username);
+        UserSession session = activeSessions.get(sessionId);
+        if (session == null) {
             return false;
         }
         
+        if (session.isExpired()) {
+            activeSessions.remove(sessionId);
+            logAuthenticationEvent(session.getUser(), "SESSION_EXPIRED", null, null, 
+                "Session expired");
+            return false;
+        }
+        
+        // Update last access time for active session
+        session.updateLastAccessTime();
         return true;
     }
-
+    
     @Override
-    public void lockUserAccount(String username, String reason, User adminUser) {
-        User user = userRepository.findByEmail(username)
-            .orElseThrow(() -> new UserNotFoundException("User not found: " + username));
-        
-        user.setStatus(UserStatus.SUSPENDED);
-        userRepository.save(user);
-        
-        // Lock for extended period
-        accountLocks.put(username, LocalDateTime.now().plusDays(30));
-        
-        logAuthenticationEvent(user, "ACCOUNT_LOCKED", null, null, 
-                             "Account locked by " + adminUser.getEmail() + ". Reason: " + reason);
-    }
-
-    @Override
-    public void unlockUserAccount(String username, User adminUser) {
-        User user = userRepository.findByEmail(username)
-            .orElseThrow(() -> new UserNotFoundException("User not found: " + username));
-        
-        user.setStatus(UserStatus.ACTIVE);
-        userRepository.save(user);
-        
-        accountLocks.remove(username);
-        failedAttempts.remove(username);
-        
-        logAuthenticationEvent(user, "ACCOUNT_UNLOCKED", null, null, 
-                             "Account unlocked by " + adminUser.getEmail());
-    }
-
-    @Override
-    public User getUserFromSession(String sessionToken) {
-        SessionInfo sessionInfo = activeSessions.get(sessionToken);
-        if (sessionInfo == null || isSessionExpired(sessionToken)) {
+    public User getUserFromSession(String sessionId) {
+        if (!validateSession(sessionId)) {
             return null;
         }
         
-        sessionInfo.updateLastAccessed();
-        return userRepository.findById(sessionInfo.getUserId()).orElse(null);
+        UserSession session = activeSessions.get(sessionId);
+        return session != null ? session.getUser() : null;
     }
-
+    
+    // ========== PASSWORD MANAGEMENT ==========
+    
     @Override
-    public boolean validateSession(String sessionToken) {
-        if (sessionToken == null || sessionToken.trim().isEmpty()) {
+    public String generatePasswordResetToken(String email) {
+        try {
+            if (!userExists(email)) {
+                throw new UserNotFoundException("User not found with email: " + email);
+            }
+            
+            String token = UUID.randomUUID().toString();
+            passwordResetTokens.put(token, email.toLowerCase());
+            
+            User user = getUserByEmail(email);
+            logAuthenticationEvent(user, "PASSWORD_RESET_REQUEST", null, null, 
+                "Password reset token generated");
+            
+            log.info("Password reset token generated for: {}", email);
+            return token;
+            
+        } catch (Exception e) {
+            log.error("Error generating password reset token: {}", e.getMessage());
+            throw e;
+        }
+    }
+    
+    @Override
+    public boolean validatePasswordResetToken(String token) {
+        return token != null && passwordResetTokens.containsKey(token);
+    }
+    
+    @Override
+    public boolean resetPassword(String token, String newPassword) {
+        try {
+            if (!validatePasswordResetToken(token)) {
+                return false;
+            }
+            
+            if (!isPasswordValid(newPassword)) {
+                throw new InvalidCredentialsException("Password does not meet security requirements");
+            }
+            
+            String email = passwordResetTokens.remove(token);
+            User user = getUserByEmail(email);
+            
+            user.setPassword(passwordEncoder.encode(newPassword));
+            user.setUpdatedAt(LocalDateTime.now());
+            userRepository.save(user);
+            
+            // Invalidate all sessions for this user
+            invalidateAllUserSessions(user.getUserId());
+            
+            logAuthenticationEvent(user, "PASSWORD_RESET", null, null, 
+                "Password reset successfully");
+            
+            log.info("Password reset successfully for: {}", email);
+            return true;
+            
+        } catch (Exception e) {
+            log.error("Error resetting password: {}", e.getMessage());
+            return false;
+        }
+    }
+    
+    @Override
+    public boolean changePassword(Long userId, String currentPassword, String newPassword) {
+        try {
+            User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + userId));
+            
+            // Validate current password
+            if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+                throw new InvalidCredentialsException("Current password is incorrect");
+            }
+            
+            // Validate new password
+            if (!isPasswordValid(newPassword)) {
+                throw new InvalidCredentialsException("New password does not meet security requirements");
+            }
+            
+            // Update password
+            user.setPassword(passwordEncoder.encode(newPassword));
+            user.setUpdatedAt(LocalDateTime.now());
+            userRepository.save(user);
+            
+            logAuthenticationEvent(user, "PASSWORD_CHANGE", null, null, 
+                "Password changed successfully");
+            
+            log.info("Password changed for user: {}", user.getEmail());
+            return true;
+            
+        } catch (Exception e) {
+            log.error("Error changing password: {}", e.getMessage());
+            throw e;
+        }
+    }
+    
+    @Override
+    public boolean isPasswordValid(String password) {
+        if (password == null || password.length() < PASSWORD_MIN_LENGTH) {
             return false;
         }
         
-        SessionInfo sessionInfo = activeSessions.get(sessionToken);
-        if (sessionInfo == null) {
-            return false;
-        }
+        // Must contain at least one uppercase letter
+        if (!password.matches(".*[A-Z].*")) return false;
         
-        if (isSessionExpired(sessionToken)) {
-            invalidateSession(sessionToken);
-            return false;
-        }
+        // Must contain at least one lowercase letter
+        if (!password.matches(".*[a-z].*")) return false;
         
-        sessionInfo.updateLastAccessed();
+        // Must contain at least one digit
+        if (!password.matches(".*\\d.*")) return false;
+        
+        // Must contain at least one special character
+        if (!password.matches(".*[!@#$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>\\/?].*")) return false;
+        
+        // Must not contain common patterns
+        if (password.toLowerCase().contains("password")) return false;
+        if (password.toLowerCase().contains("123456")) return false;
+        
         return true;
     }
-
+    
+    // ========== ACCOUNT SECURITY ==========
+    
     @Override
-    public boolean isSessionExpired(String sessionToken) {
-        SessionInfo sessionInfo = activeSessions.get(sessionToken);
-        if (sessionInfo == null) {
-            return true;
+    public boolean isAccountLocked(String email) {
+        String emailKey = email.toLowerCase();
+        LocalDateTime lockTime = accountLockTime.get(emailKey);
+        
+        if (lockTime == null) {
+            return false;
         }
         
-        LocalDateTime expiryTime = sessionInfo.getLastAccessedAt().plusMinutes(SESSION_TIMEOUT_MINUTES);
-        return LocalDateTime.now().isAfter(expiryTime);
+        // Check if lockout period has expired
+        if (lockTime.isBefore(LocalDateTime.now().minusMinutes(LOCKOUT_DURATION_MINUTES))) {
+            // Lockout expired, remove from maps
+            accountLockTime.remove(emailKey);
+            failedLoginAttempts.remove(emailKey);
+            return false;
+        }
+        
+        return true;
     }
-
+    
     @Override
-    public void logout(String sessionToken, Long userId) {
-        if (sessionToken != null) {
-            SessionInfo sessionInfo = activeSessions.get(sessionToken);
-            if (sessionInfo != null) {
-                User user = userRepository.findById(userId).orElse(null);
-                if (user != null) {
-                    logAuthenticationEvent(user, "LOGOUT", sessionInfo.getIpAddress(), null, "User logout");
-                }
-                invalidateSession(sessionToken);
-            }
+    public int getRemainingLockoutTime(String email) {
+        String emailKey = email.toLowerCase();
+        LocalDateTime lockTime = accountLockTime.get(emailKey);
+        
+        if (lockTime == null) {
+            return 0;
+        }
+        
+        LocalDateTime unlockTime = lockTime.plusMinutes(LOCKOUT_DURATION_MINUTES);
+        LocalDateTime now = LocalDateTime.now();
+        
+        if (now.isAfter(unlockTime)) {
+            return 0;
+        }
+        
+        // Calculate remaining minutes
+        return (int) (LOCKOUT_DURATION_MINUTES - 
+            java.time.Duration.between(lockTime, now).toMinutes());
+    }
+    
+    @Override
+    public void unlockAccount(String email, User unlockedBy) {
+        try {
+            String emailKey = email.toLowerCase();
+            accountLockTime.remove(emailKey);
+            failedLoginAttempts.remove(emailKey);
+            
+            User user = getUserByEmail(email);
+            logAuthenticationEvent(user, "ACCOUNT_UNLOCKED", null, null, 
+                "Account unlocked by " + unlockedBy.getEmail());
+            
+            log.info("Account unlocked: {} by: {}", email, unlockedBy.getEmail());
+        } catch (Exception e) {
+            log.error("Error unlocking account: {}", e.getMessage());
         }
     }
-
+    
     @Override
-    public void invalidateSession(String sessionToken) {
-        activeSessions.remove(sessionToken);
+    public void recordFailedLoginAttempt(String email, String ipAddress) {
+        try {
+            String emailKey = email.toLowerCase();
+            Integer attempts = failedLoginAttempts.getOrDefault(emailKey, 0);
+            attempts++;
+            failedLoginAttempts.put(emailKey, attempts);
+            
+            if (attempts >= MAX_FAILED_ATTEMPTS) {
+                accountLockTime.put(emailKey, LocalDateTime.now());
+                log.warn("Account locked due to {} failed attempts: {}", attempts, email);
+            }
+            
+            User user = userRepository.findByEmail(emailKey).orElse(null);
+            logAuthenticationEvent(user, "LOGIN_FAILED", ipAddress, null, 
+                "Failed login attempt " + attempts + "/" + MAX_FAILED_ATTEMPTS);
+                
+        } catch (Exception e) {
+            log.error("Error recording failed login attempt: {}", e.getMessage());
+        }
     }
-
+    
     @Override
-    public void invalidateAllUserSessions(Long userId) {
-        activeSessions.entrySet().removeIf(entry -> entry.getValue().getUserId().equals(userId));
+    public void resetFailedLoginAttempts(String email) {
+        String emailKey = email.toLowerCase();
+        failedLoginAttempts.remove(emailKey);
+        accountLockTime.remove(emailKey);
     }
-
+    
+    // ========== SESSION MANAGEMENT ==========
+    
+    @Override
+    public String createUserSession(User user, String ipAddress) {
+        String sessionId = UUID.randomUUID().toString();
+        UserSession session = new UserSession(user, ipAddress);
+        activeSessions.put(sessionId, session);
+        
+        log.info("Session created for user: {}", user.getEmail());
+        return sessionId;
+    }
+    
+    @Override
+    public LocalDateTime getSessionCreationTime(String sessionId) {
+        UserSession session = activeSessions.get(sessionId);
+        return session != null ? session.getCreatedAt() : null;
+    }
+    
+    @Override
+    public void invalidateSession(String sessionId) {
+        UserSession session = activeSessions.remove(sessionId);
+        if (session != null) {
+            logAuthenticationEvent(session.getUser(), "SESSION_INVALIDATED", null, null, 
+                "Session manually invalidated");
+        }
+    }
+    
+    @Override
+    public void extendSession(String sessionId) {
+        UserSession session = activeSessions.get(sessionId);
+        if (session != null) {
+            session.updateLastAccessTime();
+        }
+    }
+    
     @Override
     public int getActiveSessionCount(Long userId) {
         return (int) activeSessions.values().stream()
-            .filter(session -> session.getUserId().equals(userId))
-            .count();
+                .filter(session -> session.getUser().getUserId().equals(userId))
+                .count();
     }
-
+    
     @Override
-    public LocalDateTime getSessionCreationTime(String sessionToken) {
-        SessionInfo sessionInfo = activeSessions.get(sessionToken);
-        return sessionInfo != null ? sessionInfo.getCreatedAt() : null;
+    public void invalidateAllUserSessions(Long userId) {
+        activeSessions.entrySet().removeIf(entry -> 
+                entry.getValue().getUser().getUserId().equals(userId));
+        
+        log.info("All sessions invalidated for user ID: {}", userId);
     }
-
+    
     @Override
-    public void extendSession(String sessionToken) {
-        SessionInfo sessionInfo = activeSessions.get(sessionToken);
-        if (sessionInfo != null) {
-            sessionInfo.updateLastAccessed();
+    public boolean isSessionExpired(String sessionId) {
+        UserSession session = activeSessions.get(sessionId);
+        return session == null || session.isExpired();
+    }
+    
+    // ========== VALIDATION & UTILITIES ==========
+    
+    @Override
+    public boolean isValidEmail(String email) {
+        return email != null && EMAIL_PATTERN.matcher(email.trim()).matches();
+    }
+    
+    @Override
+    public boolean userExists(String email) {
+        return userRepository.findByEmail(email.toLowerCase()).isPresent();
+    }
+    
+    @Override
+    public User getUserByEmail(String email) {
+        return userRepository.findByEmail(email.toLowerCase())
+                .orElseThrow(() -> new UserNotFoundException("User not found with email: " + email));
+    }
+    @Override
+    public Object getSessionExpirationTime(String sessionId) {
+        UserSession session = activeSessions.get(sessionId);
+        if (session == null) {
+            return null;
         }
+        return session.getLastAccessTime().plusMinutes(SESSION_TIMEOUT_MINUTES);
     }
 
     @Override
-    public String generatePasswordResetToken(String email) {
-        User user = userRepository.findByEmail(email.toLowerCase())
-            .orElseThrow(() -> new UserNotFoundException("User not found with email: " + email));
-        
-        String token = UUID.randomUUID().toString();
-        passwordResetTokens.put(token, email.toLowerCase());
-        
-        logAuthenticationEvent(user, "PASSWORD_RESET_REQUESTED", null, null, 
-                             "Password reset token generated");
-        
-        return token;
-    }
-
-    @Override
-    public boolean verifyPasswordResetToken(String token) {
-        return passwordResetTokens.containsKey(token);
-    }
-
-    @Override
-    public boolean resetPassword(String token, String newPassword) {
-        String email = passwordResetTokens.get(token);
-        if (email == null) {
+    public boolean validateCredentials(String email, String password) {
+        try {
+            User user = getUserByEmail(email);
+            return passwordEncoder.matches(password, user.getPassword());
+        } catch (Exception e) {
             return false;
         }
-        
-        if (!isValidBankingPassword(newPassword)) {
-            return false;
-        }
-        
-        User user = userRepository.findByEmail(email).orElse(null);
-        if (user == null) {
-            return false;
-        }
-        
-        user.setPassword(passwordEncoder.encode(newPassword));
-        userRepository.save(user);
-        
-        passwordResetTokens.remove(token);
-        invalidateAllUserSessions(user.getUserId());
-        
-        logAuthenticationEvent(user, "PASSWORD_RESET", null, null, "Password reset completed");
-        
-        return true;
     }
-
+    
+    // ========== AUDIT LOGGING ==========
+    
     @Override
-    public boolean isValidBankingPassword(String password) {
-        if (password == null || password.length() < 8) {
-            return false;
-        }
-        
-        // Banking password requirements
-        return password.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]+$");
-    }
+    public void logAuthenticationEvent(User user, String eventType, String ipAddress, String userAgent, String details) {
+        try {
+            String logEntry = String.format("[%s] %s - User: %s, IP: %s, Details: %s",
+                    LocalDateTime.now(),
+                    eventType,
+                    user != null ? user.getEmail() : "Unknown",
+                    ipAddress != null ? ipAddress : "Unknown",
+                    details != null ? details : "");
+            
+                    
+            log.info("AUTH_EVENT: {}", logEntry);
 
-    @Override
-    public boolean hasRolePermission(User user, String permission) {
-        if (user == null || permission == null) {
-            return false;
-        }
-        
-        switch (permission.toUpperCase()) {
-            case "MANAGE_STAFF":
-                return user.canManageStaff();
-            case "PROCESS_TRANSACTIONS":
-                return user.canProcessTransactions();
-            case "MANAGE_LOANS":
-                return user.getRole().canManageLoans();
-            case "ACCESS_REPORTS":
-                return user.getRole().canAccessReports();
-            case "MANAGE_SYSTEM":
-                return user.getRole().canManageSystem();
-            case "PROVIDE_SUPPORT":
-                return user.getRole().canProvideSupport();
-            default:
-                return false;
-        }
-    }
 
-    @Override
-    public boolean canPerformBankingAction(User user, String action) {
-        if (user == null || !user.isActive()) {
-            return false;
+            if (auditLogService != null) {
+                auditLogService.createAuditLog(user, eventType, details, ipAddress);
+            }
+            
+        } catch (Exception e) {
+            log.error("Error logging authentication event: {}", e.getMessage());
         }
-        
-        switch (action.toUpperCase()) {
-            case "TRANSFER_MONEY":
-                return user.isCustomer() || user.canProcessTransactions();
-            case "VIEW_ACCOUNT_BALANCE":
-                return user.isCustomer() || user.isStaff();
-            case "APPLY_FOR_LOAN":
-                return user.isCustomer();
-            case "APPROVE_LOAN":
-                return user.getRole().canManageLoans();
-            case "CREATE_ACCOUNT":
-                return user.canProcessTransactions();
-            case "VIEW_ALL_ACCOUNTS":
-                return user.isStaff();
-            case "MANAGE_BENEFICIARIES":
-                return user.isCustomer();
-            case "PROCESS_SUPPORT_TICKET":
-                return user.getRole().canProvideSupport();
-            default:
-                return false;
-        }
-    }
-
-    @Override
-    public void logAuthenticationEvent(User user, String eventType, String ipAddress, 
-                                     String userAgent, String details) {
-        // Simple console logging (in production, use proper logging framework)
-        System.out.printf("[AUTH LOG] %s | User: %s (%s) | Event: %s | IP: %s | Details: %s%n",
-                         LocalDateTime.now(), 
-                         user.getEmail(), 
-                         user.getRole().getDisplayName(),
-                         eventType, 
-                         ipAddress != null ? ipAddress : "N/A", 
-                         details != null ? details : "N/A");
     }
 }

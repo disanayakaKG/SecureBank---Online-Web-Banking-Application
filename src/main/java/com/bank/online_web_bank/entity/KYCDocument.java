@@ -2,7 +2,6 @@ package com.bank.online_web_bank.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import com.bank.online_web_bank.enums.DocumentStatus;
@@ -11,161 +10,153 @@ import com.bank.online_web_bank.enums.DocumentType;
 import java.time.LocalDateTime;
 
 /**
- * KYCDocument Entity - Following your existing business logic
- * 
- * Handles document upload and verification process
- * Based on your existing KYC operations in AccountService
+ * KYCDocument Entity - University Level Banking System
+ * Represents KYC documents uploaded by customers for verification
  */
 @Entity
 @Table(name = "kyc_documents", 
        indexes = {
+           @Index(name = "idx_document_number", columnList = "documentNumber"),
            @Index(name = "idx_user_id", columnList = "user_id"),
-           @Index(name = "idx_account_id", columnList = "account_id"),
-           @Index(name = "idx_document_status", columnList = "status"),
-           @Index(name = "idx_document_type", columnList = "documentType")
+           @Index(name = "idx_document_type", columnList = "documentType"),
+           @Index(name = "idx_status", columnList = "status"),
+           @Index(name = "idx_uploaded_at", columnList = "uploadedAt")
        })
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(callSuper = false)
 public class KYCDocument {
     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long documentId;
     
-    // User who uploaded the document
+    @Column(name = "document_number", unique = true, nullable = false, length = 50)
+    private String documentNumber; // KYC document reference number
+    
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     @ToString.Exclude
-    private User user;
+    private User user; // Document owner
     
-    // Account for which KYC is being done (matches your AccountService logic)
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "account_id")
-    @ToString.Exclude
-    private Account account;
-    
-    // Document details
     @Enumerated(EnumType.STRING)
     @Column(name = "document_type", nullable = false)
     private DocumentType documentType;
     
-    @Column(name = "document_number", length = 50)
-    private String documentNumber; // ID number, passport number, etc.
-    
-    @Column(name = "file_name", nullable = false, length = 255)
-    private String fileName; // Original file name
-    
-    @Column(name = "file_path", nullable = false, length = 500)
-    private String filePath; // Path where file is stored (matches your FileUploadService)
-    
-    @Column(name = "file_size")
-    private Long fileSize; // File size in bytes
-    
-    @Column(name = "content_type", length = 100)
-    private String contentType; // MIME type (image/jpeg, application/pdf, etc.)
-    
-    // Status and verification
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     @Builder.Default
     private DocumentStatus status = DocumentStatus.PENDING;
     
-    @Column(name = "verification_notes", columnDefinition = "TEXT")
-    private String verificationNotes; // Staff comments during verification
+    // File information
+    @Column(name = "file_name", nullable = false, length = 255)
+    private String fileName;
     
-    @Column(name = "rejection_reason", columnDefinition = "TEXT")
-    private String rejectionReason; // Reason if rejected
+    @Column(name = "file_id", nullable = false, length = 100)
+    private String fileId; // Reference to file in storage system
     
-    // Verification staff (matches your approveAccountKYC method signature)
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "verified_by")
-    @ToString.Exclude
-    private User verifiedBy; // Staff who verified the document
+    @Column(name = "file_size")
+    private Long fileSize;
     
-    @Column(name = "verified_at")
-    private LocalDateTime verifiedAt;
+    @Column(name = "mime_type", length = 100)
+    private String mimeType;
     
-    // Document expiry (for documents with expiry dates)
-    @Column(name = "document_expiry_date")
-    private LocalDateTime documentExpiryDate;
+    @Column(name = "description", columnDefinition = "TEXT")
+    private String description;
     
-    // Audit fields
-    @CreationTimestamp
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;
+    // Upload tracking
+    @Column(name = "uploaded_at", nullable = false)
+    private LocalDateTime uploadedAt;
     
     @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
     
-    @Column(name = "uploaded_by")
-    private String uploadedBy; // IP address or user agent
+    // Verification tracking
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "verified_by")
+    @ToString.Exclude
+    private User verifiedBy;
     
-    // Helper methods for business logic
-    public boolean isVerified() {
-        return status == DocumentStatus.VERIFIED;
-    }
-
-    public boolean isRejected() {
-        return status == DocumentStatus.REJECTED;
-    }
-
+    @Column(name = "verified_at")
+    private LocalDateTime verifiedAt;
+    
+    @Column(name = "verification_comments", columnDefinition = "TEXT")
+    private String verificationComments;
+    
+    // Rejection tracking
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "rejected_by")
+    @ToString.Exclude
+    private User rejectedBy;
+    
+    @Column(name = "rejected_at")
+    private LocalDateTime rejectedAt;
+    
+    @Column(name = "rejection_reason", columnDefinition = "TEXT")
+    private String rejectionReason;
+    
+    // Document validity
+    @Column(name = "expiry_date")
+    private LocalDateTime expiryDate;
+    
+    // Business methods
     public boolean isPending() {
         return status == DocumentStatus.PENDING;
     }
-
+    
+    public boolean isVerified() {
+        return status == DocumentStatus.VERIFIED;
+    }
+    
+    public boolean isRejected() {
+        return status == DocumentStatus.REJECTED;
+    }
+    
+    public boolean needsResubmission() {
+        return status == DocumentStatus.RESUBMISSION_REQUIRED;
+    }
+    
     public boolean isExpired() {
-        return documentExpiryDate != null && documentExpiryDate.isBefore(LocalDateTime.now());
+        return expiryDate != null && LocalDateTime.now().isAfter(expiryDate);
     }
-
-    public boolean isExpiringSoon(int daysThreshold) {
-        return documentExpiryDate != null && 
-               documentExpiryDate.isBefore(LocalDateTime.now().plusDays(daysThreshold));
+    
+    public boolean canBeVerified() {
+        return isPending() || needsResubmission() || status == DocumentStatus.FLAGGED;
     }
-
-    public boolean canBeResubmitted() {
-        return status == DocumentStatus.REJECTED || isExpired();
+    
+    public boolean canBeRejected() {
+        return isPending() || status == DocumentStatus.FLAGGED;
     }
-
-    public void markAsVerified(User verifier, String notes) {
+    
+    public boolean isImage() {
+        return mimeType != null && mimeType.startsWith("image/");
+    }
+    
+    public boolean isPdf() {
+        return "application/pdf".equals(mimeType);
+    }
+    
+    public void verify(User verifier, String comments) {
         this.status = DocumentStatus.VERIFIED;
         this.verifiedBy = verifier;
         this.verifiedAt = LocalDateTime.now();
-        this.verificationNotes = notes;
-        this.rejectionReason = null;
+        this.verificationComments = comments;
     }
-
-    public void markAsRejected(User verifier, String reason) {
+    
+    public void reject(User rejector, String reason) {
         this.status = DocumentStatus.REJECTED;
-        this.verifiedBy = verifier;
-        this.verifiedAt = LocalDateTime.now();
+        this.rejectedBy = rejector;
+        this.rejectedAt = LocalDateTime.now();
         this.rejectionReason = reason;
     }
-
-    public void resetToPending() {
-        this.status = DocumentStatus.PENDING;
-        this.verifiedBy = null;
-        this.verifiedAt = null;
-        this.verificationNotes = null;
-        this.rejectionReason = null;
-    }
-
+    
     public String getFileExtension() {
         if (fileName == null || !fileName.contains(".")) {
             return "";
         }
         return fileName.substring(fileName.lastIndexOf(".") + 1).toLowerCase();
-    }
-
-    public boolean isImageFile() {
-        return contentType != null && contentType.startsWith("image/");
-    }
-
-    public boolean isPdfFile() {
-        return contentType != null && contentType.equals("application/pdf");
     }
 
     public String getFormattedFileSize() {
@@ -182,17 +173,13 @@ public class KYCDocument {
         return user != null && user.getUserId().equals(userId);
     }
 
-    public boolean belongsToAccount(Long accountId) {
-        return account != null && account.getAccountId().equals(accountId);
-    }
-
     public long getDaysSinceUpload() {
-        return createdAt != null ? 
-               java.time.temporal.ChronoUnit.DAYS.between(createdAt.toLocalDate(), LocalDateTime.now().toLocalDate()) : 0;
+        return uploadedAt != null ? 
+               java.time.temporal.ChronoUnit.DAYS.between(uploadedAt.toLocalDate(), LocalDateTime.now().toLocalDate()) : 0;
     }
 
     public long getDaysUntilExpiry() {
-        return documentExpiryDate != null ? 
-               java.time.temporal.ChronoUnit.DAYS.between(LocalDateTime.now().toLocalDate(), documentExpiryDate.toLocalDate()) : -1;
+        return expiryDate != null ? 
+               java.time.temporal.ChronoUnit.DAYS.between(LocalDateTime.now().toLocalDate(), expiryDate.toLocalDate()) : -1;
     }
 }

@@ -8,7 +8,8 @@ public enum LoanStatus {
     ACTIVE("Active"),
     COMPLETED("Completed"),
     DEFAULTED("Defaulted"),
-    CLOSED("Closed");
+    CLOSED("Closed"), 
+    ON_HOLD("On Hold");
 
     private final String displayName;
 
@@ -85,5 +86,47 @@ public enum LoanStatus {
     }
     public boolean isFinalized() {
         return this == COMPLETED || this == REJECTED || this == DEFAULTED || this == CLOSED;
+    }
+    public boolean canBeClosed() {
+        return this == ACTIVE || this == DEFAULTED;
+    }
+    public boolean canBePutOnHold() {
+        return this == ACTIVE;
+    }
+    public boolean canBeReactivated() {
+        return this == ON_HOLD;
+    }
+    public boolean isOnHold() {
+        return this == ON_HOLD;
+    }
+    public boolean canBeDefaulted() {
+        return this == ACTIVE;
+    }
+    public boolean canBeCompleted() {
+        return this == ACTIVE;
+    }
+    public boolean canBeReviewed() {
+        return this == PENDING || this == UNDER_REVIEW || this == ON_HOLD;
+    }
+    public boolean isInProgress() {
+        return this == UNDER_REVIEW || this == APPROVED || this == ACTIVE || this == ON_HOLD;
+    }
+    public boolean isInactive() {
+        return this == REJECTED || this == COMPLETED || this == DEFAULTED || this == CLOSED;
+    }
+    public boolean canBeCancelled() {
+        return this == PENDING || this == UNDER_REVIEW;
+    }
+    public boolean isCancellable() {
+        return this == PENDING || this == UNDER_REVIEW;
+    }
+    public boolean canBeModified() {
+        return this == PENDING || this == UNDER_REVIEW || this == ON_HOLD;
+    }
+    public boolean isModifiable() {
+        return this == PENDING || this == UNDER_REVIEW || this == ON_HOLD;
+    }
+    public boolean canBeReviewedAgain() {
+        return this == REJECTED || this == COMPLETED || this == CLOSED;
     }
 }

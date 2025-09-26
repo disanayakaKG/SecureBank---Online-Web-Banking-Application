@@ -1,17 +1,17 @@
 package com.bank.online_web_bank.enums;
 
 public enum DocumentType {
-    NATIONAL_ID("National ID Card"),
+    NIC("National Identity Card"),
     PASSPORT("Passport"),
     DRIVING_LICENSE("Driving License"),
-    UTILITY_BILL("Utility Bill"),
+    PROOF_OF_ADDRESS("Proof of Address"),
     BANK_STATEMENT("Bank Statement"),
     SALARY_CERTIFICATE("Salary Certificate"),
     EMPLOYMENT_LETTER("Employment Letter"),
-    BIRTH_CERTIFICATE("Birth Certificate"),
-    MARRIAGE_CERTIFICATE("Marriage Certificate"),
-    ADDRESS_PROOF("Address Proof"),
-    INCOME_PROOF("Income Proof"),
+    BUSINESS_REGISTRATION("Business Registration"),
+    TAX_RETURN("Tax Return"),
+    PROFILE_PHOTO("Profile Photo"),
+    SIGNATURE("Signature"),
     OTHER("Other Document");
 
     private final String displayName;
@@ -25,33 +25,30 @@ public enum DocumentType {
     }
 
     public boolean isIdentityDocument() {
-        return this == NATIONAL_ID || this == PASSPORT || this == DRIVING_LICENSE;
+        return this == NIC || this == PASSPORT || this == DRIVING_LICENSE;
     }
 
-    public boolean isAddressDocument() {
-        return this == UTILITY_BILL || this == BANK_STATEMENT || this == ADDRESS_PROOF;
+    public boolean isAddressProof() {
+        return this == PROOF_OF_ADDRESS || this == BANK_STATEMENT;
     }
 
-    public boolean isIncomeDocument() {
-        return this == SALARY_CERTIFICATE || this == EMPLOYMENT_LETTER || this == INCOME_PROOF;
+    public boolean isIncomeProof() {
+        return this == SALARY_CERTIFICATE || this == EMPLOYMENT_LETTER || this == TAX_RETURN;
+    }
+
+    public boolean isBusinessDocument() {
+        return this == BUSINESS_REGISTRATION || this == TAX_RETURN;
+    }
+
+    public boolean isPhotoDocument() {
+        return this == PROFILE_PHOTO;
     }
 
     public boolean requiresExpiry() {
-        return this == NATIONAL_ID || this == PASSPORT || this == DRIVING_LICENSE;
+        return this == NIC || this == PASSPORT || this == DRIVING_LICENSE;
     }
 
-    public boolean isMandatoryForKYC() {
-        return this == NATIONAL_ID || this == PASSPORT;
-    }
-
-    public int getValidityMonths() {
-        switch (this) {
-            case NATIONAL_ID: return 120; // 10 years
-            case PASSPORT: return 120; // 10 years
-            case DRIVING_LICENSE: return 60; // 5 years
-            case UTILITY_BILL: return 3; // 3 months
-            case BANK_STATEMENT: return 3; // 3 months
-            default: return 12; // 1 year
-        }
+    public boolean isRequired() {
+        return this == NIC || this == PROOF_OF_ADDRESS || this == PROFILE_PHOTO;
     }
 }

@@ -2,6 +2,7 @@ package com.bank.online_web_bank.enums;
 
 public enum ConfigStatus {
     ACTIVE("Active"),
+    INACTIVE("Inactive"),
     PENDING("Pending Approval"),
     ARCHIVED("Archived"),
     DRAFT("Draft"),
@@ -21,6 +22,10 @@ public enum ConfigStatus {
         return this == ACTIVE;
     }
 
+    public boolean isInactive() {
+        return this == INACTIVE;
+    }
+
     public boolean isPending() {
         return this == PENDING;
     }
@@ -38,26 +43,18 @@ public enum ConfigStatus {
     }
 
     public boolean isEditable() {
-        return this == DRAFT || this == REJECTED;
-    }
-
-    public boolean isEffective() {
-        return this == ACTIVE;
+        return this == DRAFT || this == PENDING;
     }
 
     public boolean needsApproval() {
         return this == PENDING;
     }
 
-    public boolean isFinal() {
-        return this == ACTIVE || this == ARCHIVED || this == REJECTED;
-    }
-
     public boolean canBeActivated() {
-        return this == PENDING || this == DRAFT;
+        return this == INACTIVE || this == DRAFT || this == PENDING;
     }
 
     public boolean canBeArchived() {
-        return this == ACTIVE;
+        return this == ACTIVE || this == INACTIVE;
     }
 }

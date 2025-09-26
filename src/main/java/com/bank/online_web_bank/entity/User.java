@@ -141,4 +141,11 @@ public class User {
     public String getStatusDisplayName() {
         return this.status.getDisplayName();
     }
+
+    @Column(name = "last_login")
+    private LocalDateTime lastLogin;
+
+    public void setLastLogin(LocalDateTime now) {
+        this.lastLogin = now;
+    }
 }

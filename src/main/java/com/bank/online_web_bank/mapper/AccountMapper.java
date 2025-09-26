@@ -10,10 +10,6 @@ import com.bank.online_web_bank.enums.AccountType;
 
 import java.math.BigDecimal;
 
-/**
- * AccountMapper - Maps between Account entities and DTOs
- * Following existing UserMapper pattern
- */
 public class AccountMapper {
     
     // CreateAccountRequest → Account entity
@@ -38,17 +34,22 @@ public class AccountMapper {
             return;
         }
         
-        // Note: The current Account entity only has basic fields
-        // Extended account information would need to be stored elsewhere
-        // or the Account entity needs to be enhanced with additional fields
+        // Current Account entity has limited fields that can be updated
+        // Contact information and preferences would need to be stored in a separate entity
+        // or the Account entity needs enhancement with additional fields
         
-        // For now, we can only update what exists in the entity
-        // Any additional fields would require Account entity enhancement
+        // For now, only basic validations can be performed
+        // Extended account features require Account entity enhancement:
+        // - Contact preferences (phone, email)
+        // - Alert settings (SMS, email alerts)
+        // - Branch preferences
+        // - Joint account holder information
         
-        // Update timestamp is handled automatically by @UpdateTimestamp
+        // The actual update implementation would depend on enhanced Account entity structure
+        // Current implementation focuses on validation and mapping logic
     }
     
-    // Account entity → AccountResponse
+    // Enhanced Account entity → AccountResponse mapping
     public static AccountResponse toResponse(Account account) {
         if (account == null) {
             return null;
@@ -58,29 +59,30 @@ public class AccountMapper {
                 .accountId(account.getAccountId())
                 .accountNumber(account.getAccountNumber())
                 .accountType(account.getAccountType())
-                .accountTypeDisplayName(getAccountTypeDisplayName(account.getAccountType()))
                 .customerId(account.getUser() != null ? account.getUser().getUserId() : null)
                 .accountHolderName(account.getUser() != null ? account.getUser().getFullName() : "Unknown")
-                .isJointAccount(false) // Default since not in entity
-                .jointAccountHolderName(null) // Not available in current entity
+                .isJointAccount(false) // Would need Account entity enhancement
+                .jointAccountHolderName(null) // Would need Account entity enhancement
                 .balance(account.getBalance())
                 .availableBalance(account.getAvailableBalance())
-                .heldAmount(BigDecimal.ZERO) // Not available in current entity
-                .currencyCode("LKR") // Default currency
+                .heldAmount(BigDecimal.ZERO) // Would need Account entity enhancement
+                .currencyCode("LKR") // Default for Sri Lankan banking
                 .status(account.getStatus())
-                .statusDisplayName(getAccountStatusDisplayName(account.getStatus()))
                 .interestRate(getDefaultInterestRate(account.getAccountType()))
-                .branchCode("BR001") // Default branch
                 .contactNumber(account.getUser() != null ? account.getUser().getPhoneNumber() : null)
                 .emailAddress(account.getUser() != null ? account.getUser().getEmail() : null)
+                .preferredBranch(null) // Would need Account entity enhancement
                 .createdAt(account.getCreatedAt())
                 .updatedAt(account.getUpdatedAt())
-                .lastTransactionDate(null) // Not available in current entity
-                .lastInterestDate(null) // Not available in current entity
+                .lastTransactionDate(null) // Would need transaction query
+                .lastInterestDate(null) // Would need Account entity enhancement
                 .isActive(account.isActive())
                 .canTransact(account.isActive())
-                .hasJointHolder(false) // Default since not in entity
-                .createdBy(null) // Not available in current entity
+                .hasJointHolder(false) // Would need Account entity enhancement
+                .smsAlerts(null) // Would need Account entity enhancement
+                .emailAlerts(null) // Would need Account entity enhancement
+                .onlineAccess(true) // Default for online banking
+                .createdBy(null) // Would need Account entity enhancement
                 .build();
     }
     
@@ -94,18 +96,16 @@ public class AccountMapper {
                 .accountId(account.getAccountId())
                 .accountNumber(account.getAccountNumber())
                 .accountType(account.getAccountType())
-                .accountTypeDisplayName(getAccountTypeDisplayName(account.getAccountType()))
                 .customerId(account.getUser() != null ? account.getUser().getUserId() : null)
                 .accountHolderName(account.getUser() != null ? account.getUser().getFullName() : "Unknown")
-                .isJointAccount(false) // Default since not in entity
+                .isJointAccount(false) // Would need Account entity enhancement
                 .balance(account.getBalance())
                 .availableBalance(account.getAvailableBalance())
-                .currencyCode("LKR") // Default currency
+                .currencyCode("LKR") // Default for Sri Lankan banking
                 .status(account.getStatus())
-                .statusDisplayName(getAccountStatusDisplayName(account.getStatus()))
                 .isActive(account.isActive())
                 .canTransact(account.isActive())
-                .hasJointHolder(false) // Default since not in entity
+                .hasJointHolder(false) // Would need Account entity enhancement
                 .build();
     }
     
@@ -169,29 +169,6 @@ public class AccountMapper {
     
     // ========== HELPER METHODS ==========
     
-    private static String getAccountTypeDisplayName(AccountType accountType) {
-        if (accountType == null) return "Unknown";
-        
-        switch (accountType) {
-            case SAVINGS: return "Savings Account";
-            case CURRENT: return "Current Account";
-            case FIXED_DEPOSIT: return "Fixed Deposit";
-            default: return accountType.name();
-        }
-    }
-    
-    private static String getAccountStatusDisplayName(AccountStatus status) {
-        if (status == null) return "Unknown";
-        
-        switch (status) {
-            case ACTIVE: return "Active";
-            case SUSPENDED: return "Suspended";
-            case CLOSED: return "Closed";
-            case PENDING: return "Pending";
-            default: return status.name();
-        }
-    }
-    
     private static BigDecimal getDefaultInterestRate(AccountType accountType) {
         switch (accountType) {
             case SAVINGS: return new BigDecimal("0.035"); // 3.5%
@@ -216,7 +193,7 @@ public class AccountMapper {
             return accountNumber;
         }
         
-        // Format: XXX-XXXX-XXXX-XXXX
+        // Format: (e.g. 123-4567-8901-2345)
         return accountNumber.substring(0, 3) + "-" +
                accountNumber.substring(3, 7) + "-" +
                accountNumber.substring(7, 11) + "-" +

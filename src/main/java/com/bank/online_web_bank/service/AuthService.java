@@ -4,9 +4,12 @@ import com.bank.online_web_bank.dto.request.LoginRequest;
 import com.bank.online_web_bank.dto.response.LoginResponse;
 import com.bank.online_web_bank.entity.User;
 
+import java.time.LocalDateTime;
+
 /**
- * AuthService Interface - Session-Based Authentication
- * Uses HTTP sessions and cookies instead of JWT tokens
+ * AuthService Interface - University Level Session-Based Authentication
+ * Comprehensive authentication service without JWT tokens
+ * Uses HTTP sessions and in-memory session management
  */
 public interface AuthService {
     
@@ -14,33 +17,21 @@ public interface AuthService {
     
     /**
      * Authenticate user with email and password
-     * @param loginRequest Contains email and password
-     * @return LoginResponse with user details and session info
-     * @throws InvalidCredentialsException if credentials are wrong
-     * @throws AccountLockedException if account is locked
-     * @throws UserNotFoundException if user doesn't exist
      */
     LoginResponse authenticateUser(LoginRequest loginRequest);
     
     /**
      * Logout user and invalidate session
-     * @param sessionId HTTP session ID
-     * @param userId User ID for audit logging
      */
     void logout(String sessionId, Long userId);
     
     /**
      * Validate if session is still active and valid
-     * @param sessionId HTTP session ID
-     * @return true if session is valid and not expired
      */
     boolean validateSession(String sessionId);
     
     /**
      * Get user from active session
-     * @param sessionId HTTP session ID
-     * @return User entity if session is valid
-     * @throws InvalidSessionException if session is invalid
      */
     User getUserFromSession(String sessionId);
     
@@ -48,63 +39,53 @@ public interface AuthService {
     
     /**
      * Generate password reset token
-     * @param email User email
-     * @return Reset token string (simple UUID)
-     * @throws UserNotFoundException if email not found
      */
     String generatePasswordResetToken(String email);
     
     /**
-     * Verify password reset token
-     * @param token Reset token
-     * @return true if token is valid and not expired
+     * Validate password reset token
      */
-    boolean verifyPasswordResetToken(String token);
+    boolean validatePasswordResetToken(String token);
     
     /**
      * Reset password using token
-     * @param token Reset token
-     * @param newPassword New password
-     * @return true if password reset successful
-     * @throws InvalidTokenException if token is invalid/expired
-     * @throws ValidationException if password doesn't meet requirements
      */
     boolean resetPassword(String token, String newPassword);
+    
+    /**
+     * Change password for authenticated user
+     */
+    boolean changePassword(Long userId, String currentPassword, String newPassword);
+    
+    /**
+     * Validate password strength
+     */
+    boolean isPasswordValid(String password);
     
     // ========== ACCOUNT SECURITY ==========
     
     /**
-     * Check if account is locked due to failed login attempts
-     * @param email User email
-     * @return true if account is locked
+     * Check if account is locked due to failed attempts
      */
     boolean isAccountLocked(String email);
     
     /**
-     * Lock user account (for security reasons)
-     * @param email User email
-     * @param reason Reason for locking
-     * @param lockedBy User who locked the account
+     * Get remaining lockout time in minutes
      */
-    void lockUserAccount(String email, String reason, User lockedBy);
+    int getRemainingLockoutTime(String email);
     
     /**
-     * Unlock user account
-     * @param email User email
-     * @param unlockedBy User who unlocked the account
+     * Unlock user account (admin function)
      */
-    void unlockUserAccount(String email, User unlockedBy);
+    void unlockAccount(String email, User unlockedBy);
     
     /**
      * Record failed login attempt
-     * @param email User email
-     * @param ipAddress IP address of failed attempt
      */
     void recordFailedLoginAttempt(String email, String ipAddress);
     
     /**
-     * Reset failed login attempts count
-     * @param email User email
+     * Reset failed login attempts
      */
     void resetFailedLoginAttempts(String email);
     
@@ -112,85 +93,64 @@ public interface AuthService {
     
     /**
      * Create new user session
-     * @param user User entity
-     * @param ipAddress Client IP address
-     * @return Session ID (HTTP session)
      */
     String createUserSession(User user, String ipAddress);
     
     /**
-     * Extend session timeout for active user
-     * @param sessionId Session ID to extend
+     * Get session creation time
      */
-    void extendSession(String sessionId);
+    LocalDateTime getSessionCreationTime(String sessionId);
     
     /**
      * Invalidate specific session
-     * @param sessionId Session ID to invalidate
      */
     void invalidateSession(String sessionId);
     
     /**
-     * Get active sessions count for user
-     * @param userId User ID
-     * @return Number of active sessions
+     * Extend session timeout
+     */
+    void extendSession(String sessionId);
+    
+    /**
+     * Get count of active sessions for user
      */
     int getActiveSessionCount(Long userId);
     
     /**
-     * Invalidate all sessions for user (useful when password changed)
-     * @param userId User ID
+     * Invalidate all sessions for user
      */
     void invalidateAllUserSessions(Long userId);
     
-    // ========== SECURITY VALIDATION ==========
-    
-    /**
-     * Check if user has required role
-     * @param user User entity
-     * @param requiredRole Required role for operation
-     * @return true if user has permission
-     */
-    boolean hasRolePermission(User user, String requiredRole);
-    
-    /**
-     * Check if user can perform banking action
-     * @param user User entity
-     * @param action Action to check (e.g., "APPROVE_LOAN", "PROCESS_TRANSACTION")
-     * @return true if user has permission
-     */
-    boolean canPerformBankingAction(User user, String action);
-    
-    /**
-     * Validate password strength for banking requirements
-     * @param password Password to validate
-     * @return true if password meets banking security standards
-     */
-    boolean isValidBankingPassword(String password);
-    
-    // ========== AUDIT AND LOGGING ==========
-    
-    /**
-     * Log authentication event for banking compliance
-     * @param user User entity
-     * @param action Action performed (LOGIN, LOGOUT, FAILED_LOGIN, etc.)
-     * @param ipAddress Client IP address
-     * @param sessionId Session ID
-     * @param details Additional details
-     */
-    void logAuthenticationEvent(User user, String action, String ipAddress, String sessionId, String details);
-    
     /**
      * Check if session is expired
-     * @param sessionId Session ID
-     * @return true if session has expired
      */
     boolean isSessionExpired(String sessionId);
     
+    // ========== VALIDATION & UTILITIES ==========
+    
     /**
-     * Get session creation time
-     * @param sessionId Session ID
-     * @return Session creation timestamp
+     * Validate email format
      */
-    java.time.LocalDateTime getSessionCreationTime(String sessionId);
+    boolean isValidEmail(String email);
+    
+    /**
+     * Check if user exists
+     */
+    boolean userExists(String email);
+    
+    /**
+     * Get user by email
+     */
+    User getUserByEmail(String email);
+    
+    /**
+     * Validate user credentials
+     */
+    boolean validateCredentials(String email, String password);
+    
+    // ========== AUDIT LOGGING ==========
+
+    void logAuthenticationEvent(User user, String eventType, String ipAddress, String userAgent, String details);
+
+    Object getSessionExpirationTime(String sessionId);
 }

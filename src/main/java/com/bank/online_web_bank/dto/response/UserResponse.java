@@ -12,10 +12,6 @@ import com.bank.online_web_bank.enums.UserStatus;
 
 import java.time.LocalDateTime;
 
-/**
- * UserResponse - Comprehensive DTO for User entity responses
- * University Level Implementation with Sri Lankan banking context
- */
 @Data
 @Builder
 @NoArgsConstructor

@@ -14,8 +14,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * AccountResponse - DTO for Account entity responses
- * University Level Implementation following existing DTO patterns
+ * AccountResponse - Comprehensive DTO for account responses
+ * University Level Implementation with Sri Lankan banking context
  */
 @Data
 @Builder
@@ -24,33 +24,31 @@ import java.time.LocalDateTime;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class AccountResponse {
     
-    // Basic account information
+    // Account identification
     private Long accountId;
     private String accountNumber;
     private AccountType accountType;
-    private String accountTypeDisplayName;
-    private Long customerId;
     
-    // Account holder information
+    // Customer information
+    private Long customerId;
     private String accountHolderName;
     private Boolean isJointAccount;
     private String jointAccountHolderName;
     
-    // Balance information
+    // Financial information
     private BigDecimal balance;
     private BigDecimal availableBalance;
     private BigDecimal heldAmount;
     private String currencyCode;
     
-    // Account status and settings
+    // Account status and configuration
     private AccountStatus status;
-    private String statusDisplayName;
     private BigDecimal interestRate;
-    private String branchCode;
     
     // Contact information
     private String contactNumber;
     private String emailAddress;
+    private String preferredBranch;
     
     // Timestamps
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
@@ -70,102 +68,165 @@ public class AccountResponse {
     private Boolean canTransact;
     private Boolean hasJointHolder;
     
-    // Additional information
-    private Long createdBy;
-    private String createdByName;
+    // Alert preferences
+    private Boolean smsAlerts;
+    private Boolean emailAlerts;
+    private Boolean onlineAccess;
+    
+    // Audit information
+    private String createdBy;
     
     // Helper methods for display
-    public String getDisplayAccountNumber() {
-        if (accountNumber == null) return "N/A";
-        // Format: XXX-XXXX-XXXX-XXXX
-        if (accountNumber.length() >= 12) {
-            return accountNumber.substring(0, 3) + "-" +
-                   accountNumber.substring(3, 7) + "-" +
-                   accountNumber.substring(7, 11) + "-" +
-                   accountNumber.substring(11);
-        }
-        return accountNumber;
-    }
-    
-    public String getFormattedBalance() {
-        if (balance == null) return "0.00";
-        return String.format("%,.2f %s", balance, currencyCode != null ? currencyCode : "LKR");
-    }
-    
-    public String getFormattedAvailableBalance() {
-        if (availableBalance == null) return "0.00";
-        return String.format("%,.2f %s", availableBalance, currencyCode != null ? currencyCode : "LKR");
-    }
-    
-    public String getFormattedHeldAmount() {
-        if (heldAmount == null || heldAmount.compareTo(BigDecimal.ZERO) == 0) return "0.00";
-        return String.format("%,.2f %s", heldAmount, currencyCode != null ? currencyCode : "LKR");
-    }
-    
     public String getAccountTypeDisplayName() {
-        if (accountType == null) return "Unknown";
-        return accountType.getDisplayName();
+        return accountType != null ? accountType.getDisplayName() : "Unknown";
     }
     
     public String getStatusDisplayName() {
-        if (status == null) return "Unknown";
-        return status.getDisplayName();
+        return status != null ? status.getDisplayName() : "Unknown";
     }
     
     public boolean isActive() {
-        return status == AccountStatus.ACTIVE;
+        return Boolean.TRUE.equals(isActive);
+    }
+    
+    public boolean isClosed() {
+        return status == AccountStatus.CLOSED;
+    }
+    
+    public boolean isSuspended() {
+        return status == AccountStatus.SUSPENDED;
     }
     
     public boolean canTransact() {
-        return isActive() && availableBalance != null && availableBalance.compareTo(BigDecimal.ZERO) >= 0;
+        return Boolean.TRUE.equals(canTransact) && isActive();
     }
     
     public boolean hasJointHolder() {
-        return isJointAccount != null && isJointAccount && 
-               jointAccountHolderName != null && !jointAccountHolderName.trim().isEmpty();
+        return Boolean.TRUE.equals(hasJointHolder);
     }
     
-    public boolean hasSufficientBalance(BigDecimal amount) {
-        if (availableBalance == null || amount == null) return false;
-        return availableBalance.compareTo(amount) >= 0;
+    public String getFormattedBalance() {
+        return formatCurrency(balance);
     }
     
-    public String getFormattedInterestRate() {
-        if (interestRate == null) return "0.00%";
-        return String.format("%.2f%%", interestRate.multiply(new BigDecimal("100")));
+    public String getFormattedAvailableBalance() {
+        return formatCurrency(availableBalance);
     }
     
-    public String getFormattedContactNumber() {
-        if (contactNumber == null || contactNumber.trim().isEmpty()) return "Not provided";
-        return contactNumber.startsWith("+94") ? contactNumber : "+94" + contactNumber;
+    public String getFormattedAccountNumber() {
+        if (accountNumber == null || accountNumber.length() < 12) {
+            return accountNumber;
+        }
+        // Format: 123-4567-8901-2345
+        return accountNumber.substring(0, 3) + "-" +
+               accountNumber.substring(3, 7) + "-" +
+               accountNumber.substring(7, 11) + "-" +
+               accountNumber.substring(11);
+    }
+    
+    public String getShortAccountNumber() {
+        if (accountNumber == null) return "N/A";
+        return accountNumber.length() > 8 ? 
+               "***" + accountNumber.substring(accountNumber.length() - 4) : 
+               accountNumber;
     }
     
     public String getAccountSummary() {
         return String.format("%s (%s) - %s", 
-               getDisplayAccountNumber(), 
-               getAccountTypeDisplayName(), 
-               getFormattedBalance());
+                           getFormattedAccountNumber(), 
+                           getAccountTypeDisplayName(), 
+                           getFormattedBalance());
     }
     
-    public String getFullAccountHolderName() {
-        if (hasJointHolder()) {
-            return accountHolderName + " & " + jointAccountHolderName;
-        }
-        return accountHolderName;
+    public boolean hasLowBalance() {
+        if (balance == null) return false;
+        BigDecimal threshold = accountType == AccountType.SAVINGS ? 
+                              new BigDecimal("1000") : new BigDecimal("5000");
+        return balance.compareTo(threshold) < 0;
     }
     
-    public boolean hasContactInfo() {
-        return (contactNumber != null && !contactNumber.trim().isEmpty()) ||
-               (emailAddress != null && !emailAddress.trim().isEmpty());
+    public boolean hasInsufficientFunds(BigDecimal amount) {
+        return availableBalance == null || 
+               availableBalance.compareTo(amount) < 0;
     }
     
-    public int getDaysSinceLastTransaction() {
-        if (lastTransactionDate == null) return -1;
-        return (int) java.time.Duration.between(lastTransactionDate, LocalDateTime.now()).toDays();
+    public String getBalanceStatus() {
+        if (hasLowBalance()) return "Low Balance";
+        if (balance != null && balance.compareTo(BigDecimal.ZERO) == 0) return "Zero Balance";
+        return "Normal";
     }
     
-    public boolean isRecentlyCreated() {
+    public String getAccountAge() {
+        if (createdAt == null) return "Unknown";
+        
+        long days = java.time.Duration.between(createdAt, LocalDateTime.now()).toDays();
+        if (days < 30) return days + " days";
+        if (days < 365) return (days / 30) + " months";
+        return (days / 365) + " years";
+    }
+    
+    public boolean isRecentlyOpened() {
         if (createdAt == null) return false;
-        return java.time.Duration.between(createdAt, LocalDateTime.now()).toDays() <= 7;
+        return createdAt.isAfter(LocalDateTime.now().minusDays(30));
+    }
+    
+    public boolean isLongstanding() {
+        if (createdAt == null) return false;
+        return createdAt.isBefore(LocalDateTime.now().minusYears(1));
+    }
+    
+    public String getLastTransactionAge() {
+        if (lastTransactionDate == null) return "No transactions";
+        
+        long days = java.time.Duration.between(lastTransactionDate, LocalDateTime.now()).toDays();
+        if (days == 0) return "Today";
+        if (days == 1) return "Yesterday";
+        if (days < 7) return days + " days ago";
+        if (days < 30) return (days / 7) + " weeks ago";
+        return (days / 30) + " months ago";
+    }
+    
+    public boolean isDormant() {
+        if (lastTransactionDate == null) return false;
+        return lastTransactionDate.isBefore(LocalDateTime.now().minusMonths(6));
+    }
+    
+    public String getInterestRateFormatted() {
+        if (interestRate == null) return "0.00%";
+        return String.format("%.2f%%", interestRate.multiply(new BigDecimal("100")));
+    }
+    
+    public boolean isSavingsAccount() {
+        return accountType == AccountType.SAVINGS;
+    }
+    
+    public boolean isCurrentAccount() {
+        return accountType == AccountType.CURRENT;
+    }
+    
+    public boolean isFixedDepositAccount() {
+        return accountType == AccountType.FIXED_DEPOSIT;
+    }
+    
+    public boolean hasAlertPreferences() {
+        return Boolean.TRUE.equals(smsAlerts) || Boolean.TRUE.equals(emailAlerts);
+    }
+    
+    public String getAlertPreferencesText() {
+        if (!hasAlertPreferences()) return "No alerts enabled";
+        
+        StringBuilder prefs = new StringBuilder();
+        if (Boolean.TRUE.equals(smsAlerts)) prefs.append("SMS");
+        if (Boolean.TRUE.equals(emailAlerts)) {
+            if (prefs.length() > 0) prefs.append(", ");
+            prefs.append("Email");
+        }
+        return prefs.toString() + " alerts enabled";
+    }
+    
+    private String formatCurrency(BigDecimal amount) {
+        if (amount == null) return "LKR 0.00";
+        String currency = currencyCode != null ? currencyCode : "LKR";
+        return String.format("%s %,.2f", currency, amount);
     }
 }

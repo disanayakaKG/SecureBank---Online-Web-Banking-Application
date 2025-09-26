@@ -23,11 +23,11 @@ public enum ConfigCategory {
     }
 
     public boolean isBankingRelated() {
-        return this == BANKING || this == INTEREST_RATES || this == TRANSACTION_LIMITS || this == LOAN_POLICIES;
+        return this == BANKING || this == TRANSACTION_LIMITS || this == FEES_AND_CHARGES || this == LOAN_POLICIES;
     }
 
     public boolean isSecurityRelated() {
-        return this == SECURITY || this == COMPLIANCE;
+        return this == SECURITY;
     }
 
     public boolean isSystemRelated() {
@@ -36,13 +36,5 @@ public enum ConfigCategory {
 
     public boolean isFinancialRelated() {
         return this == INTEREST_RATES || this == FEES_AND_CHARGES || this == TRANSACTION_LIMITS;
-    }
-
-    public boolean requiresManagerApproval() {
-        return this == INTEREST_RATES || this == LOAN_POLICIES || this == SECURITY || this == COMPLIANCE;
-    }
-
-    public boolean isCustomerVisible() {
-        return this == INTEREST_RATES || this == FEES_AND_CHARGES || this == GENERAL;
     }
 }

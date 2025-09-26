@@ -35,8 +35,8 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     List<Transaction> findByToAccountOrderByCreatedAtDesc(Account toAccount);
     
     // User-based queries (your existing method enhanced)
-    @Query("SELECT t FROM Transaction t WHERE (t.fromAccount.user = :user OR t.toAccount.user = :user) ORDER BY t.createdAt DESC")
-    Page<Transaction> findUserTransactions(@Param("user") Long userId, Pageable pageable);
+    @Query("SELECT t FROM Transaction t WHERE (t.fromAccount.user.id = :userId OR t.toAccount.user.id = :userId) ORDER BY t.createdAt DESC")
+    Page<Transaction> findUserTransactions(@Param("userId") Long userId, Pageable pageable);
     
     @Query("SELECT t FROM Transaction t WHERE t.initiatedBy = :user ORDER BY t.createdAt DESC")
     List<Transaction> findTransactionsInitiatedBy(@Param("user") User user);
@@ -81,7 +81,8 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     // Staff processing queries
     List<Transaction> findByProcessedByOrderByProcessedAtDesc(User processedBy);
     
-    List<Transaction> findByInitiatedByAndStatusOrderByCreatedAtDesc(User initiatedBy, TransactionStatus status);
+    @Query("SELECT t FROM Transaction t WHERE t.initiatedBy.id = :userId AND t.status = :status ORDER BY t.createdAt DESC")
+    Page<Transaction> findByInitiatedByAndStatusOrderByCreatedAtDesc(@Param("userId") Long userId, @Param("status") TransactionStatus status, Pageable pageable);
     
     // Transfer-specific queries
     @Query("SELECT t FROM Transaction t WHERE t.transactionType = 'TRANSFER' AND (t.fromAccount = :account OR t.toAccount = :account) ORDER BY t.createdAt DESC")
@@ -180,4 +181,11 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     // Balance verification support
     @Query("SELECT t FROM Transaction t WHERE (t.fromAccount = :account OR t.toAccount = :account) AND t.status = 'COMPLETED' ORDER BY t.processedAt ASC")
     List<Transaction> findAccountTransactionsForBalanceCheck(@Param("account") Account account);
+
+    Page<Transaction> findByFromAccountOrToAccount(Account fromAccount, Account toAccount, Pageable pageable);
+
+    Page<Transaction> findByInitiatedByOrderByCreatedAtDesc(User user, Pageable pageable);
+
+    @Query("SELECT t FROM Transaction t WHERE (t.fromAccount.user.id = :userId OR t.toAccount.user.id = :userId) ORDER BY t.createdAt DESC")
+    Page<Transaction> findTransactionsByUserId(@Param("userId") Long userId, Pageable pageable);
 }

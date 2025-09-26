@@ -22,39 +22,23 @@ public enum ConfigType {
         return displayName;
     }
 
-    public boolean isInterestRate() {
-        return this == INTEREST_RATE;
-    }
-
-    public boolean isTransactionLimit() {
-        return this == TRANSACTION_LIMIT;
-    }
-
-    public boolean isFeeStructure() {
-        return this == FEE_STRUCTURE;
-    }
-
-    public boolean isSecuritySetting() {
-        return this == SECURITY_SETTING;
-    }
-
-    public boolean isSystemParameter() {
-        return this == SYSTEM_PARAMETER;
-    }
-
-    public boolean requiresNumericValue() {
-        return this == INTEREST_RATE || this == TRANSACTION_LIMIT || this == FEE_STRUCTURE;
-    }
-
     public boolean isCriticalSetting() {
-        return this == SECURITY_SETTING || this == SYSTEM_PARAMETER;
+        return this == SECURITY_SETTING || this == INTEREST_RATE;
     }
 
     public boolean affectsCustomers() {
-        return this == INTEREST_RATE || this == TRANSACTION_LIMIT || this == FEE_STRUCTURE || this == NOTIFICATION_SETTING;
+        return this == INTEREST_RATE || this == TRANSACTION_LIMIT || this == FEE_STRUCTURE;
+    }
+
+    public boolean isFinancialSetting() {
+        return this == INTEREST_RATE || this == FEE_STRUCTURE || this == TRANSACTION_LIMIT;
+    }
+
+    public boolean isSystemSetting() {
+        return this == SYSTEM_PARAMETER || this == TIME_SETTING || this == SECURITY_SETTING;
     }
 
     public boolean requiresApproval() {
-        return this == INTEREST_RATE || this == FEE_STRUCTURE || this == SECURITY_SETTING;
+        return this == INTEREST_RATE || this == SECURITY_SETTING || this == BUSINESS_RULE;
     }
 }

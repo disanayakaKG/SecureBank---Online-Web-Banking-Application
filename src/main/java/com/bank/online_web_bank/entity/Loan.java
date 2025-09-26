@@ -169,4 +169,9 @@ public class Loan {
             this.status = LoanStatus.COMPLETED;
         }
     }
+
+    public void setDisbursedAt(LocalDateTime disbursementDateTime) {
+        this.disbursedAt = disbursementDateTime.toLocalDate();
+        this.status = LoanStatus.ACTIVE;
+    }
 }
