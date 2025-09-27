@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -237,6 +238,98 @@ public class UserServiceImpl implements UserService {
         return UserMapper.toResponse(updatedUser);
     }
     
+    // ========== STAFF MANAGEMENT ==========
+    
+    @Override
+    @Transactional
+    public UserResponse updateStaffDetails(Long userId, UserRegistrationRequest request, User updatedBy) {
+        User user = getUserEntityById(userId);
+        
+        // Validate updater has permission
+        if (!updatedBy.canManageStaff()) {
+            throw new ValidationException("Insufficient permissions to update staff details");
+        }
+        
+        // Validate it's a staff member
+        if (user.getRole() == UserRole.CUSTOMER) {
+            throw new ValidationException("Cannot update customer via staff management");
+        }
+        
+        // Update staff details
+        if (request.getFirstName() != null) user.setFirstName(request.getFirstName());
+        if (request.getLastName() != null) user.setLastName(request.getLastName());
+        if (request.getEmail() != null && !request.getEmail().equals(user.getEmail())) {
+            if (isEmailRegistered(request.getEmail())) {
+                throw new ValidationException("Email already registered");
+            }
+            user.setEmail(request.getEmail());
+        }
+        if (request.getPhoneNumber() != null) user.setPhoneNumber(request.getPhoneNumber());
+        if (request.getNicPassport() != null && !request.getNicPassport().equals(user.getNicPassport())) {
+            if (isNicPassportRegistered(request.getNicPassport())) {
+                throw new ValidationException("NIC/Passport already registered");
+            }
+            user.setNicPassport(request.getNicPassport());
+        }
+        if (request.getAddress() != null) user.setAddress(request.getAddress());
+        if (request.getRole() != null && request.getRole() != UserRole.CUSTOMER) {
+            user.setRole(request.getRole());
+        }
+        
+        user.setUpdatedAt(LocalDateTime.now());
+        User updatedUser = userRepository.save(user);
+        
+        return UserMapper.toResponse(updatedUser);
+    }
+    
+    @Override
+    @Transactional
+    public boolean updateStaffPassword(Long userId, String newPassword, User updatedBy) {
+        User user = getUserEntityById(userId);
+        
+        // Validate updater has permission
+        if (!updatedBy.canManageStaff()) {
+            throw new ValidationException("Insufficient permissions to update staff password");
+        }
+        
+        // Validate it's a staff member
+        if (user.getRole() == UserRole.CUSTOMER) {
+            throw new ValidationException("Cannot update customer password via staff management");
+        }
+        
+        // Update password
+        user.setPassword(passwordEncoder.encode(newPassword));
+        user.setUpdatedAt(LocalDateTime.now());
+        userRepository.save(user);
+        
+        return true;
+    }
+    
+    @Override
+    @Transactional
+    public boolean hardDeleteUser(Long userId, User deletedBy) {
+        User user = getUserEntityById(userId);
+        
+        // Validate deleter has permission
+        if (!deletedBy.canManageStaff()) {
+            throw new ValidationException("Insufficient permissions to delete user");
+        }
+        
+        // Validate it's a staff member
+        if (user.getRole() == UserRole.CUSTOMER) {
+            throw new ValidationException("Cannot delete customers via staff management");
+        }
+        
+        // Prevent deleting own account
+        if (user.getUserId().equals(deletedBy.getUserId())) {
+            throw new ValidationException("Cannot delete your own account");
+        }
+        
+        // Hard delete from database
+        userRepository.delete(user);
+        return true;
+    }
+    
     // ========== USER VALIDATION ==========
     
     @Override
@@ -355,41 +448,108 @@ public class UserServiceImpl implements UserService {
         return userRepository.findAllStaffUsers(UserRole.CUSTOMER).size();
     }
     /**
-     * Initialize default IT Personnel admin user
+     * Initialize default users for testing
      * Runs automatically when application starts
      */
     @PostConstruct
     public void initializeDefaultAdmin() {
         try {
-            // Check if any IT Personnel exists
-            long itCount = userRepository.countByRole(UserRole.IT_PERSONNEL);
+            // Check for existing admin@bank.lk user first
+            Optional<User> existingAdmin = userRepository.findByEmail("admin@bank.lk");
             
-            if (itCount == 0) {
-                // Create default IT admin
-                User defaultAdmin = User.builder()
-                    .firstName("System")
-                    .lastName("Administrator")
-                    .email("admin@bank.com")
-                    .password(passwordEncoder.encode("Admin@123"))
-                    .nicPassport("DEFAULT001")
-                    .role(UserRole.IT_PERSONNEL)
+            if (existingAdmin.isPresent()) {
+                // Update existing admin with correct password
+                User admin = existingAdmin.get();
+                admin.setPassword(passwordEncoder.encode("TestPassword123!"));
+                admin.setFirstName("System");
+                admin.setLastName("Administrator");
+                admin.setRole(UserRole.IT_PERSONNEL);
+                admin.setStatus(UserStatus.ACTIVE);
+                userRepository.save(admin);
+                
+                System.out.println("✅ Existing IT Personnel updated:");
+                System.out.println("   Email: admin@bank.lk");
+                System.out.println("   Password: TestPassword123!");
+                System.out.println("   Role: IT_PERSONNEL");
+            } else {
+                // Check if any other IT Personnel exists
+                long itCount = userRepository.countByRole(UserRole.IT_PERSONNEL);
+                
+                if (itCount == 0) {
+                    // Create default IT admin
+                    User defaultAdmin = User.builder()
+                        .firstName("System")
+                        .lastName("Administrator")
+                        .email("admin@bank.lk")
+                        .password(passwordEncoder.encode("TestPassword123!"))
+                        .nicPassport("DEFAULT001")
+                        .role(UserRole.IT_PERSONNEL)
+                        .status(UserStatus.ACTIVE)
+                        .twoFactorEnabled(false)
+                        .isSoftDeleted(false)
+                        .build();
+                    
+                    userRepository.save(defaultAdmin);
+                    
+                    System.out.println("✅ Default IT Personnel created:");
+                    System.out.println("   Email: admin@bank.lk");
+                    System.out.println("   Password: TestPassword123!");
+                    System.out.println("   Role: IT_PERSONNEL");
+                }
+            }
+
+            // Create Cashier user if doesn't exist
+            if (!userRepository.findByEmail("cashier@bank.lk").isPresent()) {
+                User cashier = User.builder()
+                    .firstName("John")
+                    .lastName("Cashier")
+                    .email("cashier@bank.lk")
+                    .password(passwordEncoder.encode("TestPassword123!"))
+                    .nicPassport("CASH001")
+                    .phoneNumber("+94712345678")
+                    .address("Bank Building, Colombo")
+                    .role(UserRole.CASHIER)
                     .status(UserStatus.ACTIVE)
                     .twoFactorEnabled(false)
                     .isSoftDeleted(false)
                     .build();
                 
-                userRepository.save(defaultAdmin);
+                userRepository.save(cashier);
                 
-                System.out.println("✅ Default IT Personnel created:");
-                System.out.println("   Email: admin@bank.com");
-                System.out.println("   Password: Admin@123");
-                System.out.println("   Role: IT_PERSONNEL");
-            } else {
-                System.out.println("✅ IT Personnel already exists - no default admin created");
+                System.out.println("✅ Cashier user created:");
+                System.out.println("   Email: cashier@bank.lk");
+                System.out.println("   Password: TestPassword123!");
+                System.out.println("   Role: CASHIER");
             }
+
+            // Create sample customers if they don't exist
+            createSampleCustomerIfNotExists("alice@customer.com", "Alice", "Johnson", "CUST001", "+94771234567");
+            createSampleCustomerIfNotExists("bob@customer.com", "Bob", "Smith", "CUST002", "+94771234568");
+            createSampleCustomerIfNotExists("charlie@customer.com", "Charlie", "Brown", "CUST003", "+94771234569");
             
         } catch (Exception e) {
-            System.err.println("❌ Error creating default admin: " + e.getMessage());
+            System.err.println("❌ Error creating default users: " + e.getMessage());
+        }
+    }
+
+    private void createSampleCustomerIfNotExists(String email, String firstName, String lastName, String nic, String phone) {
+        if (!userRepository.findByEmail(email).isPresent()) {
+            User customer = User.builder()
+                .firstName(firstName)
+                .lastName(lastName)
+                .email(email)
+                .password(passwordEncoder.encode("TestPassword123!"))
+                .nicPassport(nic)
+                .phoneNumber(phone)
+                .address("Sample Address, Colombo")
+                .role(UserRole.CUSTOMER)
+                .status(UserStatus.ACTIVE)
+                .twoFactorEnabled(false)
+                .isSoftDeleted(false)
+                .build();
+            
+            userRepository.save(customer);
+            System.out.println("✅ Sample customer created: " + email);
         }
     }
 

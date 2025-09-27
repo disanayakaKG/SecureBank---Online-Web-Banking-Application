@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Manager Dashboard - Sri Lanka Banking</title>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary: #7c3aed;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+            --white: #ffffff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+            --radius-lg: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--gray-50);
+            color: var(--gray-800);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            padding: 1rem 0;
+            box-shadow: var(--shadow-lg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .role-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--white);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Navigation */
+        .nav-container {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 1rem 1.5rem;
+            border: none;
+            background: none;
+            color: var(--gray-600);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .nav-tab:hover {
+            color: var(--primary);
+            background: var(--gray-50);
+            text-decoration: none;
+        }
+
+        .nav-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: var(--gray-50);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .welcome-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-subtitle {
+            color: var(--gray-600);
+            font-size: 1.125rem;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--white);
+        }
+
+        .stat-icon.pending {
+            background: linear-gradient(135deg, var(--warning), #d97706);
+        }
+
+        .stat-icon.approved {
+            background: linear-gradient(135deg, var(--success), #047857);
+        }
+
+        .stat-icon.active {
+            background: linear-gradient(135deg, var(--primary), #6d28d9);
+        }
+
+        .stat-icon.disbursed {
+            background: linear-gradient(135deg, var(--info), #0891b2);
+        }
+
+        .stat-content h3 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-content p {
+            color: var(--gray-600);
+            font-size: 0.875rem;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        /* Loan Applications Section */
+        .applications-section {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .section-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--gray-50);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--border);
+            background: var(--white);
+            color: var(--gray-600);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.875rem;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+
+        /* Application List */
+        .application-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .application-item {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s ease;
+        }
+
+        .application-item:hover {
+            background: var(--gray-50);
+        }
+
+        .application-item:last-child {
+            border-bottom: none;
+        }
+
+        .application-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .application-info h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .application-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-badge.pending {
+            background: #fffbeb;
+            color: var(--warning);
+        }
+
+        .status-badge.approved {
+            background: #ecfdf5;
+            color: var(--success);
+        }
+
+        .status-badge.rejected {
+            background: #fef2f2;
+            color: var(--danger);
+        }
+
+        .application-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .detail-item {
+            text-align: center;
+        }
+
+        .detail-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            text-transform: uppercase;
+        }
+
+        .application-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn.approve {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .action-btn.approve:hover {
+            background: #047857;
+        }
+
+        .action-btn.reject {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .action-btn.reject:hover {
+            background: #dc2626;
+        }
+
+        .action-btn.view {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .action-btn.view:hover {
+            background: #6d28d9;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .actions-grid {
+            padding: 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .action-card {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            background: var(--gray-50);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            text-decoration: none;
+            color: var(--gray-700);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .action-card:hover {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+            transform: translateY(-1px);
+            text-decoration: none;
+        }
+
+        .action-card i {
+            font-size: 1.5rem;
+            margin-right: 1rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .action-card span {
+            font-weight: 500;
+        }
+
+        /* Recent Activity */
+        .activity-section {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .activity-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            background: var(--gray-100);
+            color: var(--primary);
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-content h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-content p {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            margin: 0;
+        }
+
+        .activity-time {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+        }
+
+        /* Loading State */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray-500);
+        }
+
+        .loading i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .application-details {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .application-actions {
+                flex-direction: column;
+            }
+
+            .filter-buttons {
+                flex-wrap: wrap;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .welcome-section {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-university"></i>
+                <span>Sri Lanka Banking - Loan Manager</span>
+            </div>
+            <div class="user-menu">
+                <div class="user-info">
+                    <i class="fas fa-hand-holding-usd" style="font-size: 1.5rem;"></i>
+                    <div>
+                        <div id="userName">Loading...</div>
+                        <div class="role-badge">LOAN MANAGER</div>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <div class="nav-container">
+        <div class="nav-content">
+            <div class="nav-tabs">
+                <a href="/loan-manager/dashboard" class="nav-tab active">
+                    <i class="fas fa-chart-pie"></i> Dashboard
+                </a>
+                <a href="/loan-manager/applications" class="nav-tab">
+                    <i class="fas fa-file-invoice-dollar"></i> Applications
+                </a>
+                <a href="/loan-manager/active-loans" class="nav-tab">
+                    <i class="fas fa-hand-holding-usd"></i> Active Loans
+                </a>
+                <a href="/loan-manager/reports" class="nav-tab">
+                    <i class="fas fa-chart-bar"></i> Reports
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h1 class="welcome-title">Loan Manager Dashboard</h1>
+            <p class="welcome-subtitle">Manage loan applications and monitor loan portfolio</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon pending">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="pendingApplications">0</h3>
+                    <p>Pending Applications</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon approved">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="approvedLoans">0</h3>
+                    <p>Approved This Month</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon active">
+                    <i class="fas fa-hand-holding-usd"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="activeLoans">0</h3>
+                    <p>Active Loans</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon disbursed">
+                    <i class="fas fa-coins"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="totalDisbursed">Rs. 0</h3>
+                    <p>Total Disbursed</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Loan Applications -->
+            <div class="applications-section">
+                <div class="section-header">
+                    <h3 class="section-title">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        Recent Applications
+                    </h3>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" onclick="filterApplications('all')">All</button>
+                        <button class="filter-btn" onclick="filterApplications('pending')">Pending</button>
+                        <button class="filter-btn" onclick="filterApplications('approved')">Approved</button>
+                        <button class="filter-btn" onclick="filterApplications('rejected')">Rejected</button>
+                    </div>
+                </div>
+                <div class="application-list" id="applicationsList">
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading applications...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div>
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <i class="fas fa-bolt"></i>
+                            Quick Actions
+                        </h3>
+                    </div>
+                    <div class="actions-grid">
+                        <a href="/loan-manager/applications?status=pending" class="action-card">
+                            <i class="fas fa-clock"></i>
+                            <span>Review Pending Applications</span>
+                        </a>
+                        <a href="/loan-manager/active-loans" class="action-card">
+                            <i class="fas fa-list"></i>
+                            <span>View Active Loans</span>
+                        </a>
+                        <a href="/loan-manager/reports" class="action-card">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Generate Reports</span>
+                        </a>
+                        <a href="#" class="action-card" onclick="openLoanCalculator()">
+                            <i class="fas fa-calculator"></i>
+                            <span>Loan Calculator</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="activity-section">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <i class="fas fa-clock"></i>
+                            Recent Activity
+                        </h3>
+                    </div>
+                    <div class="activity-list" id="recentActivity">
+                        <div class="loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading activity...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        let currentFilter = 'all';
+
+        // Check authentication on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            loadDashboardData();
+        });
+
+        // Check if user is authenticated and is loan manager
+        async function checkAuth() {
+            try {
+                const response = await fetch('/api/auth/current-user', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                if (!response.ok) {
+                    window.location.href = '/staff/login';
+                    return;
+                }
+
+                const userData = await response.json();
+                if (userData.success && userData.data.role === 'LOAN_MANAGER') {
+                    document.getElementById('userName').textContent = userData.data.fullName || userData.data.email;
+                } else {
+                    // Redirect based on role
+                    if (userData.data && userData.data.role !== 'LOAN_MANAGER') {
+                        window.location.href = '/staff/dashboard';
+                    } else {
+                        window.location.href = '/staff/login';
+                    }
+                }
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                window.location.href = '/staff/login';
+            }
+        }
+
+        // Load dashboard data
+        async function loadDashboardData() {
+            await Promise.all([
+                loadStats(),
+                loadApplications(),
+                loadRecentActivity()
+            ]);
+        }
+
+        // Load loan manager statistics
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/loan-manager/dashboard-stats', {
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    const statsData = await response.json();
+                    if (statsData.success) {
+                        const stats = statsData.data;
+                        document.getElementById('pendingApplications').textContent = stats.pendingApplications || 0;
+                        document.getElementById('approvedLoans').textContent = stats.approvedLoans || 0;
+                        document.getElementById('activeLoans').textContent = stats.activeLoans || 0;
+                        document.getElementById('totalDisbursed').textContent = 
+                            `Rs. ${(stats.totalDisbursed || 0).toLocaleString('en-US')}`;
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+            }
+        }
+
+        // Load loan applications
+        async function loadApplications() {
+            const applicationsElement = document.getElementById('applicationsList');
+            
+            try {
+                const response = await fetch(`/api/loan-manager/applications?status=${currentFilter}`, {
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    const applicationsData = await response.json();
+                    if (applicationsData.success && applicationsData.data.length > 0) {
+                        applicationsElement.innerHTML = applicationsData.data.map(app => `
+                            <div class="application-item">
+                                <div class="application-header">
+                                    <div class="application-info">
+                                        <h4>${app.customerName}</h4>
+                                        <div class="application-meta">
+                                            <span><i class="fas fa-calendar"></i> ${new Date(app.applicationDate).toLocaleDateString()}</span>
+                                            <span><i class="fas fa-hashtag"></i> ${app.applicationId}</span>
+                                        </div>
+                                    </div>
+                                    <span class="status-badge ${app.status.toLowerCase()}">${app.status}</span>
+                                </div>
+                                <div class="application-details">
+                                    <div class="detail-item">
+                                        <div class="detail-value">Rs. ${app.loanAmount.toLocaleString('en-US')}</div>
+                                        <div class="detail-label">Loan Amount</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <div class="detail-value">${app.loanType}</div>
+                                        <div class="detail-label">Loan Type</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <div class="detail-value">${app.tenure} months</div>
+                                        <div class="detail-label">Tenure</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <div class="detail-value">${app.interestRate}%</div>
+                                        <div class="detail-label">Interest Rate</div>
+                                    </div>
+                                </div>
+                                <div class="application-actions">
+                                    <button class="action-btn view" onclick="viewApplication(${app.id})">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                    ${app.status === 'PENDING' ? `
+                                        <button class="action-btn approve" onclick="approveApplication(${app.id})">
+                                            <i class="fas fa-check"></i> Approve
+                                        </button>
+                                        <button class="action-btn reject" onclick="rejectApplication(${app.id})">
+                                            <i class="fas fa-times"></i> Reject
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        `).join('');
+                    } else {
+                        applicationsElement.innerHTML = `
+                            <div class="application-item">
+                                <div class="application-info" style="text-align: center; padding: 2rem;">
+                                    <i class="fas fa-file-invoice-dollar" style="font-size: 3rem; color: var(--gray-400); margin-bottom: 1rem;"></i>
+                                    <h4>No applications found</h4>
+                                    <p style="color: var(--gray-500);">No loan applications match the current filter</p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load applications:', error);
+                applicationsElement.innerHTML = `
+                    <div class="application-item">
+                        <div class="application-info" style="text-align: center; padding: 2rem;">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: var(--danger); margin-bottom: 1rem;"></i>
+                            <h4>Failed to load applications</h4>
+                            <p style="color: var(--gray-500);">Please refresh to try again</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Load recent activity
+        async function loadRecentActivity() {
+            const activityElement = document.getElementById('recentActivity');
+            
+            try {
+                const response = await fetch('/api/loan-manager/recent-activity', {
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    const activityData = await response.json();
+                    if (activityData.success && activityData.data.length > 0) {
+                        activityElement.innerHTML = activityData.data.map(activity => `
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-${getActivityIcon(activity.type)}"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h4>${activity.description}</h4>
+                                    <p>${activity.details || ''}</p>
+                                </div>
+                                <div class="activity-time">
+                                    ${new Date(activity.timestamp).toLocaleTimeString()}
+                                </div>
+                            </div>
+                        `).join('');
+                    } else {
+                        activityElement.innerHTML = `
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-info-circle"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h4>No recent activity</h4>
+                                    <p>Start reviewing loan applications</p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load recent activity:', error);
+                activityElement.innerHTML = `
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="activity-content">
+                            <h4>Failed to load activity</h4>
+                            <p>Please refresh to try again</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Get icon for activity type
+        function getActivityIcon(type) {
+            const icons = {
+                'loan_approved': 'check-circle',
+                'loan_rejected': 'times-circle',
+                'loan_disbursed': 'hand-holding-usd',
+                'application_reviewed': 'eye',
+                'default': 'bell'
+            };
+            return icons[type] || icons['default'];
+        }
+
+        // Filter applications
+        function filterApplications(status) {
+            currentFilter = status;
+            
+            // Update filter button states
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Reload applications with new filter
+            loadApplications();
+        }
+
+        // Application action functions (placeholders)
+        function viewApplication(applicationId) {
+            alert(`View application ${applicationId} functionality would be implemented here`);
+        }
+
+        function approveApplication(applicationId) {
+            if (confirm('Are you sure you want to approve this loan application?')) {
+                alert(`Approve application ${applicationId} functionality would be implemented here`);
+                loadApplications(); // Refresh the list
+            }
+        }
+
+        function rejectApplication(applicationId) {
+            const reason = prompt('Please enter reason for rejection:');
+            if (reason) {
+                alert(`Reject application ${applicationId} with reason: ${reason}`);
+                loadApplications(); // Refresh the list
+            }
+        }
+
+        // Open loan calculator (placeholder)
+        function openLoanCalculator() {
+            alert('Loan calculator modal would open here');
+        }
+
+        // Logout function
+        async function logout() {
+            try {
+                const response = await fetch('/api/auth/logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    window.location.href = '/staff/login?logout=true';
+                } else {
+                    window.location.href = '/staff/login?logout=true';
+                }
+            } catch (error) {
+                console.error('Logout failed:', error);
+                window.location.href = '/staff/login?logout=true';
+            }
+        }
+
+        // Auto-refresh dashboard every 5 minutes
+        setInterval(loadDashboardData, 5 * 60 * 1000);
+    </script>
+</body>
+</html>

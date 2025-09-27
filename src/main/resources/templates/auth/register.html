@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Sri Lanka Banking</title>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary: #10b981;
+            --secondary: #059669;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --white: #ffffff;
+            --border: #e2e8f0;
+            --text: #374151;
+            --text-light: #6b7280;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+            --radius-lg: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .auth-container {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            width: 100%;
+            max-width: 500px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .auth-card-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .banking-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .banking-logo i {
+            font-size: 2rem;
+            color: var(--white);
+        }
+        
+        .banking-logo h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin: 0;
+        }
+        
+        .auth-subtitle {
+            opacity: 0.9;
+            margin: 0.5rem 0 0 0;
+            font-size: 0.95rem;
+            font-weight: 400;
+        }
+        
+        .auth-body {
+            padding: 2rem;
+        }
+
+        /* Alerts */
+        .alert {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: #ecfdf5;
+            color: #047857;
+            border: 1px solid #10b981;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #ef4444;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            background: var(--white);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+        }
+
+        .password-input-wrapper {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            padding: 0.25rem;
+        }
+
+        .password-toggle:hover {
+            color: var(--text);
+        }
+
+        .form-error {
+            color: var(--danger);
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Form Row */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        @media (max-width: 640px) {
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+
+        /* Register Button */
+        .register-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            border: none;
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .register-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #059669, #047857);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .register-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid var(--white);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .register-btn.loading .btn-loading-spinner {
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Auth Links */
+        .auth-links {
+            text-align: center;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .auth-links a {
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .auth-links a:hover {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+
+        /* Terms */
+        .terms-text {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 1rem;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .terms-text a {
+            color: var(--primary);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .auth-container {
+                margin: 10px;
+                max-width: none;
+            }
+            
+            .auth-card-header,
+            .auth-body {
+                padding: 1.5rem;
+            }
+            
+            .banking-logo h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-card-header">
+            <div class="banking-logo">
+                <i class="fas fa-user-plus"></i>
+                <h1>Create Account</h1>
+            </div>
+            <p class="auth-subtitle">Join Sri Lanka Banking</p>
+        </div>
+
+        <div class="auth-body">
+            <!-- Error/Success Messages -->
+            <div id="messages"></div>
+
+            <!-- Registration Form -->
+            <form id="registrationForm" class="registration-form">
+                <!-- Name Fields -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName" class="form-label">
+                            <i class="fas fa-user"></i> First Name
+                        </label>
+                        <input type="text" 
+                               id="firstName" 
+                               name="firstName" 
+                               class="form-control" 
+                               placeholder="First name"
+                               required>
+                        <div class="form-error" id="firstNameError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="lastName" class="form-label">
+                            <i class="fas fa-user"></i> Last Name
+                        </label>
+                        <input type="text" 
+                               id="lastName" 
+                               name="lastName" 
+                               class="form-control" 
+                               placeholder="Last name"
+                               required>
+                        <div class="form-error" id="lastNameError"></div>
+                    </div>
+                </div>
+
+                <!-- Email Field -->
+                <div class="form-group">
+                    <label for="email" class="form-label">
+                        <i class="fas fa-envelope"></i> Email Address
+                    </label>
+                    <input type="email" 
+                           id="email" 
+                           name="email" 
+                           class="form-control" 
+                           placeholder="Enter your email address"
+                           autocomplete="username"
+                           required>
+                    <div class="form-error" id="emailError"></div>
+                </div>
+
+                <!-- Phone Field -->
+                <div class="form-group">
+                    <label for="phone" class="form-label">
+                        <i class="fas fa-phone"></i> Phone Number
+                    </label>
+                    <input type="tel" 
+                           id="phone" 
+                           name="phone" 
+                           class="form-control" 
+                           placeholder="0771234567"
+                           required>
+                    <div class="form-error" id="phoneError"></div>
+                </div>
+
+                <!-- NIC/Passport Field -->
+                <div class="form-group">
+                    <label for="nicPassport" class="form-label">
+                        <i class="fas fa-id-card"></i> NIC/Passport Number
+                    </label>
+                    <input type="text" 
+                           id="nicPassport" 
+                           name="nicPassport" 
+                           class="form-control" 
+                           placeholder="123456789V or A1234567"
+                           required>
+                    <div class="form-error" id="nicPassportError"></div>
+                </div>
+
+                <!-- Address Field -->
+                <div class="form-group">
+                    <label for="address" class="form-label">
+                        <i class="fas fa-map-marker-alt"></i> Address
+                    </label>
+                    <textarea id="address" 
+                              name="address" 
+                              class="form-control" 
+                              placeholder="Enter your residential address"
+                              rows="3"
+                              required></textarea>
+                    <div class="form-error" id="addressError"></div>
+                </div>
+
+                <!-- Password Fields -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock"></i> Password
+                        </label>
+                        <div class="password-input-wrapper">
+                            <input type="password" 
+                                   id="password" 
+                                   name="password" 
+                                   class="form-control" 
+                                   placeholder="Create password"
+                                   autocomplete="new-password"
+                                   required>
+                            <button type="button" class="password-toggle" onclick="togglePassword('password', 'passwordToggleIcon')">
+                                <i class="fas fa-eye" id="passwordToggleIcon"></i>
+                            </button>
+                        </div>
+                        <div class="form-error" id="passwordError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword" class="form-label">
+                            <i class="fas fa-lock"></i> Confirm Password
+                        </label>
+                        <div class="password-input-wrapper">
+                            <input type="password" 
+                                   id="confirmPassword" 
+                                   name="confirmPassword" 
+                                   class="form-control" 
+                                   placeholder="Confirm password"
+                                   autocomplete="new-password"
+                                   required>
+                            <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword', 'confirmToggleIcon')">
+                                <i class="fas fa-eye" id="confirmToggleIcon"></i>
+                            </button>
+                        </div>
+                        <div class="form-error" id="confirmPasswordError"></div>
+                    </div>
+                </div>
+
+                <!-- Register Button -->
+                <button type="submit" class="register-btn" id="registerBtn">
+                    <span class="btn-loading-spinner"></span>
+                    <i class="fas fa-user-plus"></i> Create Account
+                </button>
+            </form>
+
+            <!-- Terms -->
+            <div class="terms-text">
+                By creating an account, you agree to our 
+                <a href="/terms">Terms of Service</a> and 
+                <a href="/privacy">Privacy Policy</a>
+            </div>
+
+            <!-- Login Link -->
+            <div class="auth-links">
+                <a href="/login">Already have an account? Sign In</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Password toggle functionality
+        function togglePassword(fieldId, iconId) {
+            const passwordField = document.getElementById(fieldId);
+            const toggleIcon = document.getElementById(iconId);
+            
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordField.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        // Form validation
+        function validateForm() {
+            let isValid = true;
+            const errors = {};
+
+            // Get form data
+            const formData = new FormData(document.getElementById('registrationForm'));
+            const data = Object.fromEntries(formData);
+
+            // Name validation
+            if (!data.firstName || data.firstName.length < 2) {
+                errors.firstName = 'First name must be at least 2 characters';
+                isValid = false;
+            }
+
+            if (!data.lastName || data.lastName.length < 2) {
+                errors.lastName = 'Last name must be at least 2 characters';
+                isValid = false;
+            }
+
+            // Email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(data.email)) {
+                errors.email = 'Please enter a valid email address';
+                isValid = false;
+            }
+
+            // Phone validation
+            const phoneRegex = /^07[0-9]{8}$/;
+            if (!phoneRegex.test(data.phone)) {
+                errors.phone = 'Please enter a valid Sri Lankan phone number (07xxxxxxxx)';
+                isValid = false;
+            }
+
+            // NIC/Passport validation
+            const nicRegex = /^([0-9]{9}[vVxX]|[0-9]{12})$/; // Old NIC (9 digits + V/X) or New NIC (12 digits)
+            const passportRegex = /^[A-Z][0-9]{7}$/; // Simple passport format
+            if (!data.nicPassport || (!nicRegex.test(data.nicPassport) && !passportRegex.test(data.nicPassport))) {
+                errors.nicPassport = 'Please enter a valid NIC (123456789V) or Passport (A1234567) number';
+                isValid = false;
+            }
+
+            // Address validation
+            if (!data.address || data.address.trim().length < 10) {
+                errors.address = 'Address must be at least 10 characters';
+                isValid = false;
+            }
+
+            // Password validation
+            if (data.password.length < 6) {
+                errors.password = 'Password must be at least 6 characters';
+                isValid = false;
+            }
+
+            if (data.password !== data.confirmPassword) {
+                errors.confirmPassword = 'Passwords do not match';
+                isValid = false;
+            }
+
+            // Display errors
+            Object.keys(errors).forEach(field => {
+                const errorElement = document.getElementById(field + 'Error');
+                if (errorElement) {
+                    errorElement.textContent = errors[field];
+                }
+            });
+
+            // Clear errors for valid fields
+            ['firstName', 'lastName', 'email', 'phone', 'nicPassport', 'address', 'password', 'confirmPassword'].forEach(field => {
+                if (!errors[field]) {
+                    const errorElement = document.getElementById(field + 'Error');
+                    if (errorElement) {
+                        errorElement.textContent = '';
+                    }
+                }
+            });
+
+            return isValid;
+        }
+
+        // Form submission handler
+        document.getElementById('registrationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!validateForm()) {
+                return;
+            }
+
+            const registerBtn = document.getElementById('registerBtn');
+            const originalText = registerBtn.innerHTML;
+            
+            // Show loading state
+            registerBtn.classList.add('loading');
+            registerBtn.disabled = true;
+            registerBtn.innerHTML = '<span class="btn-loading-spinner"></span>Creating Account...';
+            
+            try {
+                const formData = new FormData(this);
+                const registrationData = {
+                    firstName: formData.get('firstName'),
+                    lastName: formData.get('lastName'),
+                    email: formData.get('email'),
+                    phoneNumber: formData.get('phone'), // Map 'phone' to 'phoneNumber'
+                    nicPassport: formData.get('nicPassport'),
+                    address: formData.get('address'),
+                    password: formData.get('password')
+                };
+
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(registrationData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage('✅ Account created successfully! Please log in.', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/login?message=Account created successfully';
+                    }, 2000);
+                } else {
+                    showMessage('❌ ' + (result.message || 'Registration failed'), 'error');
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                showMessage('❌ Connection error. Please try again.', 'error');
+            } finally {
+                // Reset button state
+                registerBtn.classList.remove('loading');
+                registerBtn.disabled = false;
+                registerBtn.innerHTML = originalText;
+            }
+        });
+
+        // Message display function
+        function showMessage(message, type) {
+            const messagesContainer = document.getElementById('messages');
+            
+            // Remove existing messages
+            messagesContainer.innerHTML = '';
+            
+            // Create new message
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `alert alert-${type}`;
+            
+            const icon = type === 'success' ? 'check-circle' : 'times-circle';
+            
+            messageDiv.innerHTML = `<i class="fas fa-${icon}"></i><span>${message}</span>`;
+            
+            // Insert message
+            messagesContainer.appendChild(messageDiv);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (messageDiv.parentNode) {
+                    messageDiv.remove();
+                }
+            }, 5000);
+        }
+
+        // Real-time validation
+        document.getElementById('registrationForm').addEventListener('input', function(e) {
+            if (e.target.tagName === 'INPUT') {
+                validateForm();
+            }
+        });
+    </script>
+</body>
+</html>

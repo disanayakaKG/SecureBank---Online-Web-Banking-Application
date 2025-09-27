@@ -1,1 +1,0 @@
-<%-- kyc/status.jsp Page --%>

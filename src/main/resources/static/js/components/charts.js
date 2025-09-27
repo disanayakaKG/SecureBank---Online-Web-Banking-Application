@@ -1,1 +1,0 @@
-// charts.js Component JavaScript

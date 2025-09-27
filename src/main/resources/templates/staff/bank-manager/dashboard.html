@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Manager Dashboard - Sri Lanka Banking</title>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary: #1e40af;
+            --secondary: #3b82f6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+            --white: #ffffff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+            --radius-lg: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--gray-50);
+            color: var(--gray-800);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            padding: 1rem 0;
+            box-shadow: var(--shadow-lg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .role-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--white);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Navigation */
+        .nav-container {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .nav-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 1rem 1.5rem;
+            border: none;
+            background: none;
+            color: var(--gray-600);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .nav-tab:hover {
+            color: var(--primary);
+            background: var(--gray-50);
+            text-decoration: none;
+        }
+
+        .nav-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: var(--gray-50);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .welcome-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-subtitle {
+            color: var(--gray-600);
+            font-size: 1.125rem;
+        }
+
+        /* Executive Summary Grid */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .summary-header {
+            padding: 1.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            text-align: center;
+        }
+
+        .summary-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .summary-content {
+            padding: 1.5rem;
+        }
+
+        .summary-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-change {
+            text-align: center;
+            font-size: 0.875rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            display: inline-block;
+        }
+
+        .summary-change.positive {
+            background: #ecfdf5;
+            color: var(--success);
+        }
+
+        .summary-change.negative {
+            background: #fef2f2;
+            color: var(--danger);
+        }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .chart-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--gray-50);
+        }
+
+        .chart-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chart-content {
+            padding: 1.5rem;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-500);
+        }
+
+        /* Department Overview */
+        .department-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .department-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .department-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .department-name {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .department-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .department-status.excellent {
+            background: #ecfdf5;
+            color: var(--success);
+        }
+
+        .department-status.good {
+            background: #fffbeb;
+            color: var(--warning);
+        }
+
+        .department-content {
+            padding: 1.5rem;
+        }
+
+        .department-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .department-stat {
+            text-align: center;
+        }
+
+        .department-stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+
+        .department-stat-label {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            text-transform: uppercase;
+        }
+
+        /* Recent Activity */
+        .activity-feed {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .activity-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--gray-50);
+        }
+
+        .activity-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .activity-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            color: var(--white);
+        }
+
+        .activity-icon.high {
+            background: var(--danger);
+        }
+
+        .activity-icon.medium {
+            background: var(--warning);
+        }
+
+        .activity-icon.low {
+            background: var(--success);
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-content h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-content p {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            margin: 0;
+        }
+
+        .activity-time {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+        }
+
+        /* Quick Actions */
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .quick-action {
+            background: var(--white);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            text-decoration: none;
+            color: var(--gray-700);
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .quick-action:hover {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            text-decoration: none;
+        }
+
+        .quick-action i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .quick-action span {
+            font-weight: 500;
+        }
+
+        /* Loading State */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray-500);
+        }
+
+        .loading i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .department-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .welcome-section {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-university"></i>
+                <span>Sri Lanka Banking - Executive</span>
+            </div>
+            <div class="user-menu">
+                <div class="user-info">
+                    <i class="fas fa-user-tie" style="font-size: 1.5rem;"></i>
+                    <div>
+                        <div id="userName">Loading...</div>
+                        <div class="role-badge">BANK MANAGER</div>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <div class="nav-container">
+        <div class="nav-content">
+            <div class="nav-tabs">
+                <a href="/bank-manager/dashboard" class="nav-tab active">
+                    <i class="fas fa-chart-pie"></i> Executive Dashboard
+                </a>
+                <a href="/bank-manager/overview" class="nav-tab">
+                    <i class="fas fa-building"></i> Bank Overview
+                </a>
+                <a href="/bank-manager/reports" class="nav-tab">
+                    <i class="fas fa-chart-line"></i> Analytics & Reports
+                </a>
+                <a href="/bank-manager/staff" class="nav-tab">
+                    <i class="fas fa-users-cog"></i> Staff Management
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h1 class="welcome-title">Executive Dashboard</h1>
+            <p class="welcome-subtitle">Real-time overview of bank operations and performance metrics</p>
+        </div>
+
+        <!-- Executive Summary -->
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div class="summary-header">
+                    <div class="summary-icon">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <div class="summary-title">Total Assets</div>
+                </div>
+                <div class="summary-content">
+                    <div class="summary-value" id="totalAssets">Rs. 0</div>
+                    <div style="text-align: center;">
+                        <span class="summary-change positive" id="assetsChange">+0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-header">
+                    <div class="summary-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="summary-title">Total Customers</div>
+                </div>
+                <div class="summary-content">
+                    <div class="summary-value" id="totalCustomers">0</div>
+                    <div style="text-align: center;">
+                        <span class="summary-change positive" id="customersChange">+0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-header">
+                    <div class="summary-icon">
+                        <i class="fas fa-hand-holding-usd"></i>
+                    </div>
+                    <div class="summary-title">Active Loans</div>
+                </div>
+                <div class="summary-content">
+                    <div class="summary-value" id="activeLoans">Rs. 0</div>
+                    <div style="text-align: center;">
+                        <span class="summary-change positive" id="loansChange">+0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-header">
+                    <div class="summary-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="summary-title">Monthly Revenue</div>
+                </div>
+                <div class="summary-content">
+                    <div class="summary-value" id="monthlyRevenue">Rs. 0</div>
+                    <div style="text-align: center;">
+                        <span class="summary-change positive" id="revenueChange">+0%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">
+                        <i class="fas fa-chart-area"></i>
+                        Revenue Trend (Last 6 Months)
+                    </h3>
+                </div>
+                <div class="chart-content">
+                    <i class="fas fa-chart-area" style="font-size: 4rem; color: var(--gray-300);"></i>
+                    <p>Interactive revenue chart would be displayed here</p>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">
+                        <i class="fas fa-chart-pie"></i>
+                        Loan Portfolio
+                    </h3>
+                </div>
+                <div class="chart-content">
+                    <i class="fas fa-chart-pie" style="font-size: 4rem; color: var(--gray-300);"></i>
+                    <p>Loan distribution pie chart would be displayed here</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Department Overview -->
+        <div class="department-grid">
+            <div class="department-card">
+                <div class="department-header">
+                    <div class="department-name">
+                        <i class="fas fa-cash-register"></i>
+                        <span>Teller Operations</span>
+                    </div>
+                    <span class="department-status excellent">Excellent</span>
+                </div>
+                <div class="department-content">
+                    <div class="department-stats">
+                        <div class="department-stat">
+                            <div class="department-stat-value" id="tellerTransactions">0</div>
+                            <div class="department-stat-label">Daily Transactions</div>
+                        </div>
+                        <div class="department-stat">
+                            <div class="department-stat-value" id="tellerStaff">0</div>
+                            <div class="department-stat-label">Active Staff</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="department-card">
+                <div class="department-header">
+                    <div class="department-name">
+                        <i class="fas fa-hand-holding-usd"></i>
+                        <span>Loan Department</span>
+                    </div>
+                    <span class="department-status good">Good</span>
+                </div>
+                <div class="department-content">
+                    <div class="department-stats">
+                        <div class="department-stat">
+                            <div class="department-stat-value" id="loanApplications">0</div>
+                            <div class="department-stat-label">Pending Applications</div>
+                        </div>
+                        <div class="department-stat">
+                            <div class="department-stat-value" id="loanStaff">0</div>
+                            <div class="department-stat-label">Loan Officers</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="department-card">
+                <div class="department-header">
+                    <div class="department-name">
+                        <i class="fas fa-headset"></i>
+                        <span>Customer Support</span>
+                    </div>
+                    <span class="department-status excellent">Excellent</span>
+                </div>
+                <div class="department-content">
+                    <div class="department-stats">
+                        <div class="department-stat">
+                            <div class="department-stat-value" id="supportTickets">0</div>
+                            <div class="department-stat-label">Open Tickets</div>
+                        </div>
+                        <div class="department-stat">
+                            <div class="department-stat-value" id="supportStaff">0</div>
+                            <div class="department-stat-label">Support Agents</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="department-card">
+                <div class="department-header">
+                    <div class="department-name">
+                        <i class="fas fa-server"></i>
+                        <span>IT Operations</span>
+                    </div>
+                    <span class="department-status excellent">Excellent</span>
+                </div>
+                <div class="department-content">
+                    <div class="department-stats">
+                        <div class="department-stat">
+                            <div class="department-stat-value">99.9%</div>
+                            <div class="department-stat-label">System Uptime</div>
+                        </div>
+                        <div class="department-stat">
+                            <div class="department-stat-value" id="itStaff">0</div>
+                            <div class="department-stat-label">IT Personnel</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions & Recent Activity -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">
+                        <i class="fas fa-bolt"></i>
+                        Executive Actions
+                    </h3>
+                </div>
+                <div class="chart-content" style="height: auto; padding: 1.5rem;">
+                    <div class="quick-actions-grid">
+                        <a href="/bank-manager/reports" class="quick-action">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Generate Reports</span>
+                        </a>
+                        <a href="/bank-manager/staff" class="quick-action">
+                            <i class="fas fa-users-cog"></i>
+                            <span>Manage Staff</span>
+                        </a>
+                        <a href="#" class="quick-action" onclick="viewAlerts()">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>View Alerts</span>
+                        </a>
+                        <a href="#" class="quick-action" onclick="systemHealth()">
+                            <i class="fas fa-heartbeat"></i>
+                            <span>System Health</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="activity-feed">
+                <div class="activity-header">
+                    <h3 class="activity-title">
+                        <i class="fas fa-bell"></i>
+                        Critical Alerts & Activities
+                    </h3>
+                </div>
+                <div class="activity-list" id="executiveActivity">
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading executive alerts...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Check authentication on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            loadExecutiveData();
+        });
+
+        // Check if user is authenticated and is bank manager
+        async function checkAuth() {
+            try {
+                const response = await fetch('/api/auth/current-user', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                if (!response.ok) {
+                    window.location.href = '/staff/login';
+                    return;
+                }
+
+                const userData = await response.json();
+                if (userData.success && userData.data.role === 'BANK_MANAGER') {
+                    document.getElementById('userName').textContent = userData.data.fullName || userData.data.email;
+                } else {
+                    // Redirect based on role
+                    if (userData.data && userData.data.role !== 'BANK_MANAGER') {
+                        window.location.href = '/staff/dashboard';
+                    } else {
+                        window.location.href = '/staff/login';
+                    }
+                }
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                window.location.href = '/staff/login';
+            }
+        }
+
+        // Load executive dashboard data
+        async function loadExecutiveData() {
+            await Promise.all([
+                loadExecutiveSummary(),
+                loadDepartmentStats(),
+                loadExecutiveActivity()
+            ]);
+        }
+
+        // Load executive summary
+        async function loadExecutiveSummary() {
+            try {
+                const response = await fetch('/api/bank-manager/executive-summary', {
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    const summaryData = await response.json();
+                    if (summaryData.success) {
+                        const data = summaryData.data;
+                        
+                        document.getElementById('totalAssets').textContent = 
+                            `Rs. ${(data.totalAssets || 0).toLocaleString('en-US')}M`;
+                        document.getElementById('totalCustomers').textContent = data.totalCustomers || 0;
+                        document.getElementById('activeLoans').textContent = 
+                            `Rs. ${(data.activeLoans || 0).toLocaleString('en-US')}M`;
+                        document.getElementById('monthlyRevenue').textContent = 
+                            `Rs. ${(data.monthlyRevenue || 0).toLocaleString('en-US')}K`;
+                        
+                        // Update change indicators
+                        updateChangeIndicator('assetsChange', data.assetsChange || 0);
+                        updateChangeIndicator('customersChange', data.customersChange || 0);
+                        updateChangeIndicator('loansChange', data.loansChange || 0);
+                        updateChangeIndicator('revenueChange', data.revenueChange || 0);
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load executive summary:', error);
+            }
+        }
+
+        // Update change indicator
+        function updateChangeIndicator(elementId, change) {
+            const element = document.getElementById(elementId);
+            const isPositive = change >= 0;
+            element.textContent = `${isPositive ? '+' : ''}${change}%`;
+            element.className = `summary-change ${isPositive ? 'positive' : 'negative'}`;
+        }
+
+        // Load department statistics
+        async function loadDepartmentStats() {
+            try {
+                const response = await fetch('/api/bank-manager/department-stats', {
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    const deptData = await response.json();
+                    if (deptData.success) {
+                        const stats = deptData.data;
+                        
+                        document.getElementById('tellerTransactions').textContent = stats.tellerTransactions || 0;
+                        document.getElementById('tellerStaff').textContent = stats.tellerStaff || 0;
+                        document.getElementById('loanApplications').textContent = stats.loanApplications || 0;
+                        document.getElementById('loanStaff').textContent = stats.loanStaff || 0;
+                        document.getElementById('supportTickets').textContent = stats.supportTickets || 0;
+                        document.getElementById('supportStaff').textContent = stats.supportStaff || 0;
+                        document.getElementById('itStaff').textContent = stats.itStaff || 0;
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load department stats:', error);
+            }
+        }
+
+        // Load executive activity and alerts
+        async function loadExecutiveActivity() {
+            const activityElement = document.getElementById('executiveActivity');
+            
+            try {
+                const response = await fetch('/api/bank-manager/executive-activity', {
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    const activityData = await response.json();
+                    if (activityData.success && activityData.data.length > 0) {
+                        activityElement.innerHTML = activityData.data.map(activity => `
+                            <div class="activity-item">
+                                <div class="activity-icon ${activity.priority}">
+                                    <i class="fas fa-${getExecutiveActivityIcon(activity.type)}"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h4>${activity.title}</h4>
+                                    <p>${activity.description}</p>
+                                </div>
+                                <div class="activity-time">
+                                    ${new Date(activity.timestamp).toLocaleTimeString()}
+                                </div>
+                            </div>
+                        `).join('');
+                    } else {
+                        activityElement.innerHTML = `
+                            <div class="activity-item">
+                                <div class="activity-icon low">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h4>All Systems Normal</h4>
+                                    <p>No critical alerts at this time</p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load executive activity:', error);
+                activityElement.innerHTML = `
+                    <div class="activity-item">
+                        <div class="activity-icon high">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="activity-content">
+                            <h4>Failed to load alerts</h4>
+                            <p>Please refresh to try again</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Get icon for executive activity type
+        function getExecutiveActivityIcon(type) {
+            const icons = {
+                'system_alert': 'server',
+                'security_alert': 'shield-alt',
+                'compliance_alert': 'balance-scale',
+                'performance_alert': 'chart-line',
+                'staff_alert': 'users',
+                'customer_alert': 'user-friends',
+                'default': 'bell'
+            };
+            return icons[type] || icons['default'];
+        }
+
+        // Executive action functions (placeholders)
+        function viewAlerts() {
+            alert('Executive alerts dashboard would open here');
+        }
+
+        function systemHealth() {
+            alert('System health monitoring dashboard would open here');
+        }
+
+        // Logout function
+        async function logout() {
+            try {
+                const response = await fetch('/api/auth/logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    window.location.href = '/staff/login?logout=true';
+                } else {
+                    window.location.href = '/staff/login?logout=true';
+                }
+            } catch (error) {
+                console.error('Logout failed:', error);
+                window.location.href = '/staff/login?logout=true';
+            }
+        }
+
+        // Auto-refresh executive data every 2 minutes
+        setInterval(loadExecutiveData, 2 * 60 * 1000);
+    </script>
+</body>
+</html>

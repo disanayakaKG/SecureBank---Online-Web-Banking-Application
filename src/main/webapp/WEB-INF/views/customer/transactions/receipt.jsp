@@ -1,1 +1,0 @@
-<%-- transactions/receipt.jsp Page --%>

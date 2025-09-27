@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Support Dashboard - Sri Lanka Banking</title>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary: #06b6d4;
+            --secondary: #0891b2;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+            --white: #ffffff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+            --radius-lg: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--gray-50);
+            color: var(--gray-800);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            padding: 1rem 0;
+            box-shadow: var(--shadow-lg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .role-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--white);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Navigation */
+        .nav-container {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 1rem 1.5rem;
+            border: none;
+            background: none;
+            color: var(--gray-600);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .nav-tab:hover {
+            color: var(--primary);
+            background: var(--gray-50);
+            text-decoration: none;
+        }
+
+        .nav-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: var(--gray-50);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .welcome-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-subtitle {
+            color: var(--gray-600);
+            font-size: 1.125rem;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 1rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--white);
+        }
+
+        .stat-icon.pending {
+            background: linear-gradient(135deg, var(--warning), #d97706);
+        }
+
+        .stat-icon.resolved {
+            background: linear-gradient(135deg, var(--success), #059669);
+        }
+
+        .stat-icon.customers {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+
+        .stat-icon.satisfaction {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--gray-600);
+            font-size: 0.875rem;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        /* Support Tickets */
+        .tickets-section {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .section-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--gray-50);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--border);
+            background: var(--white);
+            color: var(--gray-600);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.875rem;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+
+        /* Ticket List */
+        .ticket-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .ticket-item {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s ease;
+        }
+
+        .ticket-item:hover {
+            background: var(--gray-50);
+        }
+
+        .ticket-item:last-child {
+            border-bottom: none;
+        }
+
+        .ticket-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .ticket-info h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .ticket-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+
+        .priority-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .priority-badge.high {
+            background: #fef2f2;
+            color: var(--danger);
+        }
+
+        .priority-badge.medium {
+            background: #fffbeb;
+            color: var(--warning);
+        }
+
+        .priority-badge.low {
+            background: #ecfdf5;
+            color: var(--success);
+        }
+
+        .ticket-description {
+            color: var(--gray-600);
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .ticket-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn.primary {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .action-btn.primary:hover {
+            background: var(--secondary);
+        }
+
+        .action-btn.secondary {
+            background: var(--gray-200);
+            color: var(--gray-700);
+        }
+
+        .action-btn.secondary:hover {
+            background: var(--gray-300);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .actions-grid {
+            padding: 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .action-card {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            background: var(--gray-50);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            text-decoration: none;
+            color: var(--gray-700);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .action-card:hover {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+            transform: translateY(-1px);
+            text-decoration: none;
+        }
+
+        .action-card i {
+            font-size: 1.5rem;
+            margin-right: 1rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .action-card span {
+            font-weight: 500;
+        }
+
+        /* Loading State */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray-500);
+        }
+
+        .loading i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .filter-buttons {
+                flex-wrap: wrap;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .welcome-section {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-university"></i>
+                <span>Sri Lanka Banking - Support</span>
+            </div>
+            <div class="user-menu">
+                <div class="user-info">
+                    <i class="fas fa-headset" style="font-size: 1.5rem;"></i>
+                    <div>
+                        <div id="userName">Loading...</div>
+                        <div class="role-badge">CUSTOMER SUPPORT</div>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <div class="nav-container">
+        <div class="nav-content">
+            <div class="nav-tabs">
+                <a href="/support/dashboard" class="nav-tab active">
+                    <i class="fas fa-chart-pie"></i> Dashboard
+                </a>
+                <a href="/support/tickets" class="nav-tab">
+                    <i class="fas fa-ticket-alt"></i> Support Tickets
+                </a>
+                <a href="/support/customers" class="nav-tab">
+                    <i class="fas fa-users"></i> Customer Assistance
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h1 class="welcome-title">Customer Support Dashboard</h1>
+            <p class="welcome-subtitle">Manage customer inquiries and provide excellent service</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon pending">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-value" id="openTickets">0</div>
+                <div class="stat-label">Open Tickets</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon resolved">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-value" id="resolvedToday">0</div>
+                <div class="stat-label">Resolved Today</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon customers">
+                    <i class="fas fa-user-friends"></i>
+                </div>
+                <div class="stat-value" id="customersHelped">0</div>
+                <div class="stat-label">Customers Helped</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon satisfaction">
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="stat-value" id="satisfaction">4.8</div>
+                <div class="stat-label">Satisfaction Rating</div>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Support Tickets -->
+            <div class="tickets-section">
+                <div class="section-header">
+                    <h3 class="section-title">
+                        <i class="fas fa-ticket-alt"></i>
+                        Recent Tickets
+                    </h3>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" onclick="filterTickets('all')">All</button>
+                        <button class="filter-btn" onclick="filterTickets('open')">Open</button>
+                        <button class="filter-btn" onclick="filterTickets('urgent')">Urgent</button>
+                    </div>
+                </div>
+                <div class="ticket-list" id="ticketsList">
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading support tickets...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="section-header">
+                    <h3 class="section-title">
+                        <i class="fas fa-bolt"></i>
+                        Quick Actions
+                    </h3>
+                </div>
+                <div class="actions-grid">
+                    <a href="#" class="action-card" onclick="newTicket()">
+                        <i class="fas fa-plus"></i>
+                        <span>Create New Ticket</span>
+                    </a>
+                    <a href="/support/customers" class="action-card">
+                        <i class="fas fa-search"></i>
+                        <span>Search Customer</span>
+                    </a>
+                    <a href="#" class="action-card" onclick="knowledgeBase()">
+                        <i class="fas fa-book"></i>
+                        <span>Knowledge Base</span>
+                    </a>
+                    <a href="#" class="action-card" onclick="escalateIssue()">
+                        <i class="fas fa-level-up-alt"></i>
+                        <span>Escalate Issue</span>
+                    </a>
+                    <a href="#" class="action-card" onclick="generateReport()">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Generate Report</span>
+                    </a>
+                    <a href="#" class="action-card" onclick="customerFeedback()">
+                        <i class="fas fa-comments"></i>
+                        <span>Customer Feedback</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        let currentFilter = 'all';
+
+        // Check authentication on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            loadDashboardData();
+        });
+
+        // Check if user is authenticated and is customer support
+        async function checkAuth() {
+            try {
+                const response = await fetch('/api/auth/current-user', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                if (!response.ok) {
+                    window.location.href = '/staff/login';
+                    return;
+                }
+
+                const userData = await response.json();
+                if (userData.success && userData.data.role === 'CUSTOMER_SUPPORT') {
+                    document.getElementById('userName').textContent = userData.data.fullName || userData.data.email;
+                } else {
+                    // Redirect based on role
+                    if (userData.data && userData.data.role !== 'CUSTOMER_SUPPORT') {
+                        window.location.href = '/staff/dashboard';
+                    } else {
+                        window.location.href = '/staff/login';
+                    }
+                }
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                window.location.href = '/staff/login';
+            }
+        }
+
+        // Load dashboard data
+        async function loadDashboardData() {
+            await Promise.all([
+                loadStats(),
+                loadTickets()
+            ]);
+        }
+
+        // Load support statistics
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/support/dashboard-stats', {
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    const statsData = await response.json();
+                    if (statsData.success) {
+                        const stats = statsData.data;
+                        document.getElementById('openTickets').textContent = stats.openTickets || 0;
+                        document.getElementById('resolvedToday').textContent = stats.resolvedToday || 0;
+                        document.getElementById('customersHelped').textContent = stats.customersHelped || 0;
+                        document.getElementById('satisfaction').textContent = stats.satisfaction || '4.8';
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+            }
+        }
+
+        // Load support tickets
+        async function loadTickets() {
+            const ticketsElement = document.getElementById('ticketsList');
+            
+            try {
+                const response = await fetch(`/api/support/tickets?filter=${currentFilter}`, {
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    const ticketsData = await response.json();
+                    if (ticketsData.success && ticketsData.data.length > 0) {
+                        ticketsElement.innerHTML = ticketsData.data.map(ticket => `
+                            <div class="ticket-item">
+                                <div class="ticket-header">
+                                    <div class="ticket-info">
+                                        <h4>#${ticket.ticketId} - ${ticket.subject}</h4>
+                                        <div class="ticket-meta">
+                                            <span><i class="fas fa-user"></i> ${ticket.customerName}</span>
+                                            <span><i class="fas fa-calendar"></i> ${new Date(ticket.createdDate).toLocaleDateString()}</span>
+                                        </div>
+                                    </div>
+                                    <span class="priority-badge ${ticket.priority.toLowerCase()}">${ticket.priority}</span>
+                                </div>
+                                <div class="ticket-description">
+                                    ${ticket.description.substring(0, 100)}${ticket.description.length > 100 ? '...' : ''}
+                                </div>
+                                <div class="ticket-actions">
+                                    <button class="action-btn primary" onclick="viewTicket(${ticket.id})">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                    <button class="action-btn secondary" onclick="replyTicket(${ticket.id})">
+                                        <i class="fas fa-reply"></i> Reply
+                                    </button>
+                                    ${ticket.status === 'OPEN' ? `
+                                        <button class="action-btn primary" onclick="resolveTicket(${ticket.id})">
+                                            <i class="fas fa-check"></i> Resolve
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        `).join('');
+                    } else {
+                        ticketsElement.innerHTML = `
+                            <div class="ticket-item">
+                                <div style="text-align: center; padding: 2rem;">
+                                    <i class="fas fa-ticket-alt" style="font-size: 3rem; color: var(--gray-400); margin-bottom: 1rem;"></i>
+                                    <h4>No tickets found</h4>
+                                    <p style="color: var(--gray-500);">No support tickets match the current filter</p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load tickets:', error);
+                ticketsElement.innerHTML = `
+                    <div class="ticket-item">
+                        <div style="text-align: center; padding: 2rem;">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: var(--danger); margin-bottom: 1rem;"></i>
+                            <h4>Failed to load tickets</h4>
+                            <p style="color: var(--gray-500);">Please refresh to try again</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Filter tickets
+        function filterTickets(filter) {
+            currentFilter = filter;
+            
+            // Update filter button states
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Reload tickets with new filter
+            loadTickets();
+        }
+
+        // Ticket action functions (placeholders)
+        function viewTicket(ticketId) {
+            alert(`View ticket ${ticketId} functionality would be implemented here`);
+        }
+
+        function replyTicket(ticketId) {
+            alert(`Reply to ticket ${ticketId} functionality would be implemented here`);
+        }
+
+        function resolveTicket(ticketId) {
+            if (confirm('Are you sure you want to resolve this ticket?')) {
+                alert(`Resolve ticket ${ticketId} functionality would be implemented here`);
+                loadTickets(); // Refresh the list
+            }
+        }
+
+        // Quick action functions (placeholders)
+        function newTicket() {
+            alert('New ticket creation modal would open here');
+        }
+
+        function knowledgeBase() {
+            alert('Knowledge base search would open here');
+        }
+
+        function escalateIssue() {
+            alert('Issue escalation functionality would be implemented here');
+        }
+
+        function generateReport() {
+            alert('Support report generation would be implemented here');
+        }
+
+        function customerFeedback() {
+            alert('Customer feedback dashboard would open here');
+        }
+
+        // Logout function
+        async function logout() {
+            try {
+                const response = await fetch('/api/auth/logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    window.location.href = '/staff/login?logout=true';
+                } else {
+                    window.location.href = '/staff/login?logout=true';
+                }
+            } catch (error) {
+                console.error('Logout failed:', error);
+                window.location.href = '/staff/login?logout=true';
+            }
+        }
+
+        // Auto-refresh dashboard every 3 minutes
+        setInterval(loadDashboardData, 3 * 60 * 1000);
+    </script>
+</body>
+</html>

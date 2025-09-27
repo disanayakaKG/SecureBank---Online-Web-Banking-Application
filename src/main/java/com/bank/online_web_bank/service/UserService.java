@@ -47,6 +47,34 @@ public interface UserService {
     
     UserResponse updateUserRole(Long userId, UserRole role, User updatedBy);
     
+    // ========== STAFF MANAGEMENT ==========
+    
+    /**
+     * Update full staff details
+     * @param userId User ID
+     * @param request Update request with staff details
+     * @param updatedBy User who is updating
+     * @return Updated UserResponse
+     */
+    UserResponse updateStaffDetails(Long userId, UserRegistrationRequest request, User updatedBy);
+    
+    /**
+     * Update staff password
+     * @param userId User ID
+     * @param newPassword New password (plain text - will be encoded)
+     * @param updatedBy User who is updating password
+     * @return true if successful
+     */
+    boolean updateStaffPassword(Long userId, String newPassword, User updatedBy);
+    
+    /**
+     * Hard delete user (permanent deletion from database)
+     * @param userId User ID
+     * @param deletedBy User who is deleting
+     * @return true if successful
+     */
+    boolean hardDeleteUser(Long userId, User deletedBy);
+    
     // ========== USER VALIDATION ==========
     
     boolean isEmailRegistered(String email);

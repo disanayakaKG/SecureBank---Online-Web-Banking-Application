@@ -13,6 +13,7 @@ import com.bank.online_web_bank.exception.custom.InsufficientBalanceException;
 import com.bank.online_web_bank.exception.custom.ValidationException;
 import com.bank.online_web_bank.mapper.AccountMapper;
 import com.bank.online_web_bank.repository.AccountRepository;
+import com.bank.online_web_bank.repository.UserRepository;
 import com.bank.online_web_bank.service.AccountService;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +35,9 @@ public class AccountServiceImpl implements AccountService {
     @Autowired
     private AccountRepository accountRepository;
     
+    @Autowired
+    private UserRepository userRepository;
+    
     // Note: AuditLogService commented out until implemented
     // @Autowired
     // private AuditLogService auditLogService;
@@ -50,7 +54,8 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public AccountResponse createAccount(Long customerId, CreateAccountRequest request, User createdBy) {
         // Find the customer by ID
-        User customer = null; // You'll need to inject and use UserService/UserRepository to find by customerId
+        User customer = userRepository.findById(customerId)
+            .orElseThrow(() -> new ValidationException("Customer not found with ID: " + customerId));
         
         // Validate request
         validateCreateAccountRequest(request, customer);
@@ -67,7 +72,7 @@ public class AccountServiceImpl implements AccountService {
         Account account = Account.builder()
                 .accountNumber(accountNumber)
                 .accountType(request.getAccountType())
-                .user(customer) // Use User object, not customerId
+                .user(customer) // Now properly set with the found customer
                 .balance(request.getInitialDeposit() != null ? request.getInitialDeposit() : BigDecimal.ZERO)
                 .availableBalance(request.getInitialDeposit() != null ? request.getInitialDeposit() : BigDecimal.ZERO)
                 .status(AccountStatus.ACTIVE)

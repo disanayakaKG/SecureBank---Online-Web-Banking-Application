@@ -1,0 +1,1053 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------------< com.bank:online-web-bank >----------------------
+[INFO] Building Sri Lanka Online Banking System 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:3.5.6:run (default-cli) > test-compile @ online-web-bank >>>
+[WARNING] The artifact mysql:mysql-connector-java:jar:8.0.33 has been relocated to com.mysql:mysql-connector-j:jar:8.0.33: MySQL Connector/J artifacts moved to reverse-DNS compliant Maven 2+ coordinates.
+[INFO] 
+[INFO] --- resources:3.3.0:resources (default-resources) @ online-web-bank ---
+[INFO] Copying 17 resources
+[INFO] skip non existing resourceDirectory /Users/dev/Documents/GitHub/online-web-bank/src/main/webapp
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ online-web-bank ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.3.0:testResources (default-testResources) @ online-web-bank ---
+[INFO] skip non existing resourceDirectory /Users/dev/Documents/GitHub/online-web-bank/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ online-web-bank ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] <<< spring-boot:3.5.6:run (default-cli) < test-compile @ online-web-bank <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:3.5.6:run (default-cli) @ online-web-bank ---
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.6)
+
+2025-09-28T01:43:20.547+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] c.b.o.OnlineWebBankApplication           : Starting OnlineWebBankApplication using Java 17.0.16 with PID 76842 (/Users/dev/Documents/GitHub/online-web-bank/target/classes started by dev in /Users/dev/Documents/GitHub/online-web-bank)
+2025-09-28T01:43:20.548+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] c.b.o.OnlineWebBankApplication           : No active profile set, falling back to 1 default profile: "default"
+2025-09-28T01:43:20.563+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2025-09-28T01:43:20.563+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2025-09-28T01:43:20.802+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-09-28T01:43:20.824+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 19 ms. Found 12 JPA repository interfaces.
+2025-09-28T01:43:21.199+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2025-09-28T01:43:21.203+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2025-09-28T01:43:21.204+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.46]
+2025-09-28T01:43:21.258+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] org.apache.jasper.servlet.TldScanner     : At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+2025-09-28T01:43:21.259+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2025-09-28T01:43:21.259+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 696 ms
+2025-09-28T01:43:21.365+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-09-28T01:43:21.379+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.29.Final
+2025-09-28T01:43:21.388+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2025-09-28T01:43:21.458+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2025-09-28T01:43:21.466+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2025-09-28T01:43:21.512+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@7e4e650e
+2025-09-28T01:43:21.513+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2025-09-28T01:43:21.529+05:30  WARN 76842 --- [online-web-bank] [  restartedMain] org.hibernate.orm.deprecation            : HHH90000025: MySQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2025-09-28T01:43:21.534+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 8.0.43
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2025-09-28T01:43:21.902+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2025-09-28T01:43:21.928+05:30 DEBUG 76842 --- [online-web-bank] [  restartedMain] org.hibernate.SQL                        : 
+    alter table accounts 
+       modify column account_type enum ('CURRENT','FIXED_DEPOSIT','SAVINGS') not null
+Hibernate: 
+    alter table accounts 
+       modify column account_type enum ('CURRENT','FIXED_DEPOSIT','SAVINGS') not null
+2025-09-28T01:43:21.940+05:30 DEBUG 76842 --- [online-web-bank] [  restartedMain] org.hibernate.SQL                        : 
+    alter table accounts 
+       modify column status enum ('ACTIVE','CLOSED','FROZEN','INACTIVE','SUSPENDED') not null
+Hibernate: 
+    alter table accounts 
+       modify column status enum ('ACTIVE','CLOSED','FROZEN','INACTIVE','SUSPENDED') not null
+2025-09-28T01:43:21.949+05:30 DEBUG 76842 --- [online-web-bank] [  restartedMain] org.hibernate.SQL                        : 
+    alter table users 
+       modify column role enum ('BANK_MANAGER','CASHIER','CUSTOMER','CUSTOMER_SUPPORT','IT_PERSONNEL','LOAN_MANAGER') not null
+Hibernate: 
+    alter table users 
+       modify column role enum ('BANK_MANAGER','CASHIER','CUSTOMER','CUSTOMER_SUPPORT','IT_PERSONNEL','LOAN_MANAGER') not null
+2025-09-28T01:43:21.963+05:30 DEBUG 76842 --- [online-web-bank] [  restartedMain] org.hibernate.SQL                        : 
+    alter table users 
+       modify column status enum ('ACTIVE','INACTIVE','PENDING','SUSPENDED') not null
+Hibernate: 
+    alter table users 
+       modify column status enum ('ACTIVE','INACTIVE','PENDING','SUSPENDED') not null
+2025-09-28T01:43:22.005+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-09-28T01:43:22.106+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2025-09-28T01:43:22.733+05:30 DEBUG 76842 --- [online-web-bank] [  restartedMain] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.email=?
+Hibernate: 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.email=?
+2025-09-28T01:43:23.012+05:30 DEBUG 76842 --- [online-web-bank] [  restartedMain] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+Hibernate: 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-09-28T01:43:23.020+05:30 DEBUG 76842 --- [online-web-bank] [  restartedMain] org.hibernate.SQL                        : 
+    update
+        users 
+    set
+        address=?,
+        deleted_at=?,
+        deleted_by_id=?,
+        email=?,
+        first_name=?,
+        is_soft_deleted=?,
+        last_login=?,
+        last_name=?,
+        nic_passport=?,
+        password=?,
+        phone_number=?,
+        role=?,
+        status=?,
+        two_factor_enabled=?,
+        updated_at=? 
+    where
+        user_id=?
+Hibernate: 
+    update
+        users 
+    set
+        address=?,
+        deleted_at=?,
+        deleted_by_id=?,
+        email=?,
+        first_name=?,
+        is_soft_deleted=?,
+        last_login=?,
+        last_name=?,
+        nic_passport=?,
+        password=?,
+        phone_number=?,
+        role=?,
+        status=?,
+        two_factor_enabled=?,
+        updated_at=? 
+    where
+        user_id=?
+✅ Existing IT Personnel updated:
+   Email: admin@bank.lk
+   Password: TestPassword123!
+   Role: IT_PERSONNEL
+2025-09-28T01:43:23.796+05:30  WARN 76842 --- [online-web-bank] [  restartedMain] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-09-28T01:43:23.953+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 6 endpoints beneath base path '/actuator'
+2025-09-28T01:43:23.976+05:30  WARN 76842 --- [online-web-bank] [  restartedMain] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 42082c3a-18b8-41b2-81cc-7473faf64400
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2025-09-28T01:43:23.978+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2025-09-28T01:43:24.231+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] o.s.b.d.a.OptionalLiveReloadServer       : LiveReload server is running on port 35729
+2025-09-28T01:43:24.257+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+2025-09-28T01:43:24.264+05:30  INFO 76842 --- [online-web-bank] [  restartedMain] c.b.o.OnlineWebBankApplication           : Started OnlineWebBankApplication in 3.85 seconds (process running for 3.985)
+2025-09-28T01:43:42.055+05:30  INFO 76842 --- [online-web-bank] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-09-28T01:43:42.055+05:30  INFO 76842 --- [online-web-bank] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2025-09-28T01:43:42.056+05:30  INFO 76842 --- [online-web-bank] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2025-09-28T01:43:42.098+05:30 DEBUG 76842 --- [online-web-bank] [nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.email=?
+Hibernate: 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.email=?
+2025-09-28T01:43:42.352+05:30  INFO 76842 --- [online-web-bank] [nio-8080-exec-1] c.b.o.service.impl.AuthServiceImpl       : Session created for user: admin@bank.lk
+2025-09-28T01:43:42.353+05:30  INFO 76842 --- [online-web-bank] [nio-8080-exec-1] c.b.o.service.impl.AuthServiceImpl       : AUTH_EVENT: [2025-09-28T01:43:42.353388] LOGIN_SUCCESS - User: admin@bank.lk, IP: Unknown, Details: User successfully authenticated
+2025-09-28T01:43:42.354+05:30 DEBUG 76842 --- [online-web-bank] [nio-8080-exec-1] org.hibernate.SQL                        : 
+    update
+        users 
+    set
+        address=?,
+        deleted_at=?,
+        deleted_by_id=?,
+        email=?,
+        first_name=?,
+        is_soft_deleted=?,
+        last_login=?,
+        last_name=?,
+        nic_passport=?,
+        password=?,
+        phone_number=?,
+        role=?,
+        status=?,
+        two_factor_enabled=?,
+        updated_at=? 
+    where
+        user_id=?
+Hibernate: 
+    update
+        users 
+    set
+        address=?,
+        deleted_at=?,
+        deleted_by_id=?,
+        email=?,
+        first_name=?,
+        is_soft_deleted=?,
+        last_login=?,
+        last_name=?,
+        nic_passport=?,
+        password=?,
+        phone_number=?,
+        role=?,
+        status=?,
+        two_factor_enabled=?,
+        updated_at=? 
+    where
+        user_id=?
+2025-09-28T01:43:51.082+05:30 DEBUG 76842 --- [online-web-bank] [nio-8080-exec-3] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.role<>?
+Hibernate: 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.role<>?
+2025-09-28T01:44:00.852+05:30 DEBUG 76842 --- [online-web-bank] [nio-8080-exec-5] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+Hibernate: 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-09-28T01:44:00.854+05:30 DEBUG 76842 --- [online-web-bank] [nio-8080-exec-5] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+Hibernate: 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-09-28T01:44:00.856+05:30 DEBUG 76842 --- [online-web-bank] [nio-8080-exec-5] org.hibernate.SQL                        : 
+    update
+        users 
+    set
+        address=?,
+        deleted_at=?,
+        deleted_by_id=?,
+        email=?,
+        first_name=?,
+        is_soft_deleted=?,
+        last_login=?,
+        last_name=?,
+        nic_passport=?,
+        password=?,
+        phone_number=?,
+        role=?,
+        status=?,
+        two_factor_enabled=?,
+        updated_at=? 
+    where
+        user_id=?
+Hibernate: 
+    update
+        users 
+    set
+        address=?,
+        deleted_at=?,
+        deleted_by_id=?,
+        email=?,
+        first_name=?,
+        is_soft_deleted=?,
+        last_login=?,
+        last_name=?,
+        nic_passport=?,
+        password=?,
+        phone_number=?,
+        role=?,
+        status=?,
+        two_factor_enabled=?,
+        updated_at=? 
+    where
+        user_id=?
+2025-09-28T01:44:00.857+05:30 DEBUG 76842 --- [online-web-bank] [nio-8080-exec-5] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id 
+    from
+        users u1_0 
+    where
+        u1_0.email=? 
+    limit
+        ?
+Hibernate: 
+    select
+        u1_0.user_id 
+    from
+        users u1_0 
+    where
+        u1_0.email=? 
+    limit
+        ?
+2025-09-28T01:44:00.858+05:30 DEBUG 76842 --- [online-web-bank] [nio-8080-exec-5] org.hibernate.SQL                        : 
+    update
+        users 
+    set
+        address=?,
+        deleted_at=?,
+        deleted_by_id=?,
+        email=?,
+        first_name=?,
+        is_soft_deleted=?,
+        last_login=?,
+        last_name=?,
+        nic_passport=?,
+        password=?,
+        phone_number=?,
+        role=?,
+        status=?,
+        two_factor_enabled=?,
+        updated_at=? 
+    where
+        user_id=?
+Hibernate: 
+    update
+        users 
+    set
+        address=?,
+        deleted_at=?,
+        deleted_by_id=?,
+        email=?,
+        first_name=?,
+        is_soft_deleted=?,
+        last_login=?,
+        last_name=?,
+        nic_passport=?,
+        password=?,
+        phone_number=?,
+        role=?,
+        status=?,
+        two_factor_enabled=?,
+        updated_at=? 
+    where
+        user_id=?
+2025-09-28T01:44:01.121+05:30 DEBUG 76842 --- [online-web-bank] [nio-8080-exec-5] org.hibernate.SQL                        : 
+    update
+        users 
+    set
+        address=?,
+        deleted_at=?,
+        deleted_by_id=?,
+        email=?,
+        first_name=?,
+        is_soft_deleted=?,
+        last_login=?,
+        last_name=?,
+        nic_passport=?,
+        password=?,
+        phone_number=?,
+        role=?,
+        status=?,
+        two_factor_enabled=?,
+        updated_at=? 
+    where
+        user_id=?
+Hibernate: 
+    update
+        users 
+    set
+        address=?,
+        deleted_at=?,
+        deleted_by_id=?,
+        email=?,
+        first_name=?,
+        is_soft_deleted=?,
+        last_login=?,
+        last_name=?,
+        nic_passport=?,
+        password=?,
+        phone_number=?,
+        role=?,
+        status=?,
+        two_factor_enabled=?,
+        updated_at=? 
+    where
+        user_id=?
+2025-09-28T01:44:01.123+05:30  INFO 76842 --- [online-web-bank] [nio-8080-exec-5] c.b.o.controller.api.StaffApiController  : Staff updated by IT admin admin@bank.lk: sarah.johnson@bank.lk (LOAN_MANAGER)
+2025-09-28T01:44:10.484+05:30 DEBUG 76842 --- [online-web-bank] [nio-8080-exec-7] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+Hibernate: 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-09-28T01:44:10.486+05:30 DEBUG 76842 --- [online-web-bank] [nio-8080-exec-7] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+Hibernate: 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-09-28T01:44:10.488+05:30 DEBUG 76842 --- [online-web-bank] [nio-8080-exec-7] org.hibernate.SQL                        : 
+    delete 
+    from
+        users 
+    where
+        user_id=?
+Hibernate: 
+    delete 
+    from
+        users 
+    where
+        user_id=?
+2025-09-28T01:44:10.490+05:30  INFO 76842 --- [online-web-bank] [nio-8080-exec-7] c.b.o.controller.api.StaffApiController  : Staff hard deleted by IT admin admin@bank.lk: user ID 7
+2025-09-28T01:44:18.814+05:30 DEBUG 76842 --- [online-web-bank] [nio-8080-exec-9] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.role<>?
+Hibernate: 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.role<>?
+2025-09-28T01:44:28.427+05:30 DEBUG 76842 --- [online-web-bank] [nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+Hibernate: 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-09-28T01:44:28.429+05:30 DEBUG 76842 --- [online-web-bank] [nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id 
+    from
+        users u1_0 
+    where
+        u1_0.email=? 
+    limit
+        ?
+Hibernate: 
+    select
+        u1_0.user_id 
+    from
+        users u1_0 
+    where
+        u1_0.email=? 
+    limit
+        ?
+2025-09-28T01:44:28.429+05:30 DEBUG 76842 --- [online-web-bank] [nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id 
+    from
+        users u1_0 
+    where
+        u1_0.nic_passport=? 
+    limit
+        ?
+Hibernate: 
+    select
+        u1_0.user_id 
+    from
+        users u1_0 
+    where
+        u1_0.nic_passport=? 
+    limit
+        ?
+2025-09-28T01:44:28.431+05:30 ERROR 76842 --- [online-web-bank] [nio-8080-exec-1] c.b.o.controller.api.StaffApiController  : Staff creation failed: NIC/Passport already registered
+2025-09-28T01:44:38.662+05:30 DEBUG 76842 --- [online-web-bank] [nio-8080-exec-2] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+Hibernate: 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-09-28T01:44:38.665+05:30 DEBUG 76842 --- [online-web-bank] [nio-8080-exec-2] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id 
+    from
+        users u1_0 
+    where
+        u1_0.email=? 
+    limit
+        ?
+Hibernate: 
+    select
+        u1_0.user_id 
+    from
+        users u1_0 
+    where
+        u1_0.email=? 
+    limit
+        ?
+2025-09-28T01:44:38.666+05:30 DEBUG 76842 --- [online-web-bank] [nio-8080-exec-2] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id 
+    from
+        users u1_0 
+    where
+        u1_0.nic_passport=? 
+    limit
+        ?
+Hibernate: 
+    select
+        u1_0.user_id 
+    from
+        users u1_0 
+    where
+        u1_0.nic_passport=? 
+    limit
+        ?
+2025-09-28T01:44:38.933+05:30 DEBUG 76842 --- [online-web-bank] [nio-8080-exec-2] org.hibernate.SQL                        : 
+    insert 
+    into
+        users
+        (address, created_at, deleted_at, deleted_by_id, email, first_name, is_soft_deleted, last_login, last_name, nic_passport, password, phone_number, role, status, two_factor_enabled, updated_at) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+Hibernate: 
+    insert 
+    into
+        users
+        (address, created_at, deleted_at, deleted_by_id, email, first_name, is_soft_deleted, last_login, last_name, nic_passport, password, phone_number, role, status, two_factor_enabled, updated_at) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2025-09-28T01:44:38.941+05:30  INFO 76842 --- [online-web-bank] [nio-8080-exec-2] c.b.o.controller.api.StaffApiController  : Staff created by IT admin admin@bank.lk: test.staff@bank.lk (CASHIER)
+2025-09-28T01:44:48.753+05:30 DEBUG 76842 --- [online-web-bank] [nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.email=?
+Hibernate: 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.email=?
+2025-09-28T01:44:49.021+05:30  INFO 76842 --- [online-web-bank] [nio-8080-exec-4] c.b.o.service.impl.AuthServiceImpl       : Session created for user: test.staff@bank.lk
+2025-09-28T01:44:49.021+05:30  INFO 76842 --- [online-web-bank] [nio-8080-exec-4] c.b.o.service.impl.AuthServiceImpl       : AUTH_EVENT: [2025-09-28T01:44:49.021954] LOGIN_SUCCESS - User: test.staff@bank.lk, IP: Unknown, Details: User successfully authenticated
+2025-09-28T01:44:49.022+05:30 DEBUG 76842 --- [online-web-bank] [nio-8080-exec-4] org.hibernate.SQL                        : 
+    update
+        users 
+    set
+        address=?,
+        deleted_at=?,
+        deleted_by_id=?,
+        email=?,
+        first_name=?,
+        is_soft_deleted=?,
+        last_login=?,
+        last_name=?,
+        nic_passport=?,
+        password=?,
+        phone_number=?,
+        role=?,
+        status=?,
+        two_factor_enabled=?,
+        updated_at=? 
+    where
+        user_id=?
+Hibernate: 
+    update
+        users 
+    set
+        address=?,
+        deleted_at=?,
+        deleted_by_id=?,
+        email=?,
+        first_name=?,
+        is_soft_deleted=?,
+        last_login=?,
+        last_name=?,
+        nic_passport=?,
+        password=?,
+        phone_number=?,
+        role=?,
+        status=?,
+        two_factor_enabled=?,
+        updated_at=? 
+    where
+        user_id=?
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  06:48 min
+[INFO] Finished at: 2025-09-28T01:50:08+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:3.5.6:run (default-cli) on project online-web-bank: Process terminated with exit code: 137 -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException

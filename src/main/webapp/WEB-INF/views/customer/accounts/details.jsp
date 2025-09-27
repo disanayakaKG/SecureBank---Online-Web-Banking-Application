@@ -1,1 +1,0 @@
-<%-- accounts/details.jsp Page --%>

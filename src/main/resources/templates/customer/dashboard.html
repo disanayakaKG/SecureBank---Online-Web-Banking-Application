@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard - Sri Lanka Banking</title>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary: #1e40af;
+            --secondary: #3b82f6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+            --white: #ffffff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+            --radius-lg: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--gray-50);
+            color: var(--gray-800);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            padding: 1rem 0;
+            box-shadow: var(--shadow-lg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--white);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .welcome-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-subtitle {
+            color: var(--gray-600);
+            font-size: 1.125rem;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: between;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        /* Account Balance Card */
+        .balance-card {
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: var(--white);
+        }
+
+        .balance-amount {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .balance-label {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .account-number {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            font-family: monospace;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem 1rem;
+            background: var(--gray-50);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-lg);
+            text-decoration: none;
+            color: var(--gray-700);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .action-btn:hover {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .action-btn i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .action-btn span {
+            font-weight: 500;
+            text-align: center;
+        }
+
+        /* Recent Transactions */
+        .transactions-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s ease;
+        }
+
+        .transaction-item:hover {
+            background: var(--gray-50);
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .transaction-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .transaction-icon.credit {
+            background: #ecfdf5;
+            color: var(--success);
+        }
+
+        .transaction-icon.debit {
+            background: #fef2f2;
+            color: var(--danger);
+        }
+
+        .transaction-details h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .transaction-details p {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            margin: 0;
+        }
+
+        .transaction-amount {
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .transaction-amount.credit {
+            color: var(--success);
+        }
+
+        .transaction-amount.debit {
+            color: var(--danger);
+        }
+
+        /* Loan Status */
+        .loan-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-badge.active {
+            background: #ecfdf5;
+            color: var(--success);
+        }
+
+        .status-badge.pending {
+            background: #fffbeb;
+            color: var(--warning);
+        }
+
+        .loan-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .loan-detail {
+            text-align: center;
+        }
+
+        .loan-detail-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+
+        .loan-detail-label {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            text-transform: uppercase;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .welcome-section {
+                padding: 1.5rem;
+            }
+
+            .card-header,
+            .card-body {
+                padding: 1rem;
+            }
+
+            .balance-amount {
+                font-size: 2rem;
+            }
+
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Loading State */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray-500);
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        /* No Data State */
+        .no-data {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray-500);
+        }
+
+        .no-data i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-university"></i>
+                <span>Sri Lanka Banking</span>
+            </div>
+            <div class="user-menu">
+                <div class="user-info">
+                    <i class="fas fa-user-circle" style="font-size: 1.5rem;"></i>
+                    <span id="userName">Loading...</span>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h1 class="welcome-title">Welcome back!</h1>
+            <p class="welcome-subtitle">Here's your account overview and recent activity</p>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Account Balance Card -->
+            <div class="card balance-card">
+                <div class="card-body">
+                    <div class="balance-amount" id="accountBalance">Rs. 0.00</div>
+                    <div class="balance-label">Available Balance</div>
+                    <div class="account-number" id="accountNumber">Account: Loading...</div>
+                </div>
+            </div>
+
+            <!-- Quick Actions Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-bolt"></i>
+                        Quick Actions
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="quick-actions">
+                        <a href="/customer/transfer" class="action-btn">
+                            <i class="fas fa-exchange-alt"></i>
+                            <span>Transfer Money</span>
+                        </a>
+                        <a href="/customer/transactions" class="action-btn">
+                            <i class="fas fa-history"></i>
+                            <span>View Transactions</span>
+                        </a>
+                        <a href="/customer/loans" class="action-btn">
+                            <i class="fas fa-hand-holding-usd"></i>
+                            <span>Apply for Loan</span>
+                        </a>
+                        <a href="/customer/support" class="action-btn">
+                            <i class="fas fa-headset"></i>
+                            <span>Get Support</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Transactions Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-receipt"></i>
+                        Recent Transactions
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="loading" id="transactionsLoading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading transactions...</p>
+                    </div>
+                    <div class="transactions-list" id="transactionsList">
+                        <!-- Transactions will be loaded here -->
+                    </div>
+                    <div class="no-data" id="noTransactions" style="display: none;">
+                        <i class="fas fa-receipt"></i>
+                        <p>No recent transactions found</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loan Status Card -->
+            <div class="card" id="loanStatusCard" style="display: none;">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-chart-line"></i>
+                        Active Loans
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div id="loanContent">
+                        <div class="loan-status">
+                            <span class="status-badge active">Active</span>
+                            <span>Home Loan</span>
+                        </div>
+                        <div class="loan-details">
+                            <div class="loan-detail">
+                                <div class="loan-detail-value" id="loanBalance">Rs. 0</div>
+                                <div class="loan-detail-label">Outstanding</div>
+                            </div>
+                            <div class="loan-detail">
+                                <div class="loan-detail-value" id="nextEmi">Rs. 0</div>
+                                <div class="loan-detail-label">Next EMI</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Check authentication on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            loadDashboardData();
+        });
+
+        // Check if user is authenticated
+        async function checkAuth() {
+            try {
+                const response = await fetch('/api/auth/current-user', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                if (!response.ok) {
+                    // Not authenticated, redirect to login
+                    window.location.href = '/login';
+                    return;
+                }
+
+                const userData = await response.json();
+                if (userData.success && userData.data.role === 'CUSTOMER') {
+                    // Update user info in header
+                    document.getElementById('userName').textContent = userData.data.fullName || userData.data.email;
+                } else {
+                    // Not a customer, redirect to appropriate portal
+                    if (userData.data && userData.data.role !== 'CUSTOMER') {
+                        window.location.href = '/staff/login';
+                    } else {
+                        window.location.href = '/login';
+                    }
+                }
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                window.location.href = '/login';
+            }
+        }
+
+        // Load dashboard data
+        async function loadDashboardData() {
+            await Promise.all([
+                loadAccountBalance(),
+                loadRecentTransactions(),
+                loadLoanStatus()
+            ]);
+        }
+
+        // Load account balance
+        async function loadAccountBalance() {
+            try {
+                const response = await fetch('/api/accounts/my-accounts', {
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    const accountData = await response.json();
+                    if (accountData.success && accountData.data.length > 0) {
+                        const primaryAccount = accountData.data[0];
+                        document.getElementById('accountBalance').textContent = 
+                            `Rs. ${parseFloat(primaryAccount.balance).toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+                        document.getElementById('accountNumber').textContent = 
+                            `Account: ${primaryAccount.accountNumber}`;
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load account balance:', error);
+                document.getElementById('accountBalance').textContent = 'Rs. 0.00';
+                document.getElementById('accountNumber').textContent = 'Account: Not Available';
+            }
+        }
+
+        // Load recent transactions
+        async function loadRecentTransactions() {
+            const loadingElement = document.getElementById('transactionsLoading');
+            const listElement = document.getElementById('transactionsList');
+            const noDataElement = document.getElementById('noTransactions');
+
+            loadingElement.classList.add('show');
+
+            try {
+                const response = await fetch('/api/transactions/my-transactions?page=0&size=5', {
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    const transactionData = await response.json();
+                    if (transactionData.success && transactionData.data.content.length > 0) {
+                        listElement.innerHTML = transactionData.data.content.map(transaction => `
+                            <div class="transaction-item">
+                                <div class="transaction-info">
+                                    <div class="transaction-icon ${transaction.amount > 0 ? 'credit' : 'debit'}">
+                                        <i class="fas fa-${transaction.amount > 0 ? 'arrow-down' : 'arrow-up'}"></i>
+                                    </div>
+                                    <div class="transaction-details">
+                                        <h4>${transaction.description || transaction.transactionType}</h4>
+                                        <p>${new Date(transaction.transactionDate).toLocaleDateString()}</p>
+                                    </div>
+                                </div>
+                                <div class="transaction-amount ${transaction.amount > 0 ? 'credit' : 'debit'}">
+                                    ${transaction.amount > 0 ? '+' : ''}Rs. ${Math.abs(transaction.amount).toLocaleString('en-US', {minimumFractionDigits: 2})}
+                                </div>
+                            </div>
+                        `).join('');
+                    } else {
+                        noDataElement.style.display = 'block';
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load transactions:', error);
+                noDataElement.style.display = 'block';
+            } finally {
+                loadingElement.classList.remove('show');
+            }
+        }
+
+        // Load loan status
+        async function loadLoanStatus() {
+            try {
+                const response = await fetch('/api/loans/my-loans', {
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    const loanData = await response.json();
+                    if (loanData.success && loanData.data.length > 0) {
+                        const activeLoan = loanData.data.find(loan => loan.status === 'ACTIVE') || loanData.data[0];
+                        
+                        document.getElementById('loanBalance').textContent = 
+                            `Rs. ${parseFloat(activeLoan.remainingBalance || 0).toLocaleString('en-US')}`;
+                        document.getElementById('nextEmi').textContent = 
+                            `Rs. ${parseFloat(activeLoan.emiAmount || 0).toLocaleString('en-US')}`;
+                        
+                        document.getElementById('loanStatusCard').style.display = 'block';
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load loan status:', error);
+            }
+        }
+
+        // Logout function
+        async function logout() {
+            try {
+                const response = await fetch('/api/auth/logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    window.location.href = '/login?logout=true';
+                } else {
+                    // Force logout anyway
+                    window.location.href = '/login?logout=true';
+                }
+            } catch (error) {
+                console.error('Logout failed:', error);
+                // Force logout anyway
+                window.location.href = '/login?logout=true';
+            }
+        }
+
+        // Auto-refresh dashboard data every 5 minutes
+        setInterval(loadDashboardData, 5 * 60 * 1000);
+    </script>
+</body>
+</html>

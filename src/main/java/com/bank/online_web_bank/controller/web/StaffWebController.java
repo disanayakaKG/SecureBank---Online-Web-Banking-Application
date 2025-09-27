@@ -4,151 +4,274 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+
+/**
+ * Staff Web Controller
+ * Handles all staff-facing web pages for different roles
+ */
 @Controller
 public class StaffWebController {
     
     // ========== CASHIER PAGES ==========
     
+    /**
+     * Cashier Dashboard
+     * GET /cashier/dashboard
+     */
     @GetMapping("/cashier/dashboard")
     public String cashierDashboard(Model model) {
-        model.addAttribute("pageTitle", "Cashier Dashboard");
+        model.addAttribute("pageTitle", "Cashier Dashboard - Sri Lanka Banking");
         return "staff/cashier/dashboard";
     }
     
+    /**
+     * Customer Search
+     * GET /cashier/customers
+     */
     @GetMapping("/cashier/customers")
     public String customerSearch(Model model) {
-        model.addAttribute("pageTitle", "Customer Search");
+        model.addAttribute("pageTitle", "Customer Search - Sri Lanka Banking");
         return "staff/cashier/customer-search";
     }
     
+    /**
+     * Customer Details
+     * GET /cashier/customers/{customerId}
+     */
     @GetMapping("/cashier/customers/{customerId}")
     public String customerDetails(@PathVariable Long customerId, Model model) {
-        model.addAttribute("pageTitle", "Customer Details");
+        model.addAttribute("pageTitle", "Customer Details - Sri Lanka Banking");
         model.addAttribute("customerId", customerId);
         return "staff/cashier/customer-details";
     }
     
+    /**
+     * Process Transaction
+     * GET /cashier/transactions
+     */
     @GetMapping("/cashier/transactions")
     public String processTransaction(Model model) {
-        model.addAttribute("pageTitle", "Process Transaction");
+        model.addAttribute("pageTitle", "Process Transaction - Sri Lanka Banking");
         return "staff/cashier/process-transaction";
     }
     
+    /**
+     * Account Management
+     * GET /cashier/accounts
+     */
     @GetMapping("/cashier/accounts")
     public String accountManagement(Model model) {
-        model.addAttribute("pageTitle", "Account Management");
+        model.addAttribute("pageTitle", "Account Management - Sri Lanka Banking");
         return "staff/cashier/account-management";
     }
     
     // ========== LOAN OFFICER PAGES ==========
     
+    /**
+     * Loan Officer Dashboard
+     * GET /loan-officer/dashboard
+     */
     @GetMapping("/loan-officer/dashboard")
     public String loanOfficerDashboard(Model model) {
-        model.addAttribute("pageTitle", "Loan Officer Dashboard");
+        model.addAttribute("pageTitle", "Loan Officer Dashboard - Sri Lanka Banking");
         return "staff/loan-officer/dashboard";
     }
     
+    /**
+     * Loan Applications
+     * GET /loan-officer/applications
+     */
     @GetMapping("/loan-officer/applications")
     public String loanApplications(Model model) {
-        model.addAttribute("pageTitle", "Loan Applications");
+        model.addAttribute("pageTitle", "Loan Applications - Sri Lanka Banking");
         return "staff/loan-officer/applications";
     }
     
+    /**
+     * Loan Application Details
+     * GET /loan-officer/applications/{loanId}
+     */
     @GetMapping("/loan-officer/applications/{loanId}")
     public String loanApplicationDetails(@PathVariable Long loanId, Model model) {
-        model.addAttribute("pageTitle", "Loan Application Details");
+        model.addAttribute("pageTitle", "Loan Application Details - Sri Lanka Banking");
         model.addAttribute("loanId", loanId);
         return "staff/loan-officer/application-details";
     }
     
+    /**
+     * Loan Portfolio
+     * GET /loan-officer/portfolio
+     */
     @GetMapping("/loan-officer/portfolio")
     public String loanPortfolio(Model model) {
-        model.addAttribute("pageTitle", "Loan Portfolio");
+        model.addAttribute("pageTitle", "Loan Portfolio - Sri Lanka Banking");
         return "staff/loan-officer/portfolio";
     }
     
+    /**
+     * Loan Products Management
+     * GET /loan-officer/products
+     */
     @GetMapping("/loan-officer/products")
     public String loanProducts(Model model) {
-        model.addAttribute("pageTitle", "Loan Products");
+        model.addAttribute("pageTitle", "Loan Products - Sri Lanka Banking");
         return "staff/loan-officer/products";
     }
     
     // ========== MANAGER PAGES ==========
     
+    /**
+     * Manager Dashboard
+     * GET /manager/dashboard
+     */
     @GetMapping("/manager/dashboard")
     public String managerDashboard(Model model) {
-        model.addAttribute("pageTitle", "Manager Dashboard");
+        model.addAttribute("pageTitle", "Manager Dashboard - Sri Lanka Banking");
         return "staff/manager/dashboard";
     }
     
+    /**
+     * Staff Management
+     * GET /manager/staff
+     */
     @GetMapping("/manager/staff")
     public String staffManagement(Model model) {
-        model.addAttribute("pageTitle", "Staff Management");
+        model.addAttribute("pageTitle", "Staff Management - Sri Lanka Banking");
         return "staff/manager/staff-management";
     }
     
+    /**
+     * Financial Reports
+     * GET /manager/reports
+     */
     @GetMapping("/manager/reports")
     public String reports(Model model) {
-        model.addAttribute("pageTitle", "Financial Reports");
+        model.addAttribute("pageTitle", "Financial Reports - Sri Lanka Banking");
         return "staff/manager/reports";
     }
     
+    /**
+     * Risk Management
+     * GET /manager/risk
+     */
     @GetMapping("/manager/risk")
     public String riskManagement(Model model) {
-        model.addAttribute("pageTitle", "Risk Management");
+        model.addAttribute("pageTitle", "Risk Management - Sri Lanka Banking");
         return "staff/manager/risk-management";
+    }
+    
+    /**
+     * Business Analytics
+     * GET /manager/analytics
+     */
+    @GetMapping("/manager/analytics")
+    public String analytics(Model model) {
+        model.addAttribute("pageTitle", "Business Analytics - Sri Lanka Banking");
+        return "staff/manager/analytics";
     }
     
     // ========== SUPPORT PAGES ==========
     
+    /**
+     * Support Dashboard
+     * GET /support/dashboard
+     */
     @GetMapping("/support/dashboard")
     public String supportDashboard(Model model) {
-        model.addAttribute("pageTitle", "Support Dashboard");
+        model.addAttribute("pageTitle", "Support Dashboard - Sri Lanka Banking");
         return "staff/support/dashboard";
     }
     
+    /**
+     * Support Tickets Queue
+     * GET /support/tickets
+     */
     @GetMapping("/support/tickets")
     public String ticketQueue(Model model) {
-        model.addAttribute("pageTitle", "Support Tickets");
+        model.addAttribute("pageTitle", "Support Tickets - Sri Lanka Banking");
         return "staff/support/tickets";
     }
     
+    /**
+     * Support Ticket Details
+     * GET /support/tickets/{ticketId}
+     */
     @GetMapping("/support/tickets/{ticketId}")
     public String ticketDetails(@PathVariable Long ticketId, Model model) {
-        model.addAttribute("pageTitle", "Ticket Details");
+        model.addAttribute("pageTitle", "Ticket Details - Sri Lanka Banking");
         model.addAttribute("ticketId", ticketId);
         return "staff/support/ticket-details";
     }
     
+    /**
+     * Customer Assistance
+     * GET /support/assistance
+     */
+    @GetMapping("/support/assistance")
+    public String customerAssistance(Model model) {
+        model.addAttribute("pageTitle", "Customer Assistance - Sri Lanka Banking");
+        return "staff/support/assistance";
+    }
+    
     // ========== ADMIN PAGES ==========
     
+    /**
+     * Admin Dashboard
+     * GET /admin/dashboard
+     */
     @GetMapping("/admin/dashboard")
     public String adminDashboard(Model model) {
-        model.addAttribute("pageTitle", "Admin Dashboard");
+        model.addAttribute("pageTitle", "Admin Dashboard - Sri Lanka Banking");
         return "staff/admin/dashboard";
     }
     
+    /**
+     * User Management
+     * GET /admin/users
+     */
     @GetMapping("/admin/users")
     public String userManagement(Model model) {
-        model.addAttribute("pageTitle", "User Management");
+        model.addAttribute("pageTitle", "User Management - Sri Lanka Banking");
         return "staff/admin/user-management";
     }
     
+    /**
+     * System Configuration
+     * GET /admin/system
+     */
     @GetMapping("/admin/system")
     public String systemConfiguration(Model model) {
-        model.addAttribute("pageTitle", "System Configuration");
+        model.addAttribute("pageTitle", "System Configuration - Sri Lanka Banking");
         return "staff/admin/system-config";
     }
     
+    /**
+     * Audit Logs
+     * GET /admin/audit
+     */
     @GetMapping("/admin/audit")
     public String auditLogs(Model model) {
-        model.addAttribute("pageTitle", "Audit Logs");
+        model.addAttribute("pageTitle", "Audit Logs - Sri Lanka Banking");
         return "staff/admin/audit-logs";
     }
     
+    /**
+     * System Reports
+     * GET /admin/reports
+     */
     @GetMapping("/admin/reports")
     public String systemReports(Model model) {
-        model.addAttribute("pageTitle", "System Reports");
+        model.addAttribute("pageTitle", "System Reports - Sri Lanka Banking");
         return "staff/admin/reports";
+    }
+    
+    /**
+     * Security Management
+     * GET /admin/security
+     */
+    @GetMapping("/admin/security")
+    public String securityManagement(Model model) {
+        model.addAttribute("pageTitle", "Security Management - Sri Lanka Banking");
+        return "staff/admin/security";
     }
 }
