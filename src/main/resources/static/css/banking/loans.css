@@ -1,1 +1,587 @@
-/* loans.css Styles */
+/* =============================================================================
+   LOANS CSS - Banking System
+   Professional Blue/Navy Theme - Minimal & Clean
+   ============================================================================= */
+
+/* Loans Color Palette */
+:root {
+  --loan-primary: #1e3a8a;      /* Navy Blue */
+  --loan-secondary: #3b82f6;    /* Professional Blue */
+  --loan-accent: #1e40af;       /* Medium Blue */
+  --loan-gray: #64748b;         /* Slate Gray */
+  --loan-light-gray: #f8fafc;   /* Light Background */
+  --loan-white: #ffffff;        /* Clean White */
+  --loan-success: #10b981;      /* Dull Green */
+  --loan-warning: #f59e0b;      /* Amber */
+  --loan-danger: #ef4444;       /* Red */
+  --loan-info: #0ea5e9;         /* Sky Blue */
+  --loan-text: #1e293b;         /* Dark Text */
+  --loan-text-light: #64748b;   /* Light Text */
+}
+
+/* =============================================================================
+   LOAN APPLICATION LAYOUT
+   ============================================================================= */
+
+.loan-container {
+  background-color: var(--loan-light-gray);
+  min-height: 100vh;
+  padding: 1.5rem;
+}
+
+.loan-header {
+  background: linear-gradient(135deg, var(--loan-primary), var(--loan-accent));
+  color: var(--loan-white);
+  padding: 2rem;
+  border-radius: 12px;
+  margin-bottom: 2rem;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.2);
+}
+
+.loan-title {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem 0;
+}
+
+.loan-subtitle {
+  opacity: 0.9;
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+/* =============================================================================
+   LOAN CARDS
+   ============================================================================= */
+
+.loan-card {
+  background: var(--loan-white);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  border: 1px solid #e2e8f0;
+  transition: all 0.3s ease;
+}
+
+.loan-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.loan-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.loan-card-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--loan-text);
+  margin: 0;
+}
+
+/* =============================================================================
+   LOAN PRODUCTS
+   ============================================================================= */
+
+.loan-products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.loan-product-card {
+  background: var(--loan-white);
+  border-radius: 12px;
+  padding: 2rem;
+  text-align: center;
+  border: 2px solid #e2e8f0;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.loan-product-card:hover {
+  border-color: var(--loan-secondary);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(59, 130, 246, 0.15);
+}
+
+.loan-product-card.selected {
+  border-color: var(--loan-secondary);
+  background: linear-gradient(135deg, #f0f7ff, #e0f2fe);
+}
+
+.loan-product-icon {
+  width: 64px;
+  height: 64px;
+  background: var(--loan-secondary);
+  color: var(--loan-white);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1rem auto;
+  font-size: 1.5rem;
+}
+
+.loan-product-name {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--loan-text);
+  margin: 0 0 0.5rem 0;
+}
+
+.loan-product-rate {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--loan-secondary);
+  margin: 0 0 1rem 0;
+}
+
+.loan-product-features {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+
+.loan-product-features li {
+  padding: 0.25rem 0;
+  color: var(--loan-text-light);
+  font-size: 0.9rem;
+}
+
+.loan-product-features li::before {
+  content: '✓';
+  color: var(--loan-success);
+  font-weight: bold;
+  margin-right: 0.5rem;
+}
+
+/* =============================================================================
+   LOAN APPLICATION FORM
+   ============================================================================= */
+
+.loan-form-container {
+  background: var(--loan-white);
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.loan-form-step {
+  display: none;
+}
+
+.loan-form-step.active {
+  display: block;
+}
+
+.loan-form-progress {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  position: relative;
+}
+
+.loan-form-progress::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #e2e8f0;
+  z-index: 1;
+}
+
+.loan-progress-step {
+  background: #e2e8f0;
+  color: var(--loan-text-light);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  position: relative;
+  z-index: 2;
+}
+
+.loan-progress-step.completed {
+  background: var(--loan-success);
+  color: var(--loan-white);
+}
+
+.loan-progress-step.active {
+  background: var(--loan-secondary);
+  color: var(--loan-white);
+}
+
+.loan-form-group {
+  margin-bottom: 1.5rem;
+}
+
+.loan-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+}
+
+.loan-form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--loan-text);
+  font-weight: 600;
+}
+
+.loan-form-input {
+  width: 100%;
+  padding: 0.875rem;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: border-color 0.2s ease;
+}
+
+.loan-form-input:focus {
+  outline: none;
+  border-color: var(--loan-secondary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.loan-form-textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.loan-form-select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 0.75rem center;
+  background-repeat: no-repeat;
+  background-size: 1.5em 1.5em;
+  padding-right: 3rem;
+}
+
+/* =============================================================================
+   LOAN CALCULATOR
+   ============================================================================= */
+
+.loan-calculator {
+  background: var(--loan-white);
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  margin-bottom: 2rem;
+}
+
+.calculator-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.calculator-result {
+  background: linear-gradient(135deg, var(--loan-secondary), var(--loan-accent));
+  color: var(--loan-white);
+  padding: 2rem;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.calculator-emi {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem 0;
+}
+
+.calculator-details {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-top: 1.5rem;
+  opacity: 0.9;
+}
+
+.calculator-detail {
+  text-align: center;
+}
+
+.calculator-detail-value {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.calculator-detail-label {
+  font-size: 0.875rem;
+  margin: 0.25rem 0 0 0;
+}
+
+/* =============================================================================
+   LOAN STATUS & TRACKING
+   ============================================================================= */
+
+.loan-status-card {
+  background: var(--loan-white);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  border-left: 4px solid var(--loan-secondary);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.loan-status-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.loan-number {
+  font-family: 'Courier New', monospace;
+  font-weight: 600;
+  color: var(--loan-text);
+}
+
+.loan-status-badge {
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.loan-status-pending {
+  background: #fef3c7;
+  color: var(--loan-warning);
+}
+
+.loan-status-approved {
+  background: #dcfdf7;
+  color: var(--loan-success);
+}
+
+.loan-status-rejected {
+  background: #fee2e2;
+  color: var(--loan-danger);
+}
+
+.loan-status-active {
+  background: #dbeafe;
+  color: var(--loan-info);
+}
+
+.loan-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.loan-detail-item {
+  text-align: center;
+  padding: 1rem;
+  background: #f8fafc;
+  border-radius: 8px;
+}
+
+.loan-detail-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--loan-primary);
+  margin: 0;
+}
+
+.loan-detail-label {
+  font-size: 0.875rem;
+  color: var(--loan-text-light);
+  margin: 0.25rem 0 0 0;
+}
+
+/* =============================================================================
+   LOAN EMI SCHEDULE
+   ============================================================================= */
+
+.emi-schedule {
+  background: var(--loan-white);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.emi-schedule-header {
+  background: var(--loan-primary);
+  color: var(--loan-white);
+  padding: 1rem 1.5rem;
+  font-weight: 600;
+}
+
+.emi-item {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #e2e8f0;
+  align-items: center;
+}
+
+.emi-item:hover {
+  background: #f8fafc;
+}
+
+.emi-item:last-child {
+  border-bottom: none;
+}
+
+.emi-paid {
+  background: #f0fdf4;
+  border-left: 4px solid var(--loan-success);
+}
+
+.emi-overdue {
+  background: #fef2f2;
+  border-left: 4px solid var(--loan-danger);
+}
+
+/* =============================================================================
+   LOAN BUTTONS
+   ============================================================================= */
+
+.loan-btn {
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  display: inline-block;
+  text-align: center;
+}
+
+.loan-btn-primary {
+  background: var(--loan-secondary);
+  color: var(--loan-white);
+}
+
+.loan-btn-primary:hover {
+  background: var(--loan-primary);
+  color: var(--loan-white);
+  transform: translateY(-1px);
+}
+
+.loan-btn-success {
+  background: var(--loan-success);
+  color: var(--loan-white);
+}
+
+.loan-btn-warning {
+  background: var(--loan-warning);
+  color: var(--loan-white);
+}
+
+.loan-btn-danger {
+  background: var(--loan-danger);
+  color: var(--loan-white);
+}
+
+.loan-btn-outline {
+  background: transparent;
+  border: 2px solid var(--loan-secondary);
+  color: var(--loan-secondary);
+}
+
+.loan-btn-outline:hover {
+  background: var(--loan-secondary);
+  color: var(--loan-white);
+}
+
+.loan-btn-lg {
+  padding: 1rem 2rem;
+  font-size: 1.1rem;
+}
+
+/* =============================================================================
+   LOAN RESPONSIVE
+   ============================================================================= */
+
+@media (max-width: 768px) {
+  .loan-container {
+    padding: 1rem;
+  }
+  
+  .loan-header {
+    padding: 1.5rem;
+  }
+  
+  .loan-title {
+    font-size: 1.75rem;
+  }
+  
+  .loan-products {
+    grid-template-columns: 1fr;
+  }
+  
+  .loan-form-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .calculator-inputs {
+    grid-template-columns: 1fr;
+  }
+  
+  .calculator-details {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  
+  .loan-details-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .emi-item {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .loan-details-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .calculator-emi {
+    font-size: 2rem;
+  }
+  
+  .loan-product-card {
+    padding: 1.5rem;
+  }
+}
+
+/* =============================================================================
+   LOAN UTILITIES
+   ============================================================================= */
+
+.loan-text-primary { color: var(--loan-primary); }
+.loan-text-secondary { color: var(--loan-secondary); }
+.loan-text-success { color: var(--loan-success); }
+.loan-text-warning { color: var(--loan-warning); }
+.loan-text-danger { color: var(--loan-danger); }
+
+.loan-bg-light { background-color: var(--loan-light-gray); }
+.loan-border { border: 1px solid #e2e8f0; }
+.loan-rounded { border-radius: 12px; }
+.loan-shadow { box-shadow: 0 2px 8px rgba(0,0,0,0.1); }

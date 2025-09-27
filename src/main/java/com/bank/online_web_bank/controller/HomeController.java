@@ -6,17 +6,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class HomeController {
     
-    @GetMapping("/")
+    @GetMapping("/api")
     public String home() {
         return "🏦 Online Banking Application is running successfully! ✅";
     }
     
-    @GetMapping("/health")
+    @GetMapping("/api/health")
     public String health() {
         return "Application is healthy! 💚";
     }
-    
-    @GetMapping("/test")
+
+    @GetMapping("/api/test")
     public String test() {
         return "Test endpoint working! 🧪";
     }

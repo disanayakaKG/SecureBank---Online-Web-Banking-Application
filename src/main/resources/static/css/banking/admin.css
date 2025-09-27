@@ -1,1 +1,323 @@
-/* admin.css Styles */
+/* =============================================================================
+   ADMIN INTERFACE CSS - Banking System
+   Professional Blue/Navy Theme - Minimal & Clean
+   ============================================================================= */
+
+/* Admin Color Palette */
+:root {
+  --admin-primary: #1e3a8a;     /* Navy Blue */
+  --admin-secondary: #3b82f6;   /* Professional Blue */
+  --admin-accent: #1e40af;      /* Medium Blue */
+  --admin-gray: #64748b;        /* Slate Gray */
+  --admin-light-gray: #f1f5f9;  /* Light Background */
+  --admin-white: #ffffff;       /* Clean White */
+  --admin-success: #10b981;     /* Dull Green */
+  --admin-warning: #f59e0b;     /* Amber */
+  --admin-danger: #ef4444;      /* Red */
+  --admin-text: #1e293b;        /* Dark Text */
+  --admin-text-light: #64748b;  /* Light Text */
+}
+
+/* =============================================================================
+   ADMIN LAYOUT
+   ============================================================================= */
+
+.admin-container {
+  background-color: var(--admin-light-gray);
+  min-height: 100vh;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.admin-header {
+  background: linear-gradient(135deg, var(--admin-primary), var(--admin-accent));
+  color: var(--admin-white);
+  padding: 1rem 0;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.admin-title {
+  color: var(--admin-white);
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.admin-breadcrumb {
+  background-color: var(--admin-white);
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* =============================================================================
+   ADMIN CARDS
+   ============================================================================= */
+
+.admin-card {
+  background: var(--admin-white);
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  margin-bottom: 1.5rem;
+  transition: box-shadow 0.2s ease;
+}
+
+.admin-card:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.admin-card-header {
+  background: var(--admin-secondary);
+  color: var(--admin-white);
+  padding: 1rem 1.5rem;
+  border-radius: 8px 8px 0 0;
+  font-weight: 600;
+}
+
+.admin-card-body {
+  padding: 1.5rem;
+}
+
+/* =============================================================================
+   ADMIN DASHBOARD STATS
+   ============================================================================= */
+
+.admin-stat-card {
+  background: var(--admin-white);
+  border-radius: 8px;
+  padding: 1.5rem;
+  text-align: center;
+  border-left: 4px solid var(--admin-secondary);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.admin-stat-number {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--admin-primary);
+  margin: 0;
+}
+
+.admin-stat-label {
+  color: var(--admin-text-light);
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+}
+
+/* =============================================================================
+   ADMIN TABLES
+   ============================================================================= */
+
+.admin-table-container {
+  background: var(--admin-white);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.admin-table {
+  width: 100%;
+  margin: 0;
+}
+
+.admin-table thead {
+  background: var(--admin-primary);
+  color: var(--admin-white);
+}
+
+.admin-table th {
+  padding: 1rem;
+  font-weight: 600;
+  border: none;
+}
+
+.admin-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.admin-table tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+/* =============================================================================
+   ADMIN BUTTONS
+   ============================================================================= */
+
+.admin-btn {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  border: none;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.admin-btn-primary {
+  background: var(--admin-secondary);
+  color: var(--admin-white);
+}
+
+.admin-btn-primary:hover {
+  background: var(--admin-primary);
+  color: var(--admin-white);
+}
+
+.admin-btn-success {
+  background: var(--admin-success);
+  color: var(--admin-white);
+}
+
+.admin-btn-warning {
+  background: var(--admin-warning);
+  color: var(--admin-white);
+}
+
+.admin-btn-danger {
+  background: var(--admin-danger);
+  color: var(--admin-white);
+}
+
+.admin-btn-sm {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+/* =============================================================================
+   ADMIN FORMS
+   ============================================================================= */
+
+.admin-form-group {
+  margin-bottom: 1rem;
+}
+
+.admin-form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--admin-text);
+  font-weight: 500;
+}
+
+.admin-form-control {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 1rem;
+  transition: border-color 0.2s ease;
+}
+
+.admin-form-control:focus {
+  outline: none;
+  border-color: var(--admin-secondary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.admin-form-select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 0.5rem center;
+  background-repeat: no-repeat;
+  background-size: 1.5em 1.5em;
+  padding-right: 2.5rem;
+}
+
+/* =============================================================================
+   ADMIN STATUS BADGES
+   ============================================================================= */
+
+.admin-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.admin-badge-active {
+  background: #dcfdf7;
+  color: var(--admin-success);
+}
+
+.admin-badge-pending {
+  background: #fef3c7;
+  color: var(--admin-warning);
+}
+
+.admin-badge-inactive {
+  background: #fee2e2;
+  color: var(--admin-danger);
+}
+
+/* =============================================================================
+   ADMIN SIDEBAR (Optional)
+   ============================================================================= */
+
+.admin-sidebar {
+  background: var(--admin-white);
+  box-shadow: 2px 0 4px rgba(0,0,0,0.1);
+  height: 100vh;
+  position: fixed;
+  width: 250px;
+  z-index: 1000;
+}
+
+.admin-sidebar-nav {
+  padding: 1rem 0;
+}
+
+.admin-sidebar-link {
+  display: block;
+  padding: 0.75rem 1.5rem;
+  color: var(--admin-text);
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.admin-sidebar-link:hover {
+  background: var(--admin-light-gray);
+  color: var(--admin-primary);
+}
+
+.admin-sidebar-link.active {
+  background: var(--admin-secondary);
+  color: var(--admin-white);
+}
+
+/* =============================================================================
+   ADMIN RESPONSIVE
+   ============================================================================= */
+
+@media (max-width: 768px) {
+  .admin-sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+  
+  .admin-sidebar.open {
+    transform: translateX(0);
+  }
+  
+  .admin-table-container {
+    overflow-x: auto;
+  }
+  
+  .admin-stat-card {
+    margin-bottom: 1rem;
+  }
+}
+
+/* =============================================================================
+   ADMIN UTILITIES
+   ============================================================================= */
+
+.admin-text-primary { color: var(--admin-primary); }
+.admin-text-secondary { color: var(--admin-secondary); }
+.admin-text-success { color: var(--admin-success); }
+.admin-text-warning { color: var(--admin-warning); }
+.admin-text-danger { color: var(--admin-danger); }
+
+.admin-bg-light { background-color: var(--admin-light-gray); }
+.admin-border { border: 1px solid #e2e8f0; }
+.admin-rounded { border-radius: 8px; }
+.admin-shadow { box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
