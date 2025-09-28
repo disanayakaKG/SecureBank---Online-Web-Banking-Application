@@ -161,4 +161,26 @@ public class CustomerWebController {
         model.addAttribute("pageTitle", "Account Settings - Sri Lanka Banking");
         return "customer/settings";
     }
+    
+    // ========== TRANSACTION MANAGEMENT ==========
+    
+    /**
+     * Transfer Money Page
+     * GET /customer/transfer-money
+     */
+    @GetMapping("/transfer-money")
+    public String transferMoney(Model model) {
+        model.addAttribute("pageTitle", "Transfer Money - Sri Lanka Banking");
+        return "customer/transfer-money";
+    }
+    
+    /**
+     * Transaction History Page
+     * GET /customer/transaction-history
+     */
+    @GetMapping("/transaction-history")
+    public String transactionHistory(Model model) {
+        model.addAttribute("pageTitle", "Transaction History - Sri Lanka Banking");
+        return "customer/transaction-history";
+    }
 }

@@ -3,8 +3,16 @@ package com.bank.online_web_bank.enums;
 public enum TransactionType {
     DEPOSIT("Deposit"),
     WITHDRAWAL("Withdrawal"),
-    TRANSFER("Transfer"),
+    TRANSFER("Fund Transfer"),
+    OWN_ACCOUNT_TRANSFER("Own Account Transfer"),
+    BENEFICIARY_TRANSFER("Beneficiary Transfer"),
+    DIRECT_TRANSFER("Direct Transfer"),
+    INTERNAL_TRANSFER("Internal Transfer"),
+    EXTERNAL_TRANSFER("External Transfer"),
+    INTERNATIONAL_TRANSFER("International Transfer"),
     PAYMENT("Payment"),
+    BILL_PAYMENT("Bill Payment"),
+    UTILITY_PAYMENT("Utility Payment"),
     REFUND("Refund"),
     FEE("Fee"),
     INTEREST("Interest"),
@@ -27,16 +35,21 @@ public enum TransactionType {
     }
 
     public boolean isDebit() {
-        return this == WITHDRAWAL || this == TRANSFER || this == PAYMENT || this == FEE || 
+        return this == WITHDRAWAL || this == TRANSFER || this == OWN_ACCOUNT_TRANSFER || 
+               this == BENEFICIARY_TRANSFER || this == DIRECT_TRANSFER || this == INTERNAL_TRANSFER || 
+               this == EXTERNAL_TRANSFER || this == INTERNATIONAL_TRANSFER || this == PAYMENT || 
+               this == BILL_PAYMENT || this == UTILITY_PAYMENT || this == FEE || 
                this == LOAN_PAYMENT || this == LOAN_EMI;
     }
 
     public boolean isTransfer() {
-        return this == TRANSFER;
+        return this == TRANSFER || this == OWN_ACCOUNT_TRANSFER || this == BENEFICIARY_TRANSFER || 
+               this == DIRECT_TRANSFER || this == INTERNAL_TRANSFER || this == EXTERNAL_TRANSFER || 
+               this == INTERNATIONAL_TRANSFER;
     }
 
     public boolean isPayment() {
-        return this == PAYMENT;
+        return this == PAYMENT || this == BILL_PAYMENT || this == UTILITY_PAYMENT;
     }
 
     public boolean isLoanRelated() {
@@ -44,7 +57,8 @@ public enum TransactionType {
     }
 
     public boolean requiresApproval() {
-        return this == TRANSFER || this == LOAN_DISBURSEMENT;
+        return this == TRANSFER || this == BENEFICIARY_TRANSFER || this == DIRECT_TRANSFER || 
+               this == EXTERNAL_TRANSFER || this == INTERNATIONAL_TRANSFER || this == LOAN_DISBURSEMENT;
     }
 
     public boolean affectsBalance() {
@@ -56,6 +70,9 @@ public enum TransactionType {
     }
 
     public boolean isCustomerInitiated() {
-        return this == DEPOSIT || this == WITHDRAWAL || this == TRANSFER || this == PAYMENT;
+        return this == DEPOSIT || this == WITHDRAWAL || this == TRANSFER || this == OWN_ACCOUNT_TRANSFER || 
+               this == BENEFICIARY_TRANSFER || this == DIRECT_TRANSFER || this == INTERNAL_TRANSFER || 
+               this == EXTERNAL_TRANSFER || this == INTERNATIONAL_TRANSFER || this == PAYMENT || 
+               this == BILL_PAYMENT || this == UTILITY_PAYMENT;
     }
 }

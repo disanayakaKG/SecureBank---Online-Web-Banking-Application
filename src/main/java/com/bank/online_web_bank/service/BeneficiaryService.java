@@ -225,4 +225,47 @@ public interface BeneficiaryService {
      * @return Number of updated beneficiaries
      */
     int bulkUpdateBeneficiaryStatus(User user, List<Long> beneficiaryIds, BeneficiaryStatus status);
+
+    // ========== ACCOUNT VALIDATION ==========
+
+    /**
+     * Validate internal account number and get account details
+     * @param accountNumber Account number to validate
+     * @return Account details if valid, null if not found
+     */
+    InternalAccountDetails validateInternalAccount(String accountNumber);
+
+    /**
+     * Check if account number is internal (belongs to same bank)
+     * @param accountNumber Account number to check
+     * @return true if internal account exists
+     */
+    boolean isInternalAccount(String accountNumber);
+
+    // Inner class for internal account details
+    class InternalAccountDetails {
+        private String accountNumber;
+        private String accountHolderName;
+        private String accountType;
+        private boolean isActive;
+
+        public InternalAccountDetails(String accountNumber, String accountHolderName, String accountType, boolean isActive) {
+            this.accountNumber = accountNumber;
+            this.accountHolderName = accountHolderName;
+            this.accountType = accountType;
+            this.isActive = isActive;
+        }
+
+        // Getters
+        public String getAccountNumber() { return accountNumber; }
+        public String getAccountHolderName() { return accountHolderName; }
+        public String getAccountType() { return accountType; }
+        public boolean isActive() { return isActive; }
+
+        // Setters
+        public void setAccountNumber(String accountNumber) { this.accountNumber = accountNumber; }
+        public void setAccountHolderName(String accountHolderName) { this.accountHolderName = accountHolderName; }
+        public void setAccountType(String accountType) { this.accountType = accountType; }
+        public void setActive(boolean active) { isActive = active; }
+    }
 }

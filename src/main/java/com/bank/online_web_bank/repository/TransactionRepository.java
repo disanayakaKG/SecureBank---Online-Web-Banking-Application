@@ -188,4 +188,14 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
 
     @Query("SELECT t FROM Transaction t WHERE (t.fromAccount.user.id = :userId OR t.toAccount.user.id = :userId) ORDER BY t.createdAt DESC")
     Page<Transaction> findTransactionsByUserId(@Param("userId") Long userId, Pageable pageable);
+
+    // Additional methods for new service implementations
+    @Query("SELECT t FROM Transaction t WHERE (t.fromAccount = :account OR t.toAccount = :account) AND t.transactionType = :type ORDER BY t.createdAt DESC")
+    List<Transaction> findByAccountAndTypeOrderByCreatedAtDesc(@Param("account") Account account, @Param("type") TransactionType type);
+    
+    @Query("SELECT t FROM Transaction t WHERE (t.fromAccount.user = :user OR t.toAccount.user = :user) ORDER BY t.createdAt DESC")
+    List<Transaction> findByUserOrderByCreatedAtDesc(@Param("user") User user);
+    
+    @Query("SELECT t FROM Transaction t WHERE (t.fromAccount.user = :user OR t.toAccount.user = :user) AND t.createdAt BETWEEN :startDate AND :endDate ORDER BY t.createdAt DESC")
+    List<Transaction> findByUserTransactionsInPeriod(@Param("user") User user, @Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
 }

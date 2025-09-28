@@ -219,9 +219,19 @@ public interface TransactionService {
     TransactionResponse approveTransaction(Long transactionId, User approver);
     
     /**
+     * Approve transaction with comments
+     */
+    TransactionResponse approveTransaction(Long transactionId, User approver, String comments);
+    
+    /**
      * Reject transaction
      */
     TransactionResponse rejectTransaction(Long transactionId, String reason, User rejector);
+    
+    /**
+     * Reject transaction with detailed reason
+     */
+    TransactionResponse rejectTransaction(Long transactionId, User rejector, String reason);
     
     /**
      * Complete transaction
@@ -365,5 +375,79 @@ public interface TransactionService {
     List<TransactionResponse> getAllTransactions();
 
     TransactionResponse createLoanPayment(Account fromAccount, Long loanId, BigDecimal amount, User currentUser);
+
+    // ========== NEW METHODS FOR ENHANCED TRANSACTION SYSTEM ==========
+    
+    /**
+     * Transfer money between accounts
+     * @param request Transfer details
+     * @param user User initiating the transfer
+     * @return TransactionResponse with transfer details
+     */
+    TransactionResponse transferMoney(com.bank.online_web_bank.dto.request.TransferRequest request, User user);
+    
+    /**
+     * Process cash deposit by staff
+     * @param accountId Target account ID
+     * @param amount Deposit amount
+     * @param description Transaction description
+     * @param staff Staff member processing the deposit
+     * @return TransactionResponse with deposit details
+     */
+    TransactionResponse processCashDeposit(Long accountId, BigDecimal amount, String description, User staff);
+    
+    /**
+     * Process cash withdrawal by staff
+     * @param accountId Source account ID
+     * @param amount Withdrawal amount
+     * @param description Transaction description
+     * @param staff Staff member processing the withdrawal
+     * @return TransactionResponse with withdrawal details
+     */
+    TransactionResponse processCashWithdrawal(Long accountId, BigDecimal amount, String description, User staff);
+    
+    /**
+     * Get user transaction history with pagination
+     * @param userId User ID
+     * @param accountId Optional account filter
+     * @param type Optional transaction type filter
+     * @param pageable Pagination information
+     * @return Page of TransactionResponse
+     */
+    Page<TransactionResponse> getUserTransactionHistory(Long userId, Long accountId, String type, Pageable pageable);
+    
+    /**
+     * Get transaction by ID for a specific user
+     * @param transactionId Transaction ID
+     * @param userId User ID (for security check)
+     * @return TransactionResponse
+     */
+    TransactionResponse getTransactionById(Long transactionId, Long userId);
+    
+    /**
+     * Get all transactions for staff monitoring
+     * @param status Optional status filter
+     * @param type Optional type filter
+     * @param pageable Pagination information
+     * @return Page of TransactionResponse
+     */
+    Page<TransactionResponse> getAllTransactionsForStaff(String status, String type, Pageable pageable);
+    
+    /**
+     * Cancel/Reverse a transaction
+     * @param transactionId Transaction ID
+     * @param userId User ID (for security check)
+     * @param reason Cancellation reason
+     * @return TransactionResponse with cancellation details
+     */
+    TransactionResponse cancelTransaction(Long transactionId, Long userId, String reason);
+    
+    /**
+     * Get transaction statistics for user
+     * @param userId User ID
+     * @param period Period filter (daily, weekly, monthly)
+     * @return Map with statistics
+     */
+    java.util.Map<String, Object> getTransactionStatistics(Long userId, String period);
 
 }

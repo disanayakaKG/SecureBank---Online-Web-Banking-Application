@@ -16,6 +16,7 @@ import com.bank.online_web_bank.repository.AccountRepository;
 import com.bank.online_web_bank.repository.UserRepository;
 import com.bank.online_web_bank.service.AccountService;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,6 +29,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @Transactional  
 public class AccountServiceImpl implements AccountService {
@@ -152,13 +154,22 @@ public class AccountServiceImpl implements AccountService {
     @Override
     @Transactional(readOnly = true)
     public List<AccountResponse> getCustomerAccounts(Long customerId) {
-        // Using existing repository methods and filtering by user ID
-        List<Account> accounts = accountRepository.findByStatus(AccountStatus.ACTIVE);
-        return accounts.stream()
-                .filter(account -> account.getUser() != null && 
-                                 account.getUser().getUserId().equals(customerId))
+        // Find the customer user
+        User customer = userRepository.findById(customerId)
+            .orElseThrow(() -> new ValidationException("Customer not found with ID: " + customerId));
+        
+        // Get ALL accounts directly by user - much more efficient
+        List<Account> accounts = accountRepository.findByUser(customer);
+        log.info("Found {} total accounts for customer ID: {}", accounts.size(), customerId);
+        
+        // Return ALL active accounts (not just one) - customers should see all their active accounts
+        List<AccountResponse> activeAccounts = accounts.stream()
+                .filter(account -> account.getStatus() == AccountStatus.ACTIVE)
                 .map(AccountMapper::toResponse)
                 .collect(Collectors.toList());
+        
+        log.info("Returning ALL {} active accounts for customer ID: {}", activeAccounts.size(), customerId);
+        return activeAccounts;
     }
     
     @Override
@@ -537,5 +548,91 @@ public class AccountServiceImpl implements AccountService {
             case FIXED_DEPOSIT: return "FD";
             default: return "ACC";
         }
+    }
+    
+    // ========== NEW METHODS FOR CASHIER ACCOUNT MANAGEMENT ==========
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<AccountResponse> getAllActiveAccountsForStaff(String searchTerm, String accountType, int page, int size) {
+        // Get ALL accounts (not just active) - cashiers need to see frozen/deactivated accounts too
+        List<Account> accounts = accountRepository.findAll();
+        
+        // Filter by account type if specified
+        if (accountType != null && !accountType.isEmpty()) {
+            AccountType type = AccountType.valueOf(accountType);
+            accounts = accounts.stream()
+                .filter(account -> account.getAccountType() == type)
+                .collect(Collectors.toList());
+        }
+        
+        // Filter by search term if specified
+        if (searchTerm != null && !searchTerm.trim().isEmpty()) {
+            String term = searchTerm.toLowerCase().trim();
+            accounts = accounts.stream()
+                .filter(account -> 
+                    account.getAccountNumber().toLowerCase().contains(term) ||
+                    (account.getUser() != null && 
+                     (account.getUser().getFirstName().toLowerCase().contains(term) ||
+                      account.getUser().getLastName().toLowerCase().contains(term) ||
+                      account.getUser().getEmail().toLowerCase().contains(term)))
+                )
+                .collect(Collectors.toList());
+        }
+        
+        // Simple pagination (college level)
+        int startIndex = page * size;
+        int endIndex = Math.min(startIndex + size, accounts.size());
+        
+        if (startIndex >= accounts.size()) {
+            return List.of(); // Empty list if page is out of range
+        }
+        
+        List<Account> paginatedAccounts = accounts.subList(startIndex, endIndex);
+        
+        log.info("Retrieved {} accounts (page {}, size {}) with search: '{}', type: '{}' - INCLUDING frozen/deactivated", 
+                paginatedAccounts.size(), page, size, searchTerm, accountType);
+        
+        return paginatedAccounts.stream()
+                .map(AccountMapper::toResponse)
+                .collect(Collectors.toList());
+    }
+    
+    @Override
+    @Transactional
+    public AccountResponse updateAccountStatus(Long accountId, String action, User updatedBy) {
+        Account account = getAccountEntityById(accountId);
+        
+        log.info("Updating account {} status with action: {} by user: {}", 
+                accountId, action, updatedBy.getUserId());
+        
+        switch (action.toUpperCase()) {
+            case "FREEZE":
+                account.setStatus(AccountStatus.FROZEN);
+                break;
+            case "DEACTIVATE":
+                account.setStatus(AccountStatus.INACTIVE);
+                break;
+            case "DELETE":
+                // Only allow delete if balance is zero
+                if (account.getBalance().compareTo(BigDecimal.ZERO) != 0) {
+                    throw new ValidationException("Cannot delete account with non-zero balance. Current balance: Rs. " 
+                            + account.getBalance());
+                }
+                // Soft delete - mark as closed instead of hard delete
+                account.setStatus(AccountStatus.CLOSED);
+                break;
+            case "ACTIVATE":
+                account.setStatus(AccountStatus.ACTIVE);
+                break;
+            default:
+                throw new ValidationException("Invalid action: " + action + ". Allowed: FREEZE, DEACTIVATE, DELETE, ACTIVATE");
+        }
+        
+        Account savedAccount = accountRepository.save(account);
+        
+        log.info("Account {} status updated to {} successfully", accountId, savedAccount.getStatus());
+        
+        return AccountMapper.toResponse(savedAccount);
     }
 }

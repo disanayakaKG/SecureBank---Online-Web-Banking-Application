@@ -43,6 +43,9 @@ public class CashierApiController {
     @Autowired
     private AuditLogService auditLogService;
     
+    @Autowired
+    private com.bank.online_web_bank.service.TransactionService transactionService;
+    
     // ========== CUSTOMER SEARCH & MANAGEMENT ==========
     
     /**
@@ -314,6 +317,90 @@ public class CashierApiController {
     }
 
     /**
+     * Step 5.1: Get All Active Accounts (for account management)
+     * GET /api/cashier/accounts
+     */
+    @GetMapping("/accounts")
+    public ResponseEntity<ApiResponse<List<AccountResponse>>> getAllActiveAccounts(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String searchTerm,
+            @RequestParam(required = false) String accountType,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            validateCashierSession(session);
+            
+            List<AccountResponse> accounts = accountService.getAllActiveAccountsForStaff(searchTerm, accountType, page, size);
+            
+            log.info("Retrieved {} active accounts for cashier", accounts.size());
+            
+            return ResponseEntity.ok(
+                ApiResponse.<List<AccountResponse>>builder()
+                    .success(true)
+                    .message("Active accounts retrieved successfully")
+                    .data(accounts)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("Get active accounts failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<List<AccountResponse>>builder()
+                    .success(false)
+                    .message("Failed to retrieve accounts")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+
+    /**
+     * Step 5.2: Update Account Status (Freeze/Deactivate/Delete)
+     * PUT /api/cashier/accounts/{accountId}/status
+     */
+    @PutMapping("/accounts/{accountId}/status")
+    public ResponseEntity<ApiResponse<AccountResponse>> updateAccountStatus(
+            @PathVariable Long accountId,
+            @RequestParam String action, // FREEZE, DEACTIVATE, DELETE
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            Long cashierId = validateCashierSession(session);
+            User cashier = userService.getUserEntityById(cashierId);
+            
+            AccountResponse updatedAccount = accountService.updateAccountStatus(accountId, action, cashier);
+            
+            // Log the action
+            auditLogService.createAuditLog(cashier, "ACCOUNT_STATUS_UPDATE",
+                "Account " + accountId + " status updated to: " + action,
+                httpRequest.getRemoteAddr());
+            
+            return ResponseEntity.ok(
+                ApiResponse.<AccountResponse>builder()
+                    .success(true)
+                    .message("Account status updated successfully")
+                    .data(updatedAccount)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("Account status update failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<AccountResponse>builder()
+                    .success(false)
+                    .message("Failed to update account status")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+
+    /**
      * Step 6: Register New Customer - FIXED method
      * POST /api/cashier/customers/register
      */
@@ -496,6 +583,154 @@ public class CashierApiController {
         }
     }
     
+    // ========== HIGH-VALUE TRANSACTION APPROVAL ==========
+    
+    /**
+     * Get High-Value Transactions Requiring Approval (LKR 200,000+)
+     * GET /api/cashier/transactions/high-value
+     */
+    @GetMapping("/transactions/high-value")
+    public ResponseEntity<ApiResponse<List<com.bank.online_web_bank.dto.response.TransactionResponse>>> getHighValueTransactions(
+            @RequestParam(defaultValue = "200000") BigDecimal threshold,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            validateCashierSession(session);
+            
+            // Get high-value transactions requiring approval
+            List<com.bank.online_web_bank.dto.response.TransactionResponse> highValueTransactions = 
+                getHighValueTransactionsForApproval(threshold);
+            
+            // Apply pagination
+            int start = page * size;
+            int end = Math.min(start + size, highValueTransactions.size());
+            List<com.bank.online_web_bank.dto.response.TransactionResponse> paginatedTransactions = 
+                start < highValueTransactions.size() ? highValueTransactions.subList(start, end) : List.of();
+            
+            return ResponseEntity.ok(
+                ApiResponse.<List<com.bank.online_web_bank.dto.response.TransactionResponse>>builder()
+                    .success(true)
+                    .message("High-value transactions retrieved successfully")
+                    .data(paginatedTransactions)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("Get high-value transactions failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<List<com.bank.online_web_bank.dto.response.TransactionResponse>>builder()
+                    .success(false)
+                    .message("Failed to retrieve high-value transactions")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+    
+    /**
+     * Approve High-Value Transaction
+     * POST /api/cashier/transactions/{transactionId}/approve
+     */
+    @PostMapping("/transactions/{transactionId}/approve")
+    public ResponseEntity<ApiResponse<com.bank.online_web_bank.dto.response.TransactionResponse>> approveHighValueTransaction(
+            @PathVariable Long transactionId,
+            @RequestParam(required = false) String approvalComments,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            Long cashierId = validateCashierSession(session);
+            User cashier = userService.getUserEntityById(cashierId);
+            
+            log.info("High-value transaction approval by cashier: {} for transaction: {}", cashierId, transactionId);
+            
+            // Approve the transaction (this will be implemented in the service)
+            com.bank.online_web_bank.dto.response.TransactionResponse approvedTransaction = 
+                approveTransactionByCashier(transactionId, cashier, approvalComments);
+            
+            // Log the action
+            auditLogService.createAuditLog(
+                cashier,
+                "HIGH_VALUE_TRANSACTION_APPROVED", 
+                "Cashier approved high-value transaction " + transactionId + ". Comments: " + approvalComments,
+                httpRequest.getRemoteAddr()
+            );
+            
+            return ResponseEntity.ok(
+                ApiResponse.<com.bank.online_web_bank.dto.response.TransactionResponse>builder()
+                    .success(true)
+                    .message("High-value transaction approved successfully")
+                    .data(approvedTransaction)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("High-value transaction approval failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<com.bank.online_web_bank.dto.response.TransactionResponse>builder()
+                    .success(false)
+                    .message("High-value transaction approval failed")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+    
+    /**
+     * Reject High-Value Transaction  
+     * POST /api/cashier/transactions/{transactionId}/reject
+     */
+    @PostMapping("/transactions/{transactionId}/reject")
+    public ResponseEntity<ApiResponse<com.bank.online_web_bank.dto.response.TransactionResponse>> rejectHighValueTransaction(
+            @PathVariable Long transactionId,
+            @RequestParam(required = false) String rejectionReason,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            Long cashierId = validateCashierSession(session);
+            User cashier = userService.getUserEntityById(cashierId);
+            
+            log.info("High-value transaction rejection by cashier: {} for transaction: {}", cashierId, transactionId);
+            
+            // Reject the transaction
+            com.bank.online_web_bank.dto.response.TransactionResponse rejectedTransaction = 
+                rejectTransactionByCashier(transactionId, cashier, rejectionReason);
+            
+            // Log the action
+            auditLogService.createAuditLog(
+                cashier,
+                "HIGH_VALUE_TRANSACTION_REJECTED",
+                "Cashier rejected high-value transaction " + transactionId + ". Reason: " + rejectionReason,
+                httpRequest.getRemoteAddr()
+            );
+            
+            return ResponseEntity.ok(
+                ApiResponse.<com.bank.online_web_bank.dto.response.TransactionResponse>builder()
+                    .success(true)
+                    .message("High-value transaction rejected successfully")
+                    .data(rejectedTransaction)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("High-value transaction rejection failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<com.bank.online_web_bank.dto.response.TransactionResponse>builder()
+                    .success(false)
+                    .message("High-value transaction rejection failed")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+
     /**
      * Step 10: Health Check Endpoint
      * GET /api/cashier/health
@@ -594,5 +829,46 @@ public class CashierApiController {
         report.put("transfers", 7);
         report.put("generatedAt", java.time.LocalDateTime.now());
         return report;
+    }
+    
+    // ========== HIGH-VALUE TRANSACTION HELPER METHODS ==========
+    
+    /**
+     * Get high-value transactions requiring approval
+     */
+    private List<com.bank.online_web_bank.dto.response.TransactionResponse> getHighValueTransactionsForApproval(BigDecimal threshold) {
+        try {
+            return transactionService.getHighValueTransactions(threshold, 
+                com.bank.online_web_bank.enums.TransactionStatus.REQUIRES_APPROVAL);
+        } catch (Exception e) {
+            log.error("Error getting high-value transactions: {}", e.getMessage());
+            return List.of();
+        }
+    }
+    
+    /**
+     * Approve transaction by cashier
+     */
+    private com.bank.online_web_bank.dto.response.TransactionResponse approveTransactionByCashier(
+            Long transactionId, User cashier, String approvalComments) {
+        try {
+            return transactionService.approveTransaction(transactionId, cashier, approvalComments);
+        } catch (Exception e) {
+            log.error("Error approving transaction {}: {}", transactionId, e.getMessage());
+            throw new RuntimeException("Failed to approve transaction: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * Reject transaction by cashier
+     */
+    private com.bank.online_web_bank.dto.response.TransactionResponse rejectTransactionByCashier(
+            Long transactionId, User cashier, String rejectionReason) {
+        try {
+            return transactionService.rejectTransaction(transactionId, cashier, rejectionReason);
+        } catch (Exception e) {
+            log.error("Error rejecting transaction {}: {}", transactionId, e.getMessage());
+            throw new RuntimeException("Failed to reject transaction: " + e.getMessage());
+        }
     }
 }

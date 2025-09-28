@@ -99,6 +99,25 @@ public interface AccountService {
      */
     Page<AccountResponse> searchAccounts(String searchTerm, Pageable pageable);
     
+    /**
+     * Get all active accounts for staff (with search and filter)
+     * @param searchTerm Search term (optional)
+     * @param accountType Account type filter (optional)
+     * @param page Page number
+     * @param size Page size
+     * @return List of active accounts
+     */
+    List<AccountResponse> getAllActiveAccountsForStaff(String searchTerm, String accountType, int page, int size);
+    
+    /**
+     * Update account status with action string (for cashier)
+     * @param accountId Account ID
+     * @param action Action string (FREEZE, DEACTIVATE, DELETE)
+     * @param updatedBy User making the change
+     * @return Updated AccountResponse
+     */
+    AccountResponse updateAccountStatus(Long accountId, String action, User updatedBy);
+    
     // ========== BALANCE OPERATIONS ==========
     
     /**

@@ -65,6 +65,16 @@ public class StaffWebController {
         return "staff/cashier/account-management";
     }
     
+    /**
+     * High-Value Transaction Approvals
+     * GET /cashier/high-value-transactions
+     */
+    @GetMapping("/cashier/high-value-transactions")
+    public String highValueTransactions(Model model) {
+        model.addAttribute("pageTitle", "High-Value Transaction Approvals - Sri Lanka Banking");
+        return "staff/cashier/high-value-transactions";
+    }
+    
     // ========== LOAN OFFICER PAGES ==========
     
     /**

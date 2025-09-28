@@ -1146,32 +1146,35 @@
                     if (result.success) {
                         alert(`Account created successfully!\nAccount Number: ${result.data.accountNumber}`);
                         closeCreateAccountModal();
-                        loadDashboardStats(); // Refresh stats
+                        // Refresh the page to show updated data
+                        window.location.reload();
                     } else {
                         alert('Error: ' + (result.message || 'Failed to create account'));
                     }
                 } else {
-                    const errorText = await response.text();
-                    alert('Failed to create account: ' + errorText);
+                    let errorMessage = 'Unknown error occurred';
+                    try {
+                        const errorData = await response.json();
+                        errorMessage = errorData.message || errorData.errorDetails || 'Server error';
+                    } catch (e) {
+                        errorMessage = await response.text() || `HTTP ${response.status}`;
+                    }
+                    alert('Failed to create account: ' + errorMessage);
+                    console.error('Account creation failed:', response.status, errorMessage);
                 }
             } catch (error) {
                 console.error('Error creating account:', error);
-                alert('An error occurred while creating the account');
+                alert('An error occurred while creating the account: ' + error.message);
             }
         }
 
-        // Search Accounts
+        // Search Accounts (Real Implementation)
         async function searchAccounts() {
             const searchTerm = document.getElementById('accountSearch').value.trim();
             const accountType = document.getElementById('accountTypeFilter').value;
-            
-            if (!searchTerm && !accountType) {
-                alert('Please enter search criteria or select an account type');
-                return;
-            }
 
             try {
-                // For now, we'll use a mock search - in real implementation, we'd need a proper API endpoint
+                // Show loading
                 document.getElementById('accountList').innerHTML = `
                     <div class="loading" style="text-align: center; padding: 2rem; color: var(--gray-500);">
                         <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 1rem;"></i>
@@ -1179,22 +1182,163 @@
                     </div>
                 `;
 
-                // Simulate API call delay
-                setTimeout(() => {
-                    document.getElementById('accountList').innerHTML = `
-                        <div style="text-align: center; padding: 2rem; color: var(--gray-500);">
-                            <i class="fas fa-info-circle" style="font-size: 2rem; margin-bottom: 1rem;"></i>
-                            <p>Account search functionality will be implemented with proper backend integration.</p>
-                            <p style="font-size: 0.875rem; margin-top: 0.5rem;">Backend API endpoint needed: GET /api/cashier/accounts/search</p>
-                        </div>
-                    `;
-                }, 1000);
+                // Build query parameters
+                const params = new URLSearchParams();
+                if (searchTerm) params.append('searchTerm', searchTerm);
+                if (accountType) params.append('accountType', accountType);
+                params.append('page', '0');
+                params.append('size', '50');
+
+                const response = await fetch(`/api/cashier/accounts?${params.toString()}`, {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success && result.data.length > 0) {
+                        displayAccounts(result.data);
+                    } else {
+                        document.getElementById('accountList').innerHTML = `
+                            <div style="text-align: center; padding: 2rem; color: var(--gray-500);">
+                                <i class="fas fa-search" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                                <p>No accounts found matching your criteria</p>
+                            </div>
+                        `;
+                    }
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
 
             } catch (error) {
                 console.error('Account search failed:', error);
-                alert('Search failed. Please try again.');
+                document.getElementById('accountList').innerHTML = `
+                    <div style="text-align: center; padding: 2rem; color: var(--danger);">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <p>Search failed. Please try again.</p>
+                        <p style="font-size: 0.875rem;">Error: ${error.message}</p>
+                    </div>
+                `;
             }
         }
+
+        // Display Accounts List
+        function displayAccounts(accounts) {
+            const accountsHtml = accounts.map(account => `
+                <div class="account-card" style="background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1rem; box-shadow: var(--shadow);">
+                    <div style="display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: start;">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                                <div class="account-type-badge" style="background: var(--primary); color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">
+                                    ${account.accountType}
+                                </div>
+                                <div class="account-status ${account.status.toLowerCase()}" style="padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; 
+                                    ${account.status === 'ACTIVE' ? 'background: var(--success); color: white;' : 
+                                      account.status === 'FROZEN' ? 'background: var(--info); color: white;' : 
+                                      account.status === 'INACTIVE' ? 'background: var(--warning); color: white;' : 
+                                      'background: var(--danger); color: white;'}">
+                                    ${account.status}
+                                </div>
+                            </div>
+                            <h4 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem;">
+                                Account: ${account.accountNumber}
+                            </h4>
+                            <div style="color: var(--gray-600); margin-bottom: 0.5rem;">
+                                <strong>Balance:</strong> Rs. ${parseFloat(account.balance || 0).toLocaleString('en-US', {minimumFractionDigits: 2})}
+                            </div>
+                            <div style="color: var(--gray-600); margin-bottom: 0.5rem;">
+                                <strong>Account Holder:</strong> ${account.customerName || 'N/A'}
+                            </div>
+                            <div style="color: var(--gray-600); font-size: 0.875rem;">
+                                <strong>Email:</strong> ${account.customerEmail || 'N/A'}
+                            </div>
+                        </div>
+                        <div class="account-actions" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            ${account.status === 'ACTIVE' ? `
+                                <button class="btn-sm btn-warning" onclick="updateAccountStatus('${account.accountId}', 'FREEZE')" 
+                                        style="background: var(--warning); color: white; border: none; padding: 0.5rem 1rem; border-radius: var(--radius); cursor: pointer; font-size: 0.8rem;">
+                                    <i class="fas fa-snowflake"></i> Freeze
+                                </button>
+                                <button class="btn-sm btn-secondary" onclick="updateAccountStatus('${account.accountId}', 'DEACTIVATE')" 
+                                        style="background: var(--gray-600); color: white; border: none; padding: 0.5rem 1rem; border-radius: var(--radius); cursor: pointer; font-size: 0.8rem;">
+                                    <i class="fas fa-pause"></i> Deactivate
+                                </button>
+                            ` : ''}
+                            ${account.status === 'FROZEN' || account.status === 'INACTIVE' ? `
+                                <button class="btn-sm btn-success" onclick="updateAccountStatus('${account.accountId}', 'ACTIVATE')" 
+                                        style="background: var(--success); color: white; border: none; padding: 0.5rem 1rem; border-radius: var(--radius); cursor: pointer; font-size: 0.8rem;">
+                                    <i class="fas fa-play"></i> Activate
+                                </button>
+                            ` : ''}
+                            ${parseFloat(account.balance || 0) === 0 ? `
+                                <button class="btn-sm btn-danger" onclick="updateAccountStatus('${account.accountId}', 'DELETE')" 
+                                        style="background: var(--danger); color: white; border: none; padding: 0.5rem 1rem; border-radius: var(--radius); cursor: pointer; font-size: 0.8rem;">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            ` : `
+                                <span style="font-size: 0.75rem; color: var(--gray-500); text-align: center; padding: 0.5rem;">
+                                    Delete only if balance = 0
+                                </span>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('accountList').innerHTML = `
+                <div style="margin-bottom: 1rem; padding: 1rem; background: var(--gray-50); border-radius: var(--radius); font-size: 0.875rem; color: var(--gray-600);">
+                    <i class="fas fa-info-circle"></i> Found ${accounts.length} account(s)
+                </div>
+                ${accountsHtml}
+            `;
+        }
+
+        // Update Account Status
+        async function updateAccountStatus(accountId, action) {
+            const actionNames = {
+                'FREEZE': 'freeze',
+                'DEACTIVATE': 'deactivate', 
+                'DELETE': 'delete',
+                'ACTIVATE': 'activate'
+            };
+            
+            if (!confirm(`Are you sure you want to ${actionNames[action]} this account?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/cashier/accounts/${accountId}/status?action=${action}`, {
+                    method: 'PUT',
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success) {
+                        alert(`Account ${actionNames[action]}d successfully!`);
+                        // Refresh the account list
+                        searchAccounts();
+                    } else {
+                        alert('Error: ' + (result.message || 'Failed to update account'));
+                    }
+                } else {
+                    const errorData = await response.json().catch(() => ({}));
+                    alert('Failed to update account: ' + (errorData.message || `HTTP ${response.status}`));
+                }
+
+            } catch (error) {
+                console.error('Account status update failed:', error);
+                alert('An error occurred while updating the account: ' + error.message);
+            }
+        }
+
+        // Load all accounts on page load
+        window.addEventListener('load', function() {
+            // Auto-load all accounts when page loads
+            document.getElementById('accountTypeFilter').value = '';
+            document.getElementById('accountSearch').value = '';
+            searchAccounts();
+        });
 
         // Add CSS for hover effects
         document.addEventListener('DOMContentLoaded', function() {

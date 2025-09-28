@@ -1,0 +1,92 @@
+/* Main Banking Styles */
+.banking-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.banking-header {
+    background-color: #1e40af;
+    color: white;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.banking-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.balance-display {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #059669;
+    margin: 10px 0;
+}
+
+.btn-banking {
+    background-color: #1e40af;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background-color 0.3s;
+}
+
+.btn-banking:hover {
+    background-color: #1d4ed8;
+}
+
+.btn-banking.secondary {
+    background-color: #6b7280;
+}
+
+.btn-banking.secondary:hover {
+    background-color: #4b5563;
+}
+
+.status-active {
+    color: #059669;
+    font-weight: 500;
+}
+
+.status-inactive {
+    color: #dc2626;
+    font-weight: 500;
+}
+
+.method-tabs {
+    display: flex;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #e5e7eb;
+}
+
+.method-tab {
+    padding: 12px 24px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-weight: 500;
+    color: #6b7280;
+    border-bottom: 2px solid transparent;
+    transition: all 0.3s;
+}
+
+.method-tab.active {
+    color: #1e40af;
+    border-bottom-color: #1e40af;
+}
+
+.method-content {
+    display: none;
+}
+
+.method-content.active {
+    display: block;
+}

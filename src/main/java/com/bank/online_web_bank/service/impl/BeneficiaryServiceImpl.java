@@ -3,6 +3,7 @@ package com.bank.online_web_bank.service.impl;
 import com.bank.online_web_bank.dto.request.AddBeneficiaryRequest;
 import com.bank.online_web_bank.dto.request.UpdateBeneficiaryRequest;
 import com.bank.online_web_bank.dto.response.BeneficiaryResponse;
+import com.bank.online_web_bank.entity.Account;
 import com.bank.online_web_bank.entity.Beneficiary;
 import com.bank.online_web_bank.entity.User;
 import com.bank.online_web_bank.enums.BeneficiaryStatus;
@@ -10,6 +11,7 @@ import com.bank.online_web_bank.enums.BeneficiaryType;
 import com.bank.online_web_bank.enums.UserRole;
 import com.bank.online_web_bank.exception.custom.ValidationException;
 import com.bank.online_web_bank.mapper.BeneficiaryMapper;
+import com.bank.online_web_bank.repository.AccountRepository;
 import com.bank.online_web_bank.repository.BeneficiaryRepository;
 import com.bank.online_web_bank.service.BeneficiaryService;
 
@@ -20,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -28,6 +31,9 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
 
     @Autowired
     private BeneficiaryRepository beneficiaryRepository;
+
+    @Autowired
+    private AccountRepository accountRepository;
 
     // Configuration constants
     private static final int MAX_BENEFICIARIES_PER_USER = 50;
@@ -325,6 +331,42 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
         }
 
         return updatedCount;
+    }
+
+    // ========== ACCOUNT VALIDATION ==========
+
+    @Override
+    public InternalAccountDetails validateInternalAccount(String accountNumber) {
+        if (accountNumber == null || accountNumber.trim().isEmpty()) {
+            return null;
+        }
+
+        // Find account by account number
+        Optional<Account> accountOpt = accountRepository.findByAccountNumber(accountNumber.trim());
+        
+        if (accountOpt.isPresent()) {
+            Account account = accountOpt.get();
+            
+            // Get account holder name
+            String accountHolderName = account.getUser().getFirstName() + " " + account.getUser().getLastName();
+            
+            return new InternalAccountDetails(
+                account.getAccountNumber(),
+                accountHolderName,
+                account.getAccountType().getDisplayName(),
+                account.getStatus().isActive()
+            );
+        }
+        
+        return null;
+    }
+
+    @Override
+    public boolean isInternalAccount(String accountNumber) {
+        if (accountNumber == null || accountNumber.trim().isEmpty()) {
+            return false;
+        }
+        return accountRepository.existsByAccountNumber(accountNumber.trim());
     }
 
     // ========== PRIVATE HELPER METHODS ==========

@@ -1,6 +1,7 @@
 package com.bank.online_web_bank.service.impl;
 
 import com.bank.online_web_bank.dto.request.TransferMoneyRequest;
+import com.bank.online_web_bank.dto.request.TransferRequest;
 import com.bank.online_web_bank.dto.response.TransactionResponse;
 import com.bank.online_web_bank.entity.Transaction;
 import com.bank.online_web_bank.entity.Account;
@@ -26,6 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 import java.util.Random;
 import java.util.stream.Collectors;
 
@@ -42,6 +45,12 @@ public class TransactionServiceImpl implements TransactionService {
     
     @Autowired
     private AuditLogService auditLogService;
+    
+    @Autowired
+    private com.bank.online_web_bank.repository.UserRepository userRepository;
+    
+    @Autowired
+    private com.bank.online_web_bank.repository.AccountRepository accountRepository;
     
     // Transaction fee configuration
     private static final BigDecimal TRANSFER_FEE_RATE = new BigDecimal("0.001"); // 0.1%
@@ -589,6 +598,51 @@ public class TransactionServiceImpl implements TransactionService {
     }
     
     @Override
+    public TransactionResponse approveTransaction(Long transactionId, User approver, String comments) {
+        Transaction transaction = getTransactionEntityById(transactionId);
+        
+        if (transaction.getStatus() != TransactionStatus.REQUIRES_APPROVAL && transaction.getStatus() != TransactionStatus.PENDING) {
+            throw new InvalidTransactionException("Only transactions requiring approval can be approved");
+        }
+        
+        transaction.setStatus(TransactionStatus.COMPLETED);
+        transaction.setApprovedBy(approver);
+        transaction.setProcessedBy(approver);
+        transaction.setProcessedAt(LocalDateTime.now());
+        
+        // Add approval comments to remarks
+        if (comments != null && !comments.trim().isEmpty()) {
+            String existingRemarks = transaction.getRemarks();
+            String approvalComment = "APPROVED by " + approver.getFirstName() + " " + approver.getLastName() + ": " + comments;
+            transaction.setRemarks(existingRemarks != null ? existingRemarks + " | " + approvalComment : approvalComment);
+        }
+        
+        Transaction updatedTransaction = transactionRepository.save(transaction);
+        return TransactionMapper.toResponse(updatedTransaction);
+    }
+    
+    @Override
+    public TransactionResponse rejectTransaction(Long transactionId, User rejector, String reason) {
+        Transaction transaction = getTransactionEntityById(transactionId);
+        
+        if (transaction.getStatus() != TransactionStatus.REQUIRES_APPROVAL && transaction.getStatus() != TransactionStatus.PENDING) {
+            throw new InvalidTransactionException("Only transactions requiring approval can be rejected");
+        }
+        
+        transaction.setStatus(TransactionStatus.CANCELLED);
+        transaction.setProcessedBy(rejector);
+        transaction.setProcessedAt(LocalDateTime.now());
+        
+        // Add rejection reason to remarks
+        String rejectionComment = "REJECTED by " + rejector.getFirstName() + " " + rejector.getLastName() + ": " + reason;
+        String existingRemarks = transaction.getRemarks();
+        transaction.setRemarks(existingRemarks != null ? existingRemarks + " | " + rejectionComment : rejectionComment);
+        
+        Transaction updatedTransaction = transactionRepository.save(transaction);
+        return TransactionMapper.toResponse(updatedTransaction);
+    }
+
+    @Override
     public TransactionResponse completeTransaction(Long transactionId, User processor) {
         Transaction transaction = getTransactionEntityById(transactionId);
         
@@ -711,8 +765,18 @@ public class TransactionServiceImpl implements TransactionService {
     
     private TransactionResponse processInternalTransfer(Account fromAccount, Account toAccount, 
                                                        TransferMoneyRequest request, User user) {
-        // Calculate fees
-        BigDecimal transactionFee = calculateTransactionFee(request.getAmount(), TransactionType.TRANSFER);
+        // Check if this is an own account transfer (same user/customer)
+        boolean isOwnAccountTransfer = fromAccount.getUser().getUserId().equals(toAccount.getUser().getUserId());
+        
+        // Calculate fees - own account transfers are free, others have 0.1% fee
+        BigDecimal transactionFee;
+        if (isOwnAccountTransfer) {
+            transactionFee = BigDecimal.ZERO;
+        } else {
+            transactionFee = request.getAmount().multiply(TRANSFER_FEE_RATE);
+            if (transactionFee.compareTo(MIN_TRANSFER_FEE) < 0) transactionFee = MIN_TRANSFER_FEE;
+            if (transactionFee.compareTo(MAX_TRANSFER_FEE) > 0) transactionFee = MAX_TRANSFER_FEE;
+        }
         BigDecimal totalAmount = request.getAmount().add(transactionFee);
         
         // Check sufficient balance
@@ -723,11 +787,16 @@ public class TransactionServiceImpl implements TransactionService {
         // Generate transaction reference
         String transactionReference = generateTransactionReference(TransactionType.TRANSFER);
         
+        // Check if high-value transaction requires approval (LKR 200,000+)
+        BigDecimal highValueThreshold = new BigDecimal("200000");
+        TransactionStatus initialStatus = request.getAmount().compareTo(highValueThreshold) >= 0 ? 
+            TransactionStatus.REQUIRES_APPROVAL : TransactionStatus.PENDING;
+        
         // Create transaction
         Transaction transaction = Transaction.builder()
                 .transactionReference(transactionReference)
                 .transactionType(TransactionType.TRANSFER)
-                .status(TransactionStatus.PENDING)
+                .status(initialStatus)
                 .fromAccount(fromAccount)
                 .toAccount(toAccount)
                 .amount(request.getAmount())
@@ -740,11 +809,22 @@ public class TransactionServiceImpl implements TransactionService {
                 .isReversal(false)
                 .build();
         
+        // Add high-value transaction note
+        if (initialStatus == TransactionStatus.REQUIRES_APPROVAL) {
+            transaction.setRemarks("HIGH-VALUE TRANSACTION: Requires cashier approval (Amount: LKR " + 
+                request.getAmount().toPlainString() + ")");
+        }
+        
         // Save transaction
         Transaction savedTransaction = transactionRepository.save(transaction);
         
-        // Process immediately for internal transfers
-        return processTransaction(savedTransaction.getTransactionId(), user);
+        // Process immediately only if it doesn't require approval
+        if (initialStatus == TransactionStatus.PENDING) {
+            return processTransaction(savedTransaction.getTransactionId(), user);
+        } else {
+            // Return transaction response for approval workflow
+            return TransactionMapper.toResponse(savedTransaction);
+        }
     }
     
     private TransactionResponse processExternalTransfer(Account fromAccount, TransferMoneyRequest request, User user) {
@@ -1014,9 +1094,8 @@ public class TransactionServiceImpl implements TransactionService {
             
             switch (transactionType) {
                 case TRANSFER:
-                    fee = amount.multiply(TRANSFER_FEE_RATE);
-                    if (fee.compareTo(MIN_TRANSFER_FEE) < 0) fee = MIN_TRANSFER_FEE;
-                    if (fee.compareTo(MAX_TRANSFER_FEE) > 0) fee = MAX_TRANSFER_FEE;
+                    // Own account transfers are free
+                    fee = BigDecimal.ZERO;
                     break;
                 case PAYMENT:
                     fee = amount.multiply(PAYMENT_FEE_RATE);
@@ -1141,4 +1220,288 @@ public class TransactionServiceImpl implements TransactionService {
             throw new InvalidTransactionException("Loan payment failed: " + e.getMessage(), e);
             }
         }
+
+    // ========== NEW TRANSACTION METHODS ==========
+    
+    @Override
+    @Transactional
+    public TransactionResponse transferMoney(TransferRequest request, User user) {
+        try {
+            // Get accounts by account IDs
+            Account fromAccount = accountRepository.findById(request.getFromAccountId())
+                .orElseThrow(() -> new IllegalArgumentException("From account not found"));
+            
+            Account toAccount = accountRepository.findById(request.getToAccountId())
+                .orElseThrow(() -> new IllegalArgumentException("To account not found"));
+            
+            // Validate ownership
+            if (!fromAccount.getUser().getUserId().equals(user.getUserId())) {
+                throw new IllegalArgumentException("You can only transfer from your own accounts");
+            }
+            
+            // Validate balance
+            if (fromAccount.getBalance().compareTo(request.getAmount()) < 0) {
+                throw new IllegalArgumentException("Insufficient balance");
+            }
+            
+            // Create transaction
+            Transaction transaction = Transaction.builder()
+                .transactionReference(generateTransactionReference(TransactionType.TRANSFER))
+                .transactionType(TransactionType.TRANSFER)
+                .fromAccount(fromAccount)
+                .toAccount(toAccount)
+                .amount(request.getAmount())
+                .totalAmount(request.getAmount())
+                .description(request.getDescription())
+                .initiatedBy(user)
+                .status(TransactionStatus.PENDING)
+                .transactionChannel("WEB")
+                .createdAt(LocalDateTime.now())
+                .build();
+            
+            // Save and process
+            transaction = transactionRepository.save(transaction);
+            
+            // Update balances
+            fromAccount.setBalance(fromAccount.getBalance().subtract(request.getAmount()));
+            toAccount.setBalance(toAccount.getBalance().add(request.getAmount()));
+            
+            accountRepository.save(fromAccount);
+            accountRepository.save(toAccount);
+            
+            // Update transaction status
+            transaction.setStatus(TransactionStatus.COMPLETED);
+            transaction.setProcessedAt(LocalDateTime.now());
+            transaction = transactionRepository.save(transaction);
+            
+            return TransactionMapper.toResponse(transaction);
+            
+        } catch (Exception e) {
+            log.error("Transfer failed: {}", e.getMessage());
+            throw new RuntimeException("Transfer failed: " + e.getMessage());
+        }
     }
+
+    @Override
+    @Transactional
+    public TransactionResponse processCashDeposit(Long accountId, BigDecimal amount, String description, User staff) {
+        try {
+            Account account = accountRepository.findById(accountId)
+                .orElseThrow(() -> new IllegalArgumentException("Account not found"));
+            
+            // Create transaction
+            Transaction transaction = Transaction.builder()
+                .transactionReference(generateTransactionReference(TransactionType.DEPOSIT))
+                .transactionType(TransactionType.DEPOSIT)
+                .toAccount(account)
+                .amount(amount)
+                .totalAmount(amount)
+                .description(description)
+                .initiatedBy(staff)
+                .processedBy(staff)
+                .status(TransactionStatus.COMPLETED)
+                .transactionChannel("TELLER")
+                .createdAt(LocalDateTime.now())
+                .processedAt(LocalDateTime.now())
+                .build();
+            
+            // Update balance
+            account.setBalance(account.getBalance().add(amount));
+            accountRepository.save(account);
+            
+            // Save transaction
+            transaction = transactionRepository.save(transaction);
+            
+            return TransactionMapper.toResponse(transaction);
+            
+        } catch (Exception e) {
+            log.error("Cash deposit failed: {}", e.getMessage());
+            throw new RuntimeException("Cash deposit failed: " + e.getMessage());
+        }
+    }
+
+    @Override
+    @Transactional
+    public TransactionResponse processCashWithdrawal(Long accountId, BigDecimal amount, String description, User staff) {
+        try {
+            Account account = accountRepository.findById(accountId)
+                .orElseThrow(() -> new IllegalArgumentException("Account not found"));
+            
+            // Check balance
+            if (account.getBalance().compareTo(amount) < 0) {
+                throw new IllegalArgumentException("Insufficient balance");
+            }
+            
+            // Create transaction
+            Transaction transaction = Transaction.builder()
+                .transactionReference(generateTransactionReference(TransactionType.WITHDRAWAL))
+                .transactionType(TransactionType.WITHDRAWAL)
+                .fromAccount(account)
+                .amount(amount)
+                .totalAmount(amount)
+                .description(description)
+                .initiatedBy(staff)
+                .processedBy(staff)
+                .status(TransactionStatus.COMPLETED)
+                .transactionChannel("TELLER")
+                .createdAt(LocalDateTime.now())
+                .processedAt(LocalDateTime.now())
+                .build();
+            
+            // Update balance
+            account.setBalance(account.getBalance().subtract(amount));
+            accountRepository.save(account);
+            
+            // Save transaction
+            transaction = transactionRepository.save(transaction);
+            
+            return TransactionMapper.toResponse(transaction);
+            
+        } catch (Exception e) {
+            log.error("Cash withdrawal failed: {}", e.getMessage());
+            throw new RuntimeException("Cash withdrawal failed: " + e.getMessage());
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<TransactionResponse> getUserTransactionHistory(Long userId, Long accountId, String type, Pageable pageable) {
+        try {
+            User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+            
+            Page<Transaction> transactions;
+            
+            if (accountId != null) {
+                // Get transactions for specific account
+                Account account = accountRepository.findById(accountId)
+                    .orElseThrow(() -> new IllegalArgumentException("Account not found"));
+                
+                // Verify user owns the account
+                if (!account.getUser().getUserId().equals(userId)) {
+                    throw new IllegalArgumentException("Access denied to account transactions");
+                }
+                
+                transactions = transactionRepository.findByFromAccountOrToAccount(account, account, pageable);
+            } else {
+                // Get all user transactions
+                transactions = transactionRepository.findByInitiatedByOrderByCreatedAtDesc(user, pageable);
+            }
+            
+            return transactions.map(TransactionMapper::toResponse);
+            
+        } catch (Exception e) {
+            log.error("Failed to get transaction history: {}", e.getMessage());
+            throw new RuntimeException("Failed to get transaction history: " + e.getMessage());
+        }
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public TransactionResponse getTransactionById(Long transactionId, Long userId) {
+        try {
+            Transaction transaction = getTransactionEntityById(transactionId);
+            
+            // Verify user has access to this transaction
+            boolean hasAccess = false;
+            if (transaction.getFromAccount() != null && transaction.getFromAccount().getUser().getUserId().equals(userId)) {
+                hasAccess = true;
+            }
+            if (transaction.getToAccount() != null && transaction.getToAccount().getUser().getUserId().equals(userId)) {
+                hasAccess = true;
+            }
+            
+            if (!hasAccess) {
+                throw new IllegalArgumentException("Access denied to transaction details");
+            }
+            
+            return TransactionMapper.toResponse(transaction);
+            
+        } catch (Exception e) {
+            log.error("Get transaction by ID failed: {}", e.getMessage());
+            throw new RuntimeException("Failed to retrieve transaction: " + e.getMessage());
+        }
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public Page<TransactionResponse> getAllTransactionsForStaff(String status, String type, Pageable pageable) {
+        try {
+            Page<Transaction> transactions = transactionRepository.findAll(pageable);
+            return transactions.map(TransactionMapper::toResponse);
+            
+        } catch (Exception e) {
+            log.error("Get all transactions for staff failed: {}", e.getMessage());
+            throw new RuntimeException("Failed to retrieve transactions: " + e.getMessage());
+        }
+    }
+    
+    @Override
+    @Transactional
+    public TransactionResponse cancelTransaction(Long transactionId, Long userId, String reason) {
+        try {
+            Transaction transaction = getTransactionEntityById(transactionId);
+            
+            // Verify user has access
+            boolean hasAccess = false;
+            if (transaction.getFromAccount() != null && transaction.getFromAccount().getUser().getUserId().equals(userId)) {
+                hasAccess = true;
+            }
+            if (transaction.getToAccount() != null && transaction.getToAccount().getUser().getUserId().equals(userId)) {
+                hasAccess = true;
+            }
+            
+            if (!hasAccess) {
+                throw new IllegalArgumentException("Access denied to cancel transaction");
+            }
+            
+            // Cancel the transaction
+            transaction.setStatus(TransactionStatus.CANCELLED);
+            transaction.setReversalReason(reason);
+            
+            Transaction savedTransaction = transactionRepository.save(transaction);
+            return TransactionMapper.toResponse(savedTransaction);
+            
+        } catch (Exception e) {
+            log.error("Cancel transaction failed: {}", e.getMessage());
+            throw new RuntimeException("Failed to cancel transaction: " + e.getMessage());
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<String, Object> getTransactionStatistics(Long userId, String period) {
+        try {
+            User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+            
+            Map<String, Object> stats = new HashMap<>();
+            
+            // Get user transactions
+            List<Transaction> allTransactions = transactionRepository.findByUserOrderByCreatedAtDesc(user);
+            stats.put("totalTransactions", allTransactions.size());
+            
+            // Calculate amounts
+            BigDecimal totalSent = allTransactions.stream()
+                .filter(t -> t.getFromAccount() != null && t.getFromAccount().getUser().getUserId().equals(userId))
+                .map(Transaction::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            
+            BigDecimal totalReceived = allTransactions.stream()
+                .filter(t -> t.getToAccount() != null && t.getToAccount().getUser().getUserId().equals(userId))
+                .map(Transaction::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            
+            stats.put("totalSent", totalSent);
+            stats.put("totalReceived", totalReceived);
+            stats.put("period", period);
+            
+            return stats;
+            
+        } catch (Exception e) {
+            log.error("Failed to get transaction statistics: {}", e.getMessage());
+            throw new RuntimeException("Failed to get transaction statistics: " + e.getMessage());
+        }
+    }
+
+}

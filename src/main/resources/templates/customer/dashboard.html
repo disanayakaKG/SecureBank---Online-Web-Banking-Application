@@ -230,6 +230,19 @@
             transform: translateY(-2px);
         }
 
+        .action-btn.primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            border-color: var(--primary);
+            box-shadow: var(--shadow-md);
+        }
+
+        .action-btn.primary:hover {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
         .action-btn i {
             font-size: 2rem;
             margin-bottom: 0.5rem;
@@ -422,6 +435,79 @@
             margin-bottom: 1rem;
             opacity: 0.5;
         }
+
+        /* Account Cards */
+        .accounts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .account-card {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .account-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transform: translate(30px, -30px);
+        }
+
+        .account-type {
+            font-size: 0.875rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .account-balance {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .account-number-display {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            font-family: monospace;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        .account-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .account-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--white);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .account-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
     </style>
 </head>
 
@@ -455,12 +541,26 @@
 
         <!-- Dashboard Grid -->
         <div class="dashboard-grid">
-            <!-- Account Balance Card -->
-            <div class="card balance-card">
+            <!-- All Accounts Card -->
+            <div class="card" style="grid-column: span 2;">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-credit-card"></i>
+                        My Accounts
+                    </h3>
+                </div>
                 <div class="card-body">
-                    <div class="balance-amount" id="accountBalance">Rs. 0.00</div>
-                    <div class="balance-label">Available Balance</div>
-                    <div class="account-number" id="accountNumber">Account: Loading...</div>
+                    <div id="accountsContainer">
+                        <div class="loading show" id="accountsLoading">
+                            <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                            <p>Loading your accounts...</p>
+                        </div>
+                        <div id="accountsList" style="display: none;"></div>
+                        <div class="no-data" id="noAccounts" style="display: none;">
+                            <i class="fas fa-credit-card"></i>
+                            <p>No active accounts found</p>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -474,13 +574,21 @@
                 </div>
                 <div class="card-body">
                     <div class="quick-actions">
-                        <a href="/customer/transfer" class="action-btn">
-                            <i class="fas fa-exchange-alt"></i>
-                            <span>Transfer Money</span>
+                        <a href="/customer/transfer-money" class="action-btn primary">
+                            <i class="fas fa-paper-plane"></i>
+                            <span>Fund Transfer</span>
                         </a>
-                        <a href="/customer/transactions" class="action-btn">
-                            <i class="fas fa-history"></i>
-                            <span>View Transactions</span>
+                        <a href="/customer/beneficiaries" class="action-btn">
+                            <i class="fas fa-user-friends"></i>
+                            <span>Add Beneficiary</span>
+                        </a>
+                        <a href="/customer/transaction-history" class="action-btn">
+                            <i class="fas fa-receipt"></i>
+                            <span>Transaction History</span>
+                        </a>
+                        <a href="/customer/settings" class="action-btn">
+                            <i class="fas fa-cog"></i>
+                            <span>Account Settings</span>
                         </a>
                         <a href="/customer/loans" class="action-btn">
                             <i class="fas fa-hand-holding-usd"></i>
@@ -489,6 +597,14 @@
                         <a href="/customer/support" class="action-btn">
                             <i class="fas fa-headset"></i>
                             <span>Get Support</span>
+                        </a>
+                        <a href="/customer/beneficiaries" class="action-btn">
+                            <i class="fas fa-users"></i>
+                            <span>Manage Beneficiaries</span>
+                        </a>
+                        <a href="/customer/bill-payment" class="action-btn">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                            <span>Pay Bills</span>
                         </a>
                     </div>
                 </div>
@@ -590,34 +706,86 @@
         // Load dashboard data
         async function loadDashboardData() {
             await Promise.all([
-                loadAccountBalance(),
+                loadAccountBalance(), // Now loads ALL customer accounts
                 loadRecentTransactions(),
                 loadLoanStatus()
             ]);
         }
 
-        // Load account balance
+        // Load all customer accounts
         async function loadAccountBalance() {
+            const loadingElement = document.getElementById('accountsLoading');
+            const listElement = document.getElementById('accountsList');
+            const noDataElement = document.getElementById('noAccounts');
+
             try {
-                const response = await fetch('/api/accounts/my-accounts', {
+                const response = await fetch('/api/customer/accounts', {
                     credentials: 'include'
                 });
 
                 if (response.ok) {
                     const accountData = await response.json();
                     if (accountData.success && accountData.data.length > 0) {
-                        const primaryAccount = accountData.data[0];
-                        document.getElementById('accountBalance').textContent = 
-                            `Rs. ${parseFloat(primaryAccount.balance).toLocaleString('en-US', {minimumFractionDigits: 2})}`;
-                        document.getElementById('accountNumber').textContent = 
-                            `Account: ${primaryAccount.accountNumber}`;
+                        displayAccounts(accountData.data);
+                        listElement.style.display = 'block';
+                        noDataElement.style.display = 'none';
+                    } else {
+                        listElement.style.display = 'none';
+                        noDataElement.style.display = 'block';
                     }
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
                 }
             } catch (error) {
-                console.error('Failed to load account balance:', error);
-                document.getElementById('accountBalance').textContent = 'Rs. 0.00';
-                document.getElementById('accountNumber').textContent = 'Account: Not Available';
+                console.error('Failed to load accounts:', error);
+                listElement.style.display = 'none';
+                noDataElement.style.display = 'block';
+            } finally {
+                loadingElement.classList.remove('show');
             }
+        }
+
+        // Display all customer accounts
+        function displayAccounts(accounts) {
+            const accountsHtml = accounts.map(account => `
+                <div class="account-card">
+                    <div class="account-type">
+                        <i class="fas fa-credit-card"></i>
+                        ${account.accountType || 'SAVINGS'} Account
+                    </div>
+                    <div class="account-balance">
+                        Rs. ${parseFloat(account.balance || 0).toLocaleString('en-US', {minimumFractionDigits: 2})}
+                    </div>
+                    <div class="account-number-display">
+                        Account: ${account.accountNumber}
+                    </div>
+                    <div class="account-actions">
+                        <button class="account-btn" onclick="viewAccountDetails('${account.accountId}')">
+                            <i class="fas fa-eye"></i> View Details
+                        </button>
+                        <button class="account-btn" onclick="transferFromAccount('${account.accountId}')">
+                            <i class="fas fa-exchange-alt"></i> Transfer
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('accountsList').innerHTML = `
+                <div class="accounts-grid">
+                    ${accountsHtml}
+                </div>
+            `;
+        }
+
+        // Account action functions
+        function viewAccountDetails(accountId) {
+            // Redirect to account details page (can be implemented later)
+            window.location.href = `/customer/account/${accountId}`;
+        }
+
+        function transferFromAccount(accountId) {
+            // Redirect to transfer page with pre-selected account
+            window.location.href = `/customer/transfer?from=${accountId}`;
         }
 
         // Load recent transactions
@@ -629,7 +797,7 @@
             loadingElement.classList.add('show');
 
             try {
-                const response = await fetch('/api/transactions/my-transactions?page=0&size=5', {
+                const response = await fetch('/api/customer/transactions?page=0&size=5', {
                     credentials: 'include'
                 });
 
@@ -667,7 +835,7 @@
         // Load loan status
         async function loadLoanStatus() {
             try {
-                const response = await fetch('/api/loans/my-loans', {
+                const response = await fetch('/api/customer/loans', {
                     credentials: 'include'
                 });
 

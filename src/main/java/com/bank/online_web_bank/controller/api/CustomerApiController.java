@@ -1,7 +1,6 @@
 package com.bank.online_web_bank.controller.api;
 
 import com.bank.online_web_bank.dto.request.UpdateProfileRequest;
-import com.bank.online_web_bank.dto.request.TransferMoneyRequest;
 import com.bank.online_web_bank.dto.request.UpdateBeneficiaryRequest;
 import com.bank.online_web_bank.dto.request.LoanApplicationRequest;
 import com.bank.online_web_bank.dto.request.CreateSupportTicketRequest;
@@ -28,6 +27,10 @@ import com.bank.online_web_bank.service.BeneficiaryService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+
+import java.math.BigDecimal;
+import java.util.Map;
+import java.util.HashMap;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -355,18 +358,24 @@ public class CustomerApiController {
      */
     @PostMapping("/transactions/transfer")
     public ResponseEntity<ApiResponse<TransactionResponse>> transferMoney(
-            @Valid @RequestBody TransferMoneyRequest request,
+            @RequestBody Map<String, Object> requestData,
             HttpServletRequest httpRequest,
             HttpSession session) {
         try {
             Long userId = validateCustomerSession(session);
             User currentUser = userService.getUserEntityById(userId);
             
-            log.info("Money transfer attempt by customer: {} for amount: {}", 
-                userId, request.getAmount());
+            // Extract transfer data from the request
+            String transferMethod = (String) requestData.get("transferMethod");
+            Long fromAccountId = Long.valueOf(requestData.get("fromAccountId").toString());
+            BigDecimal amount = new BigDecimal(requestData.get("amount").toString());
+            String description = (String) requestData.get("description");
+            
+            log.info("Money transfer attempt by customer: {} for amount: {} using method: {}", 
+                userId, amount, transferMethod);
             
             // Get the source account
-            Account fromAccount = accountService.getAccountEntityById(request.getFromAccountId());
+            Account fromAccount = accountService.getAccountEntityById(fromAccountId);
             
             // Verify account ownership
             if (!fromAccount.getUser().getUserId().equals(userId)) {
@@ -381,15 +390,104 @@ public class CustomerApiController {
                 );
             }
             
-            TransactionResponse transaction = transactionService.createPayment(
-                fromAccount,
-                request.getAmount(),
-                request.getDescription(),
-                request.getReference(),
-                request.getBeneficiaryName(),
-                request.getExternalAccountNumber(),
-                currentUser
-            );
+            TransactionResponse transaction = null;
+            
+            // Handle different transfer methods
+            switch (transferMethod) {
+                case "OWN_ACCOUNT":
+                    Long toAccountId = Long.valueOf(requestData.get("toAccountId").toString());
+                    Account toAccount = accountService.getAccountEntityById(toAccountId);
+                    
+                    // Verify target account ownership
+                    if (!toAccount.getUser().getUserId().equals(userId)) {
+                        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+                            ApiResponse.<TransactionResponse>builder()
+                                .success(false)
+                                .message("Access denied")
+                                .errorDetails("You can only transfer to your own accounts")
+                                .errorCode("ACCESS_DENIED")
+                                .path(httpRequest.getRequestURI())
+                                .build()
+                        );
+                    }
+                    
+                    // Use existing createTransfer method for own account transfers
+                    transaction = transactionService.createTransfer(
+                        fromAccount, toAccount, amount, description, currentUser
+                    );
+                    break;
+                    
+                case "BENEFICIARY":
+                    Long beneficiaryId = Long.valueOf(requestData.get("beneficiaryId").toString());
+                    // Get beneficiary details
+                    var beneficiary = beneficiaryService.getBeneficiaryEntityById(beneficiaryId);
+                    
+                    // Verify beneficiary ownership
+                    if (!beneficiary.getUser().getUserId().equals(userId)) {
+                        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+                            ApiResponse.<TransactionResponse>builder()
+                                .success(false)
+                                .message("Access denied")
+                                .errorDetails("You can only transfer to your own beneficiaries")
+                                .errorCode("ACCESS_DENIED")
+                                .path(httpRequest.getRequestURI())
+                                .build()
+                        );
+                    }
+                    
+                    // Create payment to beneficiary
+                    transaction = transactionService.createPayment(
+                        fromAccount, 
+                        amount, 
+                        description, 
+                        beneficiary.getBeneficiaryAccountNumber(), 
+                        beneficiary.getBeneficiaryName(), 
+                        beneficiary.getBankName(), 
+                        currentUser
+                    );
+                    break;
+                    
+                case "ACCOUNT":
+                    String toAccountNumber = (String) requestData.get("toAccountNumber");
+                    
+                    // Check if this is an internal account (same bank)
+                    AccountResponse internalAccount = null;
+                    try {
+                        internalAccount = accountService.getAccountByNumber(toAccountNumber);
+                    } catch (Exception e) {
+                        // Account not found in our bank, treat as external
+                    }
+                    
+                    if (internalAccount != null) {
+                        // Internal transfer to another customer's account
+                        Account targetAccount = accountService.getAccountEntityById(internalAccount.getAccountId());
+                        transaction = transactionService.createTransfer(
+                            fromAccount, targetAccount, amount, description + " (Direct Transfer)", currentUser
+                        );
+                    } else {
+                        // External transfer - create payment
+                        transaction = transactionService.createPayment(
+                            fromAccount, 
+                            amount, 
+                            description + " (Direct Transfer)", 
+                            toAccountNumber, 
+                            "External Account Holder", 
+                            "External Bank", 
+                            currentUser
+                        );
+                    }
+                    break;
+                    
+                default:
+                    return ResponseEntity.badRequest().body(
+                        ApiResponse.<TransactionResponse>builder()
+                            .success(false)
+                            .message("Invalid transfer method")
+                            .errorDetails("Supported methods: OWN_ACCOUNT, BENEFICIARY, ACCOUNT")
+                            .path(httpRequest.getRequestURI())
+                            .build()
+                    );
+            }
             
             return ResponseEntity.ok(
                 ApiResponse.<TransactionResponse>builder()
@@ -412,7 +510,104 @@ public class CustomerApiController {
             );
         }
     }
+
+    /**
+     * Search Internal Account by Account Number
+     * GET /api/customer/accounts/search?accountNumber={accountNumber}
+     */
+    @GetMapping("/accounts/search")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> searchInternalAccount(
+            @RequestParam String accountNumber,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            Long userId = validateCustomerSession(session);
+            
+            log.info("Internal account search by customer: {} for account: {}", userId, accountNumber);
+            
+            // Search for the account
+            AccountResponse account = accountService.getAccountByNumber(accountNumber);
+            
+            if (account == null) {
+                return ResponseEntity.ok(
+                    ApiResponse.<Map<String, Object>>builder()
+                        .success(false)
+                        .message("Account not found")
+                        .errorDetails("This account number does not exist in our bank")
+                        .path(httpRequest.getRequestURI())
+                        .build()
+                );
+            }
+            
+            // Check if it's the same customer's account
+            if (account.getCustomerId().equals(userId)) {
+                return ResponseEntity.ok(
+                    ApiResponse.<Map<String, Object>>builder()
+                        .success(false)
+                        .message("Cannot transfer to your own account")
+                        .errorDetails("Please use 'My Accounts' option for transfers between your own accounts")
+                        .path(httpRequest.getRequestURI())
+                        .build()
+                );
+            }
+            
+            // Get the account holder details
+            User accountHolder = userService.getUserEntityById(account.getCustomerId());
+            
+            Map<String, Object> accountInfo = new HashMap<>();
+            accountInfo.put("accountNumber", account.getAccountNumber());
+            accountInfo.put("accountType", account.getAccountType());
+            accountInfo.put("holderName", accountHolder.getFirstName() + " " + accountHolder.getLastName());
+            accountInfo.put("bankName", "Sri Lanka Commercial Bank"); // Your bank name
+            accountInfo.put("branchName", "Main Branch"); // You can enhance this
+            accountInfo.put("isInternal", true);
+            accountInfo.put("transferCharge", 0.00); // No charge for internal transfers
+            
+            return ResponseEntity.ok(
+                ApiResponse.<Map<String, Object>>builder()
+                    .success(true)
+                    .message("Account found")
+                    .data(accountInfo)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("Account search failed: {}", e.getMessage());
+            
+            // Return as external account if not found internally
+            Map<String, Object> externalAccountInfo = new HashMap<>();
+            externalAccountInfo.put("accountNumber", accountNumber);
+            externalAccountInfo.put("accountType", "External");
+            externalAccountInfo.put("holderName", "External Account Holder");
+            externalAccountInfo.put("bankName", "External Bank");
+            externalAccountInfo.put("branchName", "External Branch");
+            externalAccountInfo.put("isInternal", false);
+            externalAccountInfo.put("transferCharge", 25.00); // ₨25 charge for external transfers
+            
+            return ResponseEntity.ok(
+                ApiResponse.<Map<String, Object>>builder()
+                    .success(true)
+                    .message("External account")
+                    .data(externalAccountInfo)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
     
+    /**
+     * Search Internal Account by Account Number (Path Variable)
+     * GET /api/customer/accounts/search/{accountNumber}
+     */
+    @GetMapping("/accounts/search/{accountNumber}")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> searchInternalAccountByPath(
+            @PathVariable String accountNumber,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        return searchInternalAccount(accountNumber, httpRequest, session);
+    }
+
     /**
      * Get Transaction Receipt
      * GET /api/customer/transactions/{transactionId}/receipt
@@ -610,6 +805,151 @@ public class CustomerApiController {
                 ApiResponse.<String>builder()
                     .success(false)
                     .message("Failed to delete beneficiary")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+    
+    /**
+     * QuickTransfer with option to save as beneficiary
+     * POST /api/customer/quick-transfer
+     */
+    @PostMapping("/quick-transfer")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> quickTransfer(
+            @RequestBody Map<String, Object> request,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            Long userId = validateCustomerSession(session);
+            User currentUser = userService.getUserEntityById(userId);
+            
+            String accountNumber = (String) request.get("accountNumber");
+            String beneficiaryName = (String) request.get("beneficiaryName");
+            String bankName = (String) request.get("bankName");
+            Boolean saveAsBeneficiary = (Boolean) request.get("saveAsBeneficiary");
+            
+            log.info("QuickTransfer request by customer: {} for account: {}", userId, accountNumber);
+            
+            Map<String, Object> response = new HashMap<>();
+            
+            // Search for internal account first
+            try {
+                AccountResponse account = accountService.getAccountByNumber(accountNumber);
+                
+                if (account != null && !account.getCustomerId().equals(userId)) {
+                    // Internal account found
+                    User accountHolder = userService.getUserEntityById(account.getCustomerId());
+                    
+                    response.put("accountNumber", account.getAccountNumber());
+                    response.put("accountType", account.getAccountType());
+                    response.put("holderName", accountHolder.getFirstName() + " " + accountHolder.getLastName());
+                    response.put("bankName", "Sri Lanka Commercial Bank");
+                    response.put("branchName", "Main Branch");
+                    response.put("isInternal", true);
+                    response.put("transferCharge", 0.00);
+                    response.put("processingTime", "Instant");
+                    
+                    // If user wants to save as beneficiary for internal account
+                    if (saveAsBeneficiary != null && saveAsBeneficiary) {
+                        try {
+                            AddBeneficiaryRequest beneficiaryRequest = new AddBeneficiaryRequest();
+                            beneficiaryRequest.setBeneficiaryName(accountHolder.getFirstName() + " " + accountHolder.getLastName());
+                            beneficiaryRequest.setBeneficiaryAccountNumber(account.getAccountNumber());
+                            beneficiaryRequest.setBankName("Sri Lanka Commercial Bank");
+                            beneficiaryRequest.setBranchName("Main Branch");
+                            beneficiaryRequest.setNickname(accountHolder.getFirstName() + "'s Account");
+                            
+                            BeneficiaryResponse savedBeneficiary = beneficiaryService.addBeneficiary(beneficiaryRequest, currentUser);
+                            response.put("savedAsBeneficiary", true);
+                            response.put("beneficiaryId", savedBeneficiary.getBeneficiaryId());
+                        } catch (Exception e) {
+                            log.warn("Failed to save as beneficiary: {}", e.getMessage());
+                            response.put("savedAsBeneficiary", false);
+                            response.put("beneficiaryError", e.getMessage());
+                        }
+                    }
+                    
+                } else {
+                    // External account
+                    response.put("accountNumber", accountNumber);
+                    response.put("accountType", "External");
+                    response.put("holderName", beneficiaryName != null ? beneficiaryName : "External Account Holder");
+                    response.put("bankName", bankName != null ? bankName : "External Bank");
+                    response.put("branchName", "External Branch");
+                    response.put("isInternal", false);
+                    response.put("transferCharge", 25.00);
+                    response.put("processingTime", "1-2 Business Days");
+                    
+                    // If user wants to save as beneficiary for external account
+                    if (saveAsBeneficiary != null && saveAsBeneficiary) {
+                        try {
+                            AddBeneficiaryRequest beneficiaryRequest = new AddBeneficiaryRequest();
+                            beneficiaryRequest.setBeneficiaryName(beneficiaryName != null ? beneficiaryName : "External Account");
+                            beneficiaryRequest.setBeneficiaryAccountNumber(accountNumber);
+                            beneficiaryRequest.setBankName(bankName != null ? bankName : "External Bank");
+                            beneficiaryRequest.setBranchName("External Branch");
+                            beneficiaryRequest.setNickname(beneficiaryName != null ? beneficiaryName : "External Account");
+                            
+                            BeneficiaryResponse savedBeneficiary = beneficiaryService.addBeneficiary(beneficiaryRequest, currentUser);
+                            response.put("savedAsBeneficiary", true);
+                            response.put("beneficiaryId", savedBeneficiary.getBeneficiaryId());
+                        } catch (Exception e) {
+                            log.warn("Failed to save as beneficiary: {}", e.getMessage());
+                            response.put("savedAsBeneficiary", false);
+                            response.put("beneficiaryError", e.getMessage());
+                        }
+                    }
+                }
+                
+            } catch (Exception e) {
+                // Treat as external account
+                response.put("accountNumber", accountNumber);
+                response.put("accountType", "External");
+                response.put("holderName", beneficiaryName != null ? beneficiaryName : "External Account Holder");
+                response.put("bankName", bankName != null ? bankName : "External Bank");
+                response.put("branchName", "External Branch");
+                response.put("isInternal", false);
+                response.put("transferCharge", 25.00);
+                response.put("processingTime", "1-2 Business Days");
+                
+                // Save as beneficiary for external account
+                if (saveAsBeneficiary != null && saveAsBeneficiary) {
+                    try {
+                        AddBeneficiaryRequest beneficiaryRequest = new AddBeneficiaryRequest();
+                        beneficiaryRequest.setBeneficiaryName(beneficiaryName != null ? beneficiaryName : "External Account");
+                        beneficiaryRequest.setBeneficiaryAccountNumber(accountNumber);
+                        beneficiaryRequest.setBankName(bankName != null ? bankName : "External Bank");
+                        beneficiaryRequest.setBranchName("External Branch");
+                        beneficiaryRequest.setNickname(beneficiaryName != null ? beneficiaryName : "External Account");
+                        
+                        BeneficiaryResponse savedBeneficiary = beneficiaryService.addBeneficiary(beneficiaryRequest, currentUser);
+                        response.put("savedAsBeneficiary", true);
+                        response.put("beneficiaryId", savedBeneficiary.getBeneficiaryId());
+                    } catch (Exception ex) {
+                        log.warn("Failed to save as beneficiary: {}", ex.getMessage());
+                        response.put("savedAsBeneficiary", false);
+                        response.put("beneficiaryError", ex.getMessage());
+                    }
+                }
+            }
+            
+            return ResponseEntity.ok(
+                ApiResponse.<Map<String, Object>>builder()
+                    .success(true)
+                    .message("Account details retrieved successfully")
+                    .data(response)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("QuickTransfer failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<Map<String, Object>>builder()
+                    .success(false)
+                    .message("Failed to process quick transfer request")
                     .errorDetails(e.getMessage())
                     .path(httpRequest.getRequestURI())
                     .build()
@@ -1147,6 +1487,53 @@ public class CustomerApiController {
             );
         }
     }
+
+    /**
+     * Validate Internal Account Number
+     * GET /api/customer/accounts/validate/{accountNumber}
+     */
+    @GetMapping("/accounts/validate/{accountNumber}")
+    public ResponseEntity<ApiResponse<BeneficiaryService.InternalAccountDetails>> validateInternalAccount(
+            @PathVariable String accountNumber,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            validateCustomerSession(session);
+            
+            BeneficiaryService.InternalAccountDetails accountDetails = beneficiaryService.validateInternalAccount(accountNumber);
+            
+            if (accountDetails != null) {
+                return ResponseEntity.ok(
+                    ApiResponse.<BeneficiaryService.InternalAccountDetails>builder()
+                        .success(true)
+                        .message("Internal account found")
+                        .data(accountDetails)
+                        .path(httpRequest.getRequestURI())
+                        .build()
+                );
+            } else {
+                return ResponseEntity.ok(
+                    ApiResponse.<BeneficiaryService.InternalAccountDetails>builder()
+                        .success(false)
+                        .message("Account not found or invalid")
+                        .data(null)
+                        .path(httpRequest.getRequestURI())
+                        .build()
+                );
+            }
+            
+        } catch (Exception e) {
+            log.error("Internal account validation failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<BeneficiaryService.InternalAccountDetails>builder()
+                    .success(false)
+                    .message("Validation failed: " + e.getMessage())
+                    .data(null)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
     
     // ========== UTILITY METHODS ==========
     
@@ -1168,6 +1555,227 @@ public class CustomerApiController {
         return userId;
     }
     
+    /**
+     * Unified Transfer Money - Handles all transfer types
+     * POST /api/customer/transfer
+     */
+    @PostMapping("/transfer")
+    public ResponseEntity<ApiResponse<TransactionResponse>> unifiedTransfer(
+            @RequestBody Map<String, Object> requestData,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            Long userId = validateCustomerSession(session);
+            User currentUser = userService.getUserEntityById(userId);
+            
+            // Extract common transfer data
+            String transferMethod = (String) requestData.get("transferMethod");
+            Long fromAccountId = Long.valueOf(requestData.get("fromAccountId").toString());
+            BigDecimal amount = new BigDecimal(requestData.get("amount").toString());
+            String description = (String) requestData.get("description");
+            
+            log.info("Unified transfer attempt by customer: {} for amount: {} using method: {}", 
+                userId, amount, transferMethod);
+            
+            // Get the source account
+            Account fromAccount = accountService.getAccountEntityById(fromAccountId);
+            
+            // Verify account ownership
+            if (!fromAccount.getUser().getUserId().equals(userId)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+                    ApiResponse.<TransactionResponse>builder()
+                        .success(false)
+                        .message("Access denied")
+                        .errorDetails("You can only transfer from your own accounts")
+                        .errorCode("ACCESS_DENIED")
+                        .path(httpRequest.getRequestURI())
+                        .build()
+                );
+            }
+            
+            TransactionResponse transaction = null;
+            
+            // Handle different transfer methods
+            switch (transferMethod) {
+                case "own-account":
+                    // Own account transfer (FREE)
+                    Long toAccountId = Long.valueOf(requestData.get("toAccountId").toString());
+                    Account toAccount = accountService.getAccountEntityById(toAccountId);
+                    
+                    // Verify destination account ownership
+                    if (!toAccount.getUser().getUserId().equals(userId)) {
+                        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+                            ApiResponse.<TransactionResponse>builder()
+                                .success(false)
+                                .message("Access denied")
+                                .errorDetails("You can only transfer to your own accounts")
+                                .errorCode("ACCESS_DENIED")
+                                .path(httpRequest.getRequestURI())
+                                .build()
+                        );
+                    }
+                    
+                    // Use existing createTransfer method for own accounts
+                    transaction = transactionService.createTransfer(
+                        fromAccount, toAccount, amount, description, currentUser
+                    );
+                    break;
+                    
+                case "beneficiary":
+                    // Beneficiary transfer (0.1% fee) - Create external transfer
+                    Long beneficiaryId = Long.valueOf(requestData.get("beneficiaryId").toString());
+                    
+                    // Get beneficiary details
+                    com.bank.online_web_bank.entity.Beneficiary beneficiary = beneficiaryService.getBeneficiaryEntityById(beneficiaryId);
+                    if (!beneficiary.getUser().getUserId().equals(userId)) {
+                        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+                            ApiResponse.<TransactionResponse>builder()
+                                .success(false)
+                                .message("Access denied")
+                                .errorDetails("You can only transfer to your own beneficiaries")
+                                .errorCode("ACCESS_DENIED")
+                                .path(httpRequest.getRequestURI())
+                                .build()
+                        );
+                    }
+                    
+                    // Create external transfer to beneficiary
+                    transaction = createBeneficiaryTransfer(fromAccount, beneficiary, amount, description, currentUser);
+                    break;
+                    
+                case "quick-transfer":
+                    // QuickTransfer (₨25.00 fee)
+                    String toAccountNumber = (String) requestData.get("toAccountNumber");
+                    String toAccountHolderName = (String) requestData.get("toAccountHolderName");
+                    String bankName = (String) requestData.get("bankName");
+                    String branchName = (String) requestData.get("branchName");
+                    Boolean saveAsBeneficiary = (Boolean) requestData.get("saveAsBeneficiary");
+                    
+                    // Create external transfer for QuickTransfer
+                    transaction = createExternalTransfer(fromAccount, toAccountNumber, toAccountHolderName, 
+                        bankName, branchName, amount, description, currentUser);
+                    
+                    // Save as beneficiary if requested
+                    if (saveAsBeneficiary != null && saveAsBeneficiary) {
+                        try {
+                            AddBeneficiaryRequest beneficiaryRequest = new AddBeneficiaryRequest();
+                            beneficiaryRequest.setBeneficiaryName(toAccountHolderName);
+                            beneficiaryRequest.setBeneficiaryAccountNumber(toAccountNumber);
+                            beneficiaryRequest.setBankName(bankName != null ? bankName : "External Bank");
+                            beneficiaryRequest.setBranchName(branchName != null ? branchName : "Main Branch");
+                            beneficiaryRequest.setBeneficiaryType(com.bank.online_web_bank.enums.BeneficiaryType.EXTERNAL);
+                            
+                            beneficiaryService.addBeneficiary(beneficiaryRequest, currentUser);
+                            log.info("Successfully saved QuickTransfer recipient as beneficiary for user: {}", userId);
+                        } catch (Exception e) {
+                            log.warn("Failed to save QuickTransfer recipient as beneficiary: {}", e.getMessage());
+                            // Don't fail the transfer if beneficiary saving fails
+                        }
+                    }
+                    break;
+                    
+                default:
+                    return ResponseEntity.badRequest().body(
+                        ApiResponse.<TransactionResponse>builder()
+                            .success(false)
+                            .message("Invalid transfer method")
+                            .errorDetails("Supported methods: own-account, beneficiary, quick-transfer")
+                            .errorCode("INVALID_TRANSFER_METHOD")
+                            .path(httpRequest.getRequestURI())
+                            .build()
+                    );
+            }
+            
+            if (transaction != null) {
+                log.info("Transfer successful - Transaction ID: {} for customer: {}", 
+                    transaction.getTransactionReference(), userId);
+                
+                return ResponseEntity.ok(
+                    ApiResponse.<TransactionResponse>builder()
+                        .success(true)
+                        .message("Transfer completed successfully")
+                        .data(transaction)
+                        .path(httpRequest.getRequestURI())
+                        .build()
+                );
+            } else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
+                    ApiResponse.<TransactionResponse>builder()
+                        .success(false)
+                        .message("Transfer failed")
+                        .errorDetails("Unable to process the transfer at this time")
+                        .errorCode("TRANSFER_FAILED")
+                        .path(httpRequest.getRequestURI())
+                        .build()
+                );
+            }
+            
+        } catch (IllegalArgumentException e) {
+            log.error("Transfer validation error: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<TransactionResponse>builder()
+                    .success(false)
+                    .message("Transfer validation failed")
+                    .errorDetails(e.getMessage())
+                    .errorCode("VALIDATION_ERROR")
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        } catch (Exception e) {
+            log.error("Transfer processing error: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
+                ApiResponse.<TransactionResponse>builder()
+                    .success(false)
+                    .message("Transfer failed")
+                    .errorDetails("An unexpected error occurred during transfer processing")
+                    .errorCode("INTERNAL_ERROR")
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+
+    /**
+     * Helper method to create beneficiary transfer
+     */
+    private TransactionResponse createBeneficiaryTransfer(Account fromAccount, 
+                                                         com.bank.online_web_bank.entity.Beneficiary beneficiary,
+                                                         BigDecimal amount, String description, User user) {
+        // Create TransferMoneyRequest for beneficiary transfer
+        com.bank.online_web_bank.dto.request.TransferMoneyRequest request = 
+            new com.bank.online_web_bank.dto.request.TransferMoneyRequest();
+        request.setFromAccountId(fromAccount.getAccountId());
+        request.setAmount(amount);
+        request.setDescription(description != null ? description : "Beneficiary Transfer");
+        request.setExternalAccountNumber(beneficiary.getBeneficiaryAccountNumber());
+        request.setBeneficiaryName(beneficiary.getBeneficiaryName());
+        request.setExternalBankName(beneficiary.getBankName());
+        request.setTransferType("EXTERNAL");
+        
+        return transactionService.createTransfer(request, user);
+    }
+    
+    /**
+     * Helper method to create external transfer (QuickTransfer)
+     */
+    private TransactionResponse createExternalTransfer(Account fromAccount, String toAccountNumber,
+                                                      String toAccountHolderName, String bankName, 
+                                                      String branchName, BigDecimal amount, 
+                                                      String description, User user) {
+        // Create TransferMoneyRequest for QuickTransfer
+        com.bank.online_web_bank.dto.request.TransferMoneyRequest request = 
+            new com.bank.online_web_bank.dto.request.TransferMoneyRequest();
+        request.setFromAccountId(fromAccount.getAccountId());
+        request.setAmount(amount);
+        request.setDescription(description != null ? description : "QuickTransfer");
+        request.setExternalAccountNumber(toAccountNumber);
+        request.setBeneficiaryName(toAccountHolderName);
+        request.setExternalBankName(bankName != null ? bankName : "External Bank");
+        request.setTransferType("EXTERNAL");
+        
+        return transactionService.createTransfer(request, user);
+    }
+
     /**
      * Health check endpoint
      * GET /api/customer/health
