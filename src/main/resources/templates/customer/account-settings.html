@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Settings - Sri Lanka Banking</title>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/banking/main.css">
+    <link rel="stylesheet" href="/css/components/forms.css">
+    <link rel="stylesheet" href="/css/components/cards.css">
+</head>
+<body>
+    <!-- Header -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/customer/dashboard">
+                <i class="fas fa-university"></i> Sri Lanka Banking
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/customer/dashboard">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+                <a class="nav-link" href="/logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <!-- Settings Navigation -->
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-cog"></i> Settings</h5>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        <a href="#transaction-limits" class="list-group-item list-group-item-action active" onclick="showSection('transaction-limits')">
+                            <i class="fas fa-money-bill-wave"></i> Transaction Limits
+                        </a>
+                        <a href="#notifications" class="list-group-item list-group-item-action" onclick="showSection('notifications')">
+                            <i class="fas fa-bell"></i> Notifications
+                        </a>
+                        <a href="#security" class="list-group-item list-group-item-action" onclick="showSection('security')">
+                            <i class="fas fa-shield-alt"></i> Security
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Content -->
+            <div class="col-md-9">
+                <!-- Transaction Limits Section -->
+                <div id="transaction-limits-section" class="settings-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-money-bill-wave"></i> Transaction Limits</h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- Current Limits -->
+                            <div class="row mb-4">
+                                <div class="col-md-4">
+                                    <div class="card bg-light">
+                                        <div class="card-body text-center">
+                                            <h6>Daily Limit</h6>
+                                            <h4 class="text-primary" id="currentDailyLimit">LKR 100,000</h4>
+                                            <small class="text-muted">Used Today: <span id="dailyUsage">LKR 0</span></small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card bg-light">
+                                        <div class="card-body text-center">
+                                            <h6>Per Transaction</h6>
+                                            <h4 class="text-primary" id="currentPerTransactionLimit">LKR 50,000</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card bg-light">
+                                        <div class="card-body text-center">
+                                            <h6>Monthly Limit</h6>
+                                            <h4 class="text-primary" id="currentMonthlyLimit">LKR 1,000,000</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Request Status -->
+                            <div class="alert alert-info d-none" id="requestStatusAlert">
+                                <h6><i class="fas fa-info-circle"></i> Limit Request Status</h6>
+                                <p id="requestStatusText"></p>
+                            </div>
+
+                            <!-- Request Form -->
+                            <div id="limitRequestForm">
+                                <h6>Request Limit Increase</h6>
+                                <form id="requestLimitForm">
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <label class="form-label">New Daily Limit (LKR)</label>
+                                                <input type="number" class="form-control" id="requestedDailyLimit" min="100000" step="1000">
+                                                <small class="form-text text-muted">Minimum: LKR 100,000</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <label class="form-label">New Per Transaction Limit (LKR)</label>
+                                                <input type="number" class="form-control" id="requestedPerTransactionLimit" min="50000" step="1000">
+                                                <small class="form-text text-muted">Minimum: LKR 50,000</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <label class="form-label">New Monthly Limit (LKR)</label>
+                                                <input type="number" class="form-control" id="requestedMonthlyLimit" min="1000000" step="10000">
+                                                <small class="form-text text-muted">Minimum: LKR 1,000,000</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Reason for Increase <span class="text-danger">*</span></label>
+                                        <textarea class="form-control" id="requestReason" rows="3" required minlength="10" maxlength="500" placeholder="Please provide a detailed reason for requesting higher transaction limits..."></textarea>
+                                        <small class="form-text text-muted">Minimum 10 characters, maximum 500 characters</small>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-paper-plane"></i> Submit Request
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notifications Section -->
+                <div id="notifications-section" class="settings-section d-none">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-bell"></i> Notification Preferences</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="notificationForm">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-check form-switch mb-3">
+                                            <input class="form-check-input" type="checkbox" id="smsNotifications" checked>
+                                            <label class="form-check-label" for="smsNotifications">
+                                                <i class="fas fa-sms"></i> SMS Notifications
+                                            </label>
+                                            <small class="form-text text-muted d-block">Receive SMS alerts for transactions</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-check form-switch mb-3">
+                                            <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+                                            <label class="form-check-label" for="emailNotifications">
+                                                <i class="fas fa-envelope"></i> Email Notifications
+                                            </label>
+                                            <small class="form-text text-muted d-block">Receive email alerts for transactions</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-check form-switch mb-3">
+                                            <input class="form-check-input" type="checkbox" id="transactionAlerts" checked>
+                                            <label class="form-check-label" for="transactionAlerts">
+                                                <i class="fas fa-exclamation-triangle"></i> Transaction Alerts
+                                            </label>
+                                            <small class="form-text text-muted d-block">Real-time transaction notifications</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Save Preferences
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security Section -->
+                <div id="security-section" class="settings-section d-none">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-shield-alt"></i> Security Settings</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="securityForm">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-check form-switch mb-3">
+                                            <input class="form-check-input" type="checkbox" id="twoFactorEnabled">
+                                            <label class="form-check-label" for="twoFactorEnabled">
+                                                <i class="fas fa-mobile-alt"></i> Two-Factor Authentication
+                                            </label>
+                                            <small class="form-text text-muted d-block">Add extra security with SMS verification</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Auto Logout (minutes)</label>
+                                            <select class="form-select" id="autoLogoutMinutes">
+                                                <option value="15">15 minutes</option>
+                                                <option value="30" selected>30 minutes</option>
+                                                <option value="60">1 hour</option>
+                                                <option value="120">2 hours</option>
+                                            </select>
+                                            <small class="form-text text-muted">Automatically logout after inactivity</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Save Security Settings
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal fade" id="successModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title"><i class="fas fa-check-circle"></i> Success</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="successMessage">Settings updated successfully!</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success" data-bs-dismiss="modal">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div class="modal fade" id="errorModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title"><i class="fas fa-exclamation-triangle"></i> Error</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="errorMessage">An error occurred. Please try again.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script src="/js/banking/account-settings.js"></script>
+</body>
+</html>

@@ -8,16 +8,16 @@ public class HomeController {
     
     @GetMapping("/api")
     public String home() {
-        return "🏦 Sri Lanka Online Banking System is running successfully with MySQL! ✅";
+        return "🏦 Sri Lanka Online Banking System is running successfully with MySQL!";
     }
     
     @GetMapping("/api/health")
     public String health() {
-        return "Sri Lanka Banking System - MySQL Database Connected! 💚";
+        return "Sri Lanka Banking System - MySQL Database Connected!";
     }
 
     @GetMapping("/api/test")
     public String test() {
-        return "Banking System Test Endpoint - MySQL Ready! 🧪";
+        return "Banking System Test Endpoint - MySQL Ready!";
     }
 }

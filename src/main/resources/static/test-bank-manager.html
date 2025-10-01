@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Bank Manager Page</title>
+    <script>
+        async function testAPI() {
+            console.log('Testing API...');
+            try {
+                const response = await fetch('/api/bank-manager/settings/pending-requests');
+                const data = await response.json();
+                console.log('API Response:', data);
+                
+                document.getElementById('result').innerHTML = `
+                    <h3>API Test Results:</h3>
+                    <p><strong>Status:</strong> ${response.status}</p>
+                    <p><strong>Success:</strong> ${data.success}</p>
+                    <p><strong>Data Count:</strong> ${data.data ? data.data.length : 0}</p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('result').innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+            }
+        }
+        
+        function redirectToActualPage() {
+            window.location.href = '/bank-manager/limit-approvals';
+        }
+    </script>
+</head>
+<body>
+    <h1>Bank Manager API Test</h1>
+    <button onclick="testAPI()">Test API</button>
+    <button onclick="redirectToActualPage()">Go to Actual Page</button>
+    <div id="result"></div>
+</body>
+</html>

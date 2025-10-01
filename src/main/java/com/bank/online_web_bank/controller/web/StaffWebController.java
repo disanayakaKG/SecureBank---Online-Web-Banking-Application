@@ -180,6 +180,58 @@ public class StaffWebController {
         return "staff/manager/analytics";
     }
     
+    // ========== BANK MANAGER PAGES ==========
+    
+    /**
+     * Bank Manager Dashboard
+     * GET /bank-manager/dashboard
+     */
+    @GetMapping("/bank-manager/dashboard")
+    public String bankManagerDashboard(Model model) {
+        model.addAttribute("pageTitle", "Executive Dashboard - Sri Lanka Banking");
+        return "staff/bank-manager/dashboard";
+    }
+    
+    /**
+     * Bank Manager Limit Approvals
+     * GET /bank-manager/limit-approvals
+     */
+    @GetMapping("/bank-manager/limit-approvals")
+    public String bankManagerLimitApprovals(Model model) {
+        model.addAttribute("pageTitle", "Customer Limit Approvals - Sri Lanka Banking");
+        return "staff/bank-manager/limit-approvals";
+    }
+    
+    /**
+     * Bank Manager Overview
+     * GET /bank-manager/overview
+     */
+    @GetMapping("/bank-manager/overview")
+    public String bankManagerOverview(Model model) {
+        model.addAttribute("pageTitle", "Bank Overview - Sri Lanka Banking");
+        return "staff/bank-manager/overview";
+    }
+    
+    /**
+     * Bank Manager Reports
+     * GET /bank-manager/reports
+     */
+    @GetMapping("/bank-manager/reports")
+    public String bankManagerReports(Model model) {
+        model.addAttribute("pageTitle", "Analytics & Reports - Sri Lanka Banking");
+        return "staff/bank-manager/reports";
+    }
+    
+    /**
+     * Bank Manager Staff Management
+     * GET /bank-manager/staff
+     */
+    @GetMapping("/bank-manager/staff")
+    public String bankManagerStaff(Model model) {
+        model.addAttribute("pageTitle", "Staff Management - Sri Lanka Banking");
+        return "staff/bank-manager/staff";
+    }
+    
     // ========== SUPPORT PAGES ==========
     
     /**

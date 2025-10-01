@@ -183,4 +183,14 @@ public class CustomerWebController {
         model.addAttribute("pageTitle", "Transaction History - Sri Lanka Banking");
         return "customer/transaction-history";
     }
+    
+    /**
+     * Customer Account Settings Page
+     * GET /customer/account-settings
+     */
+    @GetMapping("/account-settings")
+    public String accountSettings(Model model) {
+        model.addAttribute("pageTitle", "Account Settings - Sri Lanka Banking");
+        return "customer/account-settings";
+    }
 }

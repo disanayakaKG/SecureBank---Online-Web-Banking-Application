@@ -4,6 +4,7 @@ import com.bank.online_web_bank.dto.request.LoanApplicationRequest;
 import com.bank.online_web_bank.dto.response.LoanResponse;
 import com.bank.online_web_bank.dto.response.LoanSummaryResponse;
 import com.bank.online_web_bank.entity.Loan;
+import com.bank.online_web_bank.entity.LoanProduct;
 import com.bank.online_web_bank.entity.User;
 import com.bank.online_web_bank.entity.Account;
 import com.bank.online_web_bank.enums.LoanStatus;
@@ -14,6 +15,7 @@ import com.bank.online_web_bank.exception.custom.LoanNotFoundException;
 import com.bank.online_web_bank.exception.custom.ValidationException;
 import com.bank.online_web_bank.mapper.LoanMapper;
 import com.bank.online_web_bank.repository.LoanRepository;
+import com.bank.online_web_bank.repository.LoanProductRepository;
 import com.bank.online_web_bank.service.LoanService;
 import com.bank.online_web_bank.service.AccountService;
 import com.bank.online_web_bank.service.AuditLogService;
@@ -40,6 +42,9 @@ public class LoanServiceImpl implements LoanService {
     
     @Autowired
     private LoanRepository loanRepository;
+    
+    @Autowired
+    private LoanProductRepository loanProductRepository;
     
     @Autowired
     private AccountService accountService;
@@ -411,6 +416,59 @@ public class LoanServiceImpl implements LoanService {
         } catch (Exception e) {
             log.error("Error retrieving customer loan summary: {}", e.getMessage());
             return new ArrayList<>();
+        }
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<LoanResponse> getCustomerLoansByStatus(Long customerId, LoanStatus status) {
+        try {
+            List<Loan> loans = loanRepository.findByCustomerIdAndStatus(customerId, status);
+            return loans.stream()
+                    .map(LoanMapper::toResponse)
+                    .collect(Collectors.toList());
+        } catch (Exception e) {
+            log.error("Error retrieving customer loans by status: {}", e.getMessage());
+            return new ArrayList<>();
+        }
+    }
+    
+    @Override
+    public LoanResponse cancelLoanApplication(Long loanId, String reason, User cancelledBy) {
+        try {
+            Loan loan = getLoanEntityById(loanId);
+            
+            // Validate that loan can be cancelled
+            if (!LoanStatus.PENDING.equals(loan.getStatus()) && !LoanStatus.UNDER_REVIEW.equals(loan.getStatus())) {
+                throw new ValidationException("Only pending or under review loans can be cancelled");
+            }
+            
+            // Validate that customer owns this loan
+            if (!loan.getCustomerId().equals(cancelledBy.getUserId())) {
+                throw new ValidationException("Customer can only cancel their own loan applications");
+            }
+            
+            // Update loan status to cancelled
+            loan.setStatus(LoanStatus.CANCELLED);
+            loan.setRejectionReason(reason != null ? reason : "Cancelled by customer");
+            loan.setUpdatedAt(LocalDateTime.now());
+            
+            Loan savedLoan = loanRepository.save(loan);
+            
+            // Create audit log
+            auditLogService.createAuditLog(
+                cancelledBy,
+                "LOAN_APPLICATION_CANCELLED",
+                "Loan application " + loanId + " cancelled by customer. Reason: " + reason,
+                null
+            );
+            
+            log.info("Loan application {} cancelled successfully by customer {}", loanId, cancelledBy.getUserId());
+            return LoanMapper.toResponse(savedLoan);
+            
+        } catch (Exception e) {
+            log.error("Error cancelling loan application {}: {}", loanId, e.getMessage());
+            throw e;
         }
     }
     
@@ -1124,9 +1182,19 @@ public class LoanServiceImpl implements LoanService {
     // ========== PRIVATE HELPER METHODS ==========
     
     private Loan buildLoanFromRequest(LoanApplicationRequest request, User customer) {
+        // Find loan product by loan type
+        List<LoanProduct> loanProducts = loanProductRepository.findByLoanTypeAndIsActive(request.getLoanType(), true);
+        if (loanProducts.isEmpty()) {
+            throw new ValidationException("No active loan product found for loan type: " + request.getLoanType());
+        }
+        
+        // Use the first active loan product for the given type
+        LoanProduct loanProduct = loanProducts.get(0);
+        
         return Loan.builder()
                 .loanNumber(generateLoanNumber(request.getLoanType()))
                 .customerId(customer.getUserId())
+                .loanProduct(loanProduct)
                 .loanType(request.getLoanType())
                 .principalAmount(request.getPrincipalAmount())
                 .interestRate(request.getInterestRate())

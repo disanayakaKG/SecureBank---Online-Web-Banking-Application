@@ -53,10 +53,8 @@ public class TransactionServiceImpl implements TransactionService {
     private com.bank.online_web_bank.repository.AccountRepository accountRepository;
     
     // Transaction fee configuration
-    private static final BigDecimal TRANSFER_FEE_RATE = new BigDecimal("0.001"); // 0.1%
-    private static final BigDecimal PAYMENT_FEE_RATE = new BigDecimal("0.002"); // 0.2%
-    private static final BigDecimal MIN_TRANSFER_FEE = new BigDecimal("5.00");
-    private static final BigDecimal MAX_TRANSFER_FEE = new BigDecimal("100.00");
+    private static final BigDecimal EXTERNAL_TRANSFER_FEE = new BigDecimal("25.00"); // LKR 25 for external transfers
+    private static final BigDecimal INTERNAL_TRANSFER_FEE = BigDecimal.ZERO; // Free for internal transfers
     private static final BigDecimal CASH_TRANSACTION_FEE = new BigDecimal("10.00");
     
     // ========== TRANSACTION RETRIEVAL ==========
@@ -341,8 +339,8 @@ public class TransactionServiceImpl implements TransactionService {
             throw new InvalidTransactionException("Invalid transfer request");
         }
         
-        // Calculate fees
-        BigDecimal transactionFee = calculateTransactionFee(amount, TransactionType.TRANSFER);
+        // Calculate fees (internal transfers are free)
+        BigDecimal transactionFee = INTERNAL_TRANSFER_FEE; // Always free for internal transfers
         BigDecimal totalAmount = amount.add(transactionFee);
         
         // Check sufficient balance including fees
@@ -470,8 +468,8 @@ public class TransactionServiceImpl implements TransactionService {
             throw new InvalidTransactionException("Invalid payment request");
         }
         
-        // Calculate fees
-        BigDecimal transactionFee = calculateTransactionFee(amount, TransactionType.PAYMENT);
+        // Calculate fees (external payments have fixed fee)
+        BigDecimal transactionFee = EXTERNAL_TRANSFER_FEE; // Always LKR 25 for external payments
         BigDecimal totalAmount = amount.add(transactionFee);
         
         // Check sufficient balance including fees
@@ -482,11 +480,16 @@ public class TransactionServiceImpl implements TransactionService {
         // Generate transaction reference
         String transactionReference = generateTransactionReference(TransactionType.PAYMENT);
         
+        // Check if high-value transaction requires approval (LKR 200,000+)
+        BigDecimal highValueThreshold = new BigDecimal("200000");
+        TransactionStatus initialStatus = amount.compareTo(highValueThreshold) >= 0 ? 
+            TransactionStatus.REQUIRES_APPROVAL : TransactionStatus.PENDING;
+        
         // Create transaction entity
         Transaction transaction = Transaction.builder()
                 .transactionReference(transactionReference)
                 .transactionType(TransactionType.PAYMENT)
-                .status(TransactionStatus.PENDING)
+                .status(initialStatus)
                 .fromAccount(fromAccount)
                 .amount(amount)
                 .transactionFee(transactionFee)
@@ -502,9 +505,22 @@ public class TransactionServiceImpl implements TransactionService {
                 .isReversal(false)
                 .build();
         
-        // Save transaction (external payments need manual processing)
+        // Add high-value transaction note
+        if (initialStatus == TransactionStatus.REQUIRES_APPROVAL) {
+            transaction.setRemarks("HIGH-VALUE TRANSACTION: Requires cashier approval (Amount: LKR " + 
+                amount.toPlainString() + ")");
+        }
+        
+        // Save transaction
         Transaction savedTransaction = transactionRepository.save(transaction);
-        return TransactionMapper.toResponse(savedTransaction);
+        
+        // Process immediately only if it doesn't require approval
+        if (initialStatus == TransactionStatus.PENDING) {
+            return processTransaction(savedTransaction.getTransactionId(), user);
+        } else {
+            // Return transaction response for approval workflow
+            return TransactionMapper.toResponse(savedTransaction);
+        }
     }
     
     // ========== TRANSACTION PROCESSING ==========
@@ -605,20 +621,22 @@ public class TransactionServiceImpl implements TransactionService {
             throw new InvalidTransactionException("Only transactions requiring approval can be approved");
         }
         
-        transaction.setStatus(TransactionStatus.COMPLETED);
-        transaction.setApprovedBy(approver);
-        transaction.setProcessedBy(approver);
-        transaction.setProcessedAt(LocalDateTime.now());
-        
-        // Add approval comments to remarks
+        // Add approval comments to remarks BEFORE processing
         if (comments != null && !comments.trim().isEmpty()) {
             String existingRemarks = transaction.getRemarks();
             String approvalComment = "APPROVED by " + approver.getFirstName() + " " + approver.getLastName() + ": " + comments;
             transaction.setRemarks(existingRemarks != null ? existingRemarks + " | " + approvalComment : approvalComment);
         }
         
-        Transaction updatedTransaction = transactionRepository.save(transaction);
-        return TransactionMapper.toResponse(updatedTransaction);
+        // Set approved by info
+        transaction.setApprovedBy(approver);
+        transaction.setStatus(TransactionStatus.PENDING); // Set to pending for processing
+        
+        // Save the approval info first
+        Transaction savedTransaction = transactionRepository.save(transaction);
+        
+        // Now actually process the transaction (transfer money between accounts)
+        return processTransaction(savedTransaction.getTransactionId(), approver);
     }
     
     @Override
@@ -771,11 +789,9 @@ public class TransactionServiceImpl implements TransactionService {
         // Calculate fees - own account transfers are free, others have 0.1% fee
         BigDecimal transactionFee;
         if (isOwnAccountTransfer) {
-            transactionFee = BigDecimal.ZERO;
+            transactionFee = INTERNAL_TRANSFER_FEE; // Free for internal transfers
         } else {
-            transactionFee = request.getAmount().multiply(TRANSFER_FEE_RATE);
-            if (transactionFee.compareTo(MIN_TRANSFER_FEE) < 0) transactionFee = MIN_TRANSFER_FEE;
-            if (transactionFee.compareTo(MAX_TRANSFER_FEE) > 0) transactionFee = MAX_TRANSFER_FEE;
+            transactionFee = EXTERNAL_TRANSFER_FEE; // Fixed fee for external transfers
         }
         BigDecimal totalAmount = request.getAmount().add(transactionFee);
         
@@ -828,8 +844,8 @@ public class TransactionServiceImpl implements TransactionService {
     }
     
     private TransactionResponse processExternalTransfer(Account fromAccount, TransferMoneyRequest request, User user) {
-        // Calculate fees (higher for external transfers)
-        BigDecimal transactionFee = calculateExternalTransferFee(request.getAmount());
+        // Calculate fees (fixed LKR 25 for external transfers)
+        BigDecimal transactionFee = EXTERNAL_TRANSFER_FEE; // LKR 25.00
         BigDecimal totalAmount = request.getAmount().add(transactionFee);
         
         // Check sufficient balance
@@ -840,11 +856,16 @@ public class TransactionServiceImpl implements TransactionService {
         // Generate transaction reference
         String transactionReference = generateTransactionReference(TransactionType.PAYMENT);
         
+        // Check if high-value transaction requires approval (LKR 200,000+)
+        BigDecimal highValueThreshold = new BigDecimal("200000");
+        TransactionStatus initialStatus = request.getAmount().compareTo(highValueThreshold) >= 0 ? 
+            TransactionStatus.REQUIRES_APPROVAL : TransactionStatus.PENDING;
+        
         // Create external transfer transaction
         Transaction transaction = Transaction.builder()
                 .transactionReference(transactionReference)
                 .transactionType(TransactionType.PAYMENT)
-                .status(request.requiresManagerApproval() ? TransactionStatus.REQUIRES_APPROVAL : TransactionStatus.PENDING)
+                .status(initialStatus)
                 .fromAccount(fromAccount)
                 .amount(request.getAmount())
                 .transactionFee(transactionFee)
@@ -859,26 +880,28 @@ public class TransactionServiceImpl implements TransactionService {
                 .isReversal(false)
                 .build();
         
+        // Add high-value transaction note
+        if (initialStatus == TransactionStatus.REQUIRES_APPROVAL) {
+            transaction.setRemarks("HIGH-VALUE TRANSACTION: Requires cashier approval (Amount: LKR " + 
+                request.getAmount().toPlainString() + ")");
+        }
+        
         // Save transaction
         Transaction savedTransaction = transactionRepository.save(transaction);
         
         // Log audit
         auditLogService.logTransactionCreated(savedTransaction, user, null);
         
-        return TransactionMapper.toResponse(savedTransaction);
+        // Process immediately only if it doesn't require approval
+        if (initialStatus == TransactionStatus.PENDING) {
+            return processTransaction(savedTransaction.getTransactionId(), user);
+        } else {
+            // Return transaction response for approval workflow
+            return TransactionMapper.toResponse(savedTransaction);
+        }
     }
     
-    private BigDecimal calculateExternalTransferFee(BigDecimal amount) {
-        // External transfer fee is higher
-        BigDecimal fee = amount.multiply(new BigDecimal("0.005")); // 0.5%
-        BigDecimal minFee = new BigDecimal("25.00");
-        BigDecimal maxFee = new BigDecimal("500.00");
-        
-        if (fee.compareTo(minFee) < 0) fee = minFee;
-        if (fee.compareTo(maxFee) > 0) fee = maxFee;
-        
-        return fee;
-    }
+
     
     // ========== FIX DATE RANGE METHODS ==========
     
@@ -1094,13 +1117,12 @@ public class TransactionServiceImpl implements TransactionService {
             
             switch (transactionType) {
                 case TRANSFER:
-                    // Own account transfers are free
-                    fee = BigDecimal.ZERO;
+                    // Internal transfers are free
+                    fee = INTERNAL_TRANSFER_FEE;
                     break;
                 case PAYMENT:
-                    fee = amount.multiply(PAYMENT_FEE_RATE);
-                    if (fee.compareTo(MIN_TRANSFER_FEE) < 0) fee = MIN_TRANSFER_FEE;
-                    if (fee.compareTo(MAX_TRANSFER_FEE) > 0) fee = MAX_TRANSFER_FEE;
+                    // External payments/transfers have fixed fee
+                    fee = EXTERNAL_TRANSFER_FEE;
                     break;
                 case WITHDRAWAL:
                 case DEPOSIT:
@@ -1127,27 +1149,7 @@ public class TransactionServiceImpl implements TransactionService {
         private TransactionResponse processInternalTransfer(Transaction transaction, User processor) {
             return processTransaction(transaction.getTransactionId(), processor);
         }
-        
-        private boolean isUserOwnTransaction(Transaction transaction, User user) {
-            // Check if user initiated the transaction
-            if (transaction.getInitiatedBy() != null && transaction.getInitiatedBy().equals(user)) {
-                return true;
-            }
-            
-            // Check if user owns the from account
-            if (transaction.getFromAccount() != null && 
-                accountService.canUserAccessAccount(transaction.getFromAccount().getAccountId(), user)) {
-                return true;
-            }
-            
-            // Check if user owns the to account
-            if (transaction.getToAccount() != null && 
-                accountService.canUserAccessAccount(transaction.getToAccount().getAccountId(), user)) {
-                return true;
-            }
-            
-            return false;
-        }
+
         @Override
         public TransactionResponse createLoanPayment(Account fromAccount, Long loanId, BigDecimal amount, User currentUser) {
             try {

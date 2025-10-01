@@ -34,6 +34,16 @@ public interface CustomerSettingsRepository extends JpaRepository<CustomerSettin
      */
     @Query("SELECT cs FROM CustomerSettings cs WHERE cs.requestStatus = 'PENDING' ORDER BY cs.requestDate ASC")
     List<CustomerSettings> findPendingLimitRequestsOrderByDate();
+    
+    /**
+     * Find by request status ordered by request date
+     */
+    List<CustomerSettings> findByRequestStatusOrderByRequestDateAsc(CustomerSettings.RequestStatus requestStatus);
+    
+    /**
+     * Find by request status ordered by request date descending (most recent first)
+     */
+    List<CustomerSettings> findByRequestStatusOrderByRequestDateDesc(CustomerSettings.RequestStatus requestStatus);
 
     /**
      * Check if user has active limit request
@@ -53,6 +63,18 @@ public interface CustomerSettingsRepository extends JpaRepository<CustomerSettin
      */
     @Query("SELECT COUNT(cs) FROM CustomerSettings cs WHERE cs.requestStatus = 'PENDING'")
     long countPendingRequests();
+    
+    /**
+     * Count approved requests
+     */
+    @Query("SELECT COUNT(cs) FROM CustomerSettings cs WHERE cs.requestStatus = 'APPROVED'")
+    long countApprovedRequests();
+    
+    /**
+     * Count rejected requests
+     */
+    @Query("SELECT COUNT(cs) FROM CustomerSettings cs WHERE cs.requestStatus = 'REJECTED'")
+    long countRejectedRequests();
 
     /**
      * Find settings for users with expired requests (older than 30 days)

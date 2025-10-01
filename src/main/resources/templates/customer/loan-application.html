@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply for Loan - Sri Lanka Banking</title>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary: #1e40af;
+            --secondary: #3b82f6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+            --white: #ffffff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+            --radius-lg: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--gray-50);
+            color: var(--gray-800);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            padding: 1rem 0;
+            box-shadow: var(--shadow-lg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--white);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Navigation */
+        .breadcrumb {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+
+        .breadcrumb a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .page-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: var(--gray-600);
+        }
+
+        /* Form Container */
+        .form-container {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .form-header {
+            background: var(--gray-50);
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .form-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-body {
+            padding: 2rem;
+        }
+
+        /* Selected Product Display */
+        .selected-product {
+            background: var(--primary);
+            color: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            margin-bottom: 2rem;
+        }
+
+        .selected-product h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .product-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .product-feature {
+            text-align: center;
+        }
+
+        .product-feature-value {
+            font-size: 1.125rem;
+            font-weight: 700;
+        }
+
+        .product-feature-label {
+            font-size: 0.75rem;
+            opacity: 0.9;
+            text-transform: uppercase;
+        }
+
+        /* Form Sections */
+        .form-section {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: var(--gray-700);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-label.required::after {
+            content: ' *';
+            color: var(--danger);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+        }
+
+        .form-input.error {
+            border-color: var(--danger);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            background-color: var(--white);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            min-height: 100px;
+            resize: vertical;
+            transition: all 0.2s ease;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+        }
+
+        .form-error {
+            color: var(--danger);
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+        }
+
+        .form-help {
+            color: var(--gray-500);
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Loan Calculator */
+        .loan-calculator {
+            background: var(--gray-50);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            margin-bottom: 2rem;
+        }
+
+        .calculator-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .calculator-result {
+            background: var(--white);
+            padding: 1rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .monthly-payment {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .payment-label {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-200);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+        }
+
+        /* Loading State */
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn:disabled:hover {
+            transform: none;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .product-features {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .btn-group {
+                flex-direction: column-reverse;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-university"></i>
+                <span>Sri Lanka Banking</span>
+            </div>
+            <div class="user-menu">
+                <div class="user-info">
+                    <i class="fas fa-user-circle" style="font-size: 1.5rem;"></i>
+                    <span id="userName">Loading...</span>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb">
+        <a href="/customer/dashboard"><i class="fas fa-home"></i> Dashboard</a>
+        <i class="fas fa-chevron-right"></i>
+        <a href="/customer/loans">My Loans</a>
+        <i class="fas fa-chevron-right"></i>
+        <span>Apply for Loan</span>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="fas fa-file-contract"></i>
+                Apply for Loan
+            </h1>
+            <p class="page-subtitle">Complete the application form to apply for your loan</p>
+        </div>
+
+        <!-- Form Container -->
+        <div class="form-container">
+            <div class="form-header">
+                <h2 class="form-title">
+                    <i class="fas fa-edit"></i>
+                    Loan Application Form
+                </h2>
+            </div>
+            
+            <div class="form-body">
+                <!-- Selected Product Display -->
+                <div id="selectedProductDisplay" style="display: none;">
+                    <div class="selected-product">
+                        <h3 id="selectedProductName">Selected Loan Product</h3>
+                        <div class="product-features" id="selectedProductFeatures">
+                            <!-- Features will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <form id="loanApplicationForm">
+                    <!-- Loan Product Selection -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-shopping-cart"></i>
+                            Loan Product Selection
+                        </h3>
+                        <div class="form-group">
+                            <label for="loanProductId" class="form-label required">Select Loan Product</label>
+                            <select id="loanProductId" name="loanProductId" class="form-select" required>
+                                <option value="">Choose a loan product...</option>
+                            </select>
+                            <div class="form-error" id="loanProductIdError"></div>
+                        </div>
+                    </div>
+
+                    <!-- Loan Details -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-calculator"></i>
+                            Loan Details
+                        </h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="requestedAmount" class="form-label required">Requested Amount (Rs.)</label>
+                                <input type="number" id="requestedAmount" name="requestedAmount" class="form-input" 
+                                       min="0" step="0.01" required>
+                                <div class="form-error" id="requestedAmountError"></div>
+                                <div class="form-help">Enter the loan amount you wish to apply for</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="termMonths" class="form-label required">Loan Term (Months)</label>
+                                <select id="termMonths" name="termMonths" class="form-select" required>
+                                    <option value="">Select term...</option>
+                                    <option value="12">12 months</option>
+                                    <option value="24">24 months</option>
+                                    <option value="36">36 months</option>
+                                    <option value="48">48 months</option>
+                                    <option value="60">60 months</option>
+                                    <option value="72">72 months</option>
+                                    <option value="84">84 months</option>
+                                    <option value="96">96 months</option>
+                                </select>
+                                <div class="form-error" id="termMonthsError"></div>
+                            </div>
+                        </div>
+
+                        <!-- Loan Calculator -->
+                        <div class="loan-calculator">
+                            <h4 class="calculator-title">
+                                <i class="fas fa-chart-line"></i>
+                                Monthly Payment Calculator
+                            </h4>
+                            <div class="calculator-result">
+                                <div class="monthly-payment" id="monthlyPayment">Rs. 0.00</div>
+                                <div class="payment-label">Estimated Monthly Payment</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Purpose of Loan -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-target"></i>
+                            Loan Purpose
+                        </h3>
+                        <div class="form-group">
+                            <label for="purpose" class="form-label required">Purpose of Loan</label>
+                            <select id="purpose" name="purpose" class="form-select" required>
+                                <option value="">Select purpose...</option>
+                                <option value="HOME_PURCHASE">Home Purchase</option>
+                                <option value="HOME_IMPROVEMENT">Home Improvement</option>
+                                <option value="VEHICLE_PURCHASE">Vehicle Purchase</option>
+                                <option value="EDUCATION">Education</option>
+                                <option value="MEDICAL">Medical Expenses</option>
+                                <option value="BUSINESS">Business</option>
+                                <option value="DEBT_CONSOLIDATION">Debt Consolidation</option>
+                                <option value="PERSONAL">Personal Use</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                            <div class="form-error" id="purposeError"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="purposeDetails" class="form-label">Additional Details</label>
+                            <textarea id="purposeDetails" name="purposeDetails" class="form-textarea" 
+                                      placeholder="Please provide more details about the purpose of your loan"></textarea>
+                            <div class="form-help">Provide additional information to help process your application</div>
+                        </div>
+                    </div>
+
+                    <!-- Employment Information -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-briefcase"></i>
+                            Employment Information
+                        </h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="monthlyIncome" class="form-label required">Monthly Income (Rs.)</label>
+                                <input type="number" id="monthlyIncome" name="monthlyIncome" class="form-input" 
+                                       min="0" step="0.01" required>
+                                <div class="form-error" id="monthlyIncomeError"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="employmentType" class="form-label required">Employment Type</label>
+                                <select id="employmentType" name="employmentType" class="form-select" required>
+                                    <option value="">Select employment type...</option>
+                                    <option value="FULL_TIME">Full Time Employee</option>
+                                    <option value="PART_TIME">Part Time Employee</option>
+                                    <option value="SELF_EMPLOYED">Self Employed</option>
+                                    <option value="BUSINESS_OWNER">Business Owner</option>
+                                    <option value="RETIRED">Retired</option>
+                                    <option value="UNEMPLOYED">Unemployed</option>
+                                    <option value="OTHER">Other</option>
+                                </select>
+                                <div class="form-error" id="employmentTypeError"></div>
+                            </div>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="employerName" class="form-label">Employer Name</label>
+                                <input type="text" id="employerName" name="employerName" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="workExperience" class="form-label">Work Experience (Years)</label>
+                                <input type="number" id="workExperience" name="workExperience" class="form-input" 
+                                       min="0" step="0.5">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="btn-group">
+                        <a href="/customer/loans" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i>
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <i class="fas fa-paper-plane"></i>
+                            Submit Application
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let loanProducts = [];
+        let selectedProduct = null;
+        let userAccountId = null;
+
+        // Load user profile
+        async function loadUserProfile() {
+            try {
+                const response = await fetch('/api/customer/profile');
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('userName').textContent = result.data.firstName + ' ' + result.data.lastName;
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        }
+
+        // Load loan products
+        async function loadLoanProducts() {
+            try {
+                const response = await fetch('/api/customer/loan-products');
+                const result = await response.json();
+                
+                if (result.success) {
+                    loanProducts = result.data;
+                    populateLoanProducts(loanProducts);
+                    
+                    // Check if productId is in URL
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const productId = urlParams.get('productId');
+                    if (productId) {
+                        document.getElementById('loanProductId').value = productId;
+                        onProductChange();
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading loan products:', error);
+            }
+        }
+
+        // Load user accounts
+        async function loadUserAccounts() {
+            try {
+                const response = await fetch('/api/customer/accounts');
+                const result = await response.json();
+                
+                if (result.success && result.data.length > 0) {
+                    // Use the first account's ID
+                    userAccountId = result.data[0].accountId;
+                    console.log('Using account ID:', userAccountId);
+                } else {
+                    console.error('No accounts found for user');
+                }
+            } catch (error) {
+                console.error('Error loading accounts:', error);
+            }
+        }
+
+        // Populate loan products dropdown
+        function populateLoanProducts(products) {
+            const select = document.getElementById('loanProductId');
+            
+            products.forEach(product => {
+                const option = document.createElement('option');
+                option.value = product.productId;
+                option.textContent = `${product.productName} - ${product.currentInterestRate}% Interest`;
+                select.appendChild(option);
+            });
+        }
+
+        // Handle product selection change
+        function onProductChange() {
+            const productId = document.getElementById('loanProductId').value;
+            if (!productId) {
+                document.getElementById('selectedProductDisplay').style.display = 'none';
+                selectedProduct = null;
+                updateLoanCalculator();
+                return;
+            }
+
+            selectedProduct = loanProducts.find(p => p.productId == productId);
+            if (selectedProduct) {
+                displaySelectedProduct(selectedProduct);
+                updateAmountLimits();
+                updateTermLimits();
+                updateLoanCalculator();
+            }
+        }
+
+        // Display selected product
+        function displaySelectedProduct(product) {
+            document.getElementById('selectedProductName').textContent = product.productName;
+            document.getElementById('selectedProductFeatures').innerHTML = `
+                <div class="product-feature">
+                    <div class="product-feature-value">${product.currentInterestRate}%</div>
+                    <div class="product-feature-label">Interest Rate</div>
+                </div>
+                <div class="product-feature">
+                    <div class="product-feature-value">${product.maxTenureMonths}</div>
+                    <div class="product-feature-label">Max Term (months)</div>
+                </div>
+                <div class="product-feature">
+                    <div class="product-feature-value">Rs. ${formatAmount(product.minAmount)}</div>
+                    <div class="product-feature-label">Min Amount</div>
+                </div>
+                <div class="product-feature">
+                    <div class="product-feature-value">Rs. ${formatAmount(product.maxAmount)}</div>
+                    <div class="product-feature-label">Max Amount</div>
+                </div>
+            `;
+            document.getElementById('selectedProductDisplay').style.display = 'block';
+        }
+
+        // Update amount input limits
+        function updateAmountLimits() {
+            if (!selectedProduct) return;
+            
+            const amountInput = document.getElementById('requestedAmount');
+            amountInput.min = selectedProduct.minAmount;
+            amountInput.max = selectedProduct.maxAmount;
+            amountInput.placeholder = `Min: ${formatAmount(selectedProduct.minAmount)}, Max: ${formatAmount(selectedProduct.maxAmount)}`;
+        }
+
+        // Update term dropdown options
+        function updateTermLimits() {
+            if (!selectedProduct) return;
+            
+            const termSelect = document.getElementById('termMonths');
+            const currentValue = termSelect.value;
+            
+            // Clear existing options except first
+            while (termSelect.children.length > 1) {
+                termSelect.removeChild(termSelect.lastChild);
+            }
+            
+            // Add valid term options
+            const maxTerm = selectedProduct.maxTenureMonths;
+            const terms = [12, 24, 36, 48, 60, 72, 84, 96].filter(term => term <= maxTerm);
+            
+            terms.forEach(term => {
+                const option = document.createElement('option');
+                option.value = term;
+                option.textContent = `${term} months`;
+                termSelect.appendChild(option);
+            });
+            
+            // Restore selection if still valid
+            if (terms.includes(parseInt(currentValue))) {
+                termSelect.value = currentValue;
+            }
+        }
+
+        // Update loan calculator
+        function updateLoanCalculator() {
+            const amount = parseFloat(document.getElementById('requestedAmount').value) || 0;
+            const term = parseInt(document.getElementById('termMonths').value) || 0;
+            
+            if (!selectedProduct || !amount || !term) {
+                document.getElementById('monthlyPayment').textContent = 'Rs. 0.00';
+                return;
+            }
+            
+            const monthlyRate = (selectedProduct.currentInterestRate / 100) / 12;
+            const monthlyPayment = amount * (monthlyRate * Math.pow(1 + monthlyRate, term)) / 
+                                  (Math.pow(1 + monthlyRate, term) - 1);
+            
+            document.getElementById('monthlyPayment').textContent = `Rs. ${formatAmount(monthlyPayment)}`;
+        }
+
+        // Form validation
+        function validateForm() {
+            let isValid = true;
+            
+            // Clear previous errors
+            document.querySelectorAll('.form-error').forEach(error => error.textContent = '');
+            document.querySelectorAll('.form-input').forEach(input => input.classList.remove('error'));
+            
+            // Validate loan product
+            if (!document.getElementById('loanProductId').value) {
+                showError('loanProductIdError', 'Please select a loan product');
+                isValid = false;
+            }
+            
+            // Validate amount
+            const amount = parseFloat(document.getElementById('requestedAmount').value);
+            if (!amount) {
+                showError('requestedAmountError', 'Please enter the requested amount');
+                isValid = false;
+            } else if (selectedProduct) {
+                if (amount < selectedProduct.minAmount) {
+                    showError('requestedAmountError', `Amount must be at least Rs. ${formatAmount(selectedProduct.minAmount)}`);
+                    isValid = false;
+                } else if (amount > selectedProduct.maxAmount) {
+                    showError('requestedAmountError', `Amount cannot exceed Rs. ${formatAmount(selectedProduct.maxAmount)}`);
+                    isValid = false;
+                }
+            }
+            
+            // Validate term
+            if (!document.getElementById('termMonths').value) {
+                showError('termMonthsError', 'Please select the loan term');
+                isValid = false;
+            }
+            
+            // Validate purpose
+            if (!document.getElementById('purpose').value) {
+                showError('purposeError', 'Please select the purpose of loan');
+                isValid = false;
+            }
+            
+            // Validate monthly income
+            const income = parseFloat(document.getElementById('monthlyIncome').value);
+            if (!income) {
+                showError('monthlyIncomeError', 'Please enter your monthly income');
+                isValid = false;
+            } else if (income <= 0) {
+                showError('monthlyIncomeError', 'Monthly income must be greater than 0');
+                isValid = false;
+            }
+            
+            // Validate employment type
+            if (!document.getElementById('employmentType').value) {
+                showError('employmentTypeError', 'Please select your employment type');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+
+        // Show error message
+        function showError(elementId, message) {
+            document.getElementById(elementId).textContent = message;
+            const input = document.querySelector(`[name="${elementId.replace('Error', '')}"]`);
+            if (input) input.classList.add('error');
+        }
+
+        // Handle form submission
+        async function handleSubmit(event) {
+            event.preventDefault();
+            
+            if (!validateForm()) {
+                return;
+            }
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+            
+            try {
+                const formData = new FormData(document.getElementById('loanApplicationForm'));
+                const formFields = Object.fromEntries(formData.entries());
+                
+                // Map form fields to DTO fields
+                const applicationData = {
+                    loanType: selectedProduct ? selectedProduct.loanType : null,
+                    loanAmount: parseFloat(formFields.requestedAmount),
+                    tenureInMonths: parseInt(formFields.termMonths),
+                    purpose: formFields.purposeDetails || formFields.purpose,
+                    monthlyIncome: parseFloat(formFields.monthlyIncome),
+                    employerName: formFields.employerName,
+                    yearsOfEmployment: parseFloat(formFields.workExperience),
+                    accountId: userAccountId || 1, // Use user's account ID or fallback to 1
+                    existingCustomer: "YES"
+                };
+                
+                console.log('Submitting application data:', applicationData);
+                
+                const response = await fetch('/api/customer/loans/apply', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(applicationData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Loan application submitted successfully! You will be redirected to your loans page.');
+                    window.location.href = '/customer/loans';
+                } else {
+                    alert('Error submitting application: ' + (result.message || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Error submitting application:', error);
+                alert('Error submitting application. Please try again.');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Application';
+            }
+        }
+
+        // Utility functions
+        function formatAmount(amount) {
+            return new Intl.NumberFormat('en-LK', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(amount);
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                window.location.href = '/auth/logout';
+            }
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserProfile();
+            loadLoanProducts();
+            loadUserAccounts();
+            
+            // Add event listeners
+            document.getElementById('loanProductId').addEventListener('change', onProductChange);
+            document.getElementById('requestedAmount').addEventListener('input', updateLoanCalculator);
+            document.getElementById('termMonths').addEventListener('change', updateLoanCalculator);
+            document.getElementById('loanApplicationForm').addEventListener('submit', handleSubmit);
+        });
+    </script>
+</body>
+</html>

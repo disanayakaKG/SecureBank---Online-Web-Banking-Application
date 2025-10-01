@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Support - Sri Lanka Banking</title>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary: #06b6d4;
+            --secondary: #0891b2;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+            --white: #ffffff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+            --radius-lg: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--gray-50);
+            color: var(--gray-800);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .nav-tabs ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-tabs a {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 0;
+            text-decoration: none;
+            color: var(--gray-600);
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tabs a:hover,
+        .nav-tabs a.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            padding: 3rem 2rem;
+            border-radius: var(--radius-lg);
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--gray-50);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        /* New Ticket Form */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--gray-700);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 0.875rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-lg {
+            padding: 1rem 2rem;
+            font-size: 1rem;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        /* My Tickets */
+        .ticket-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .ticket-item {
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .ticket-item:hover {
+            border-color: var(--primary);
+            background: var(--gray-50);
+            transform: translateY(-2px);
+        }
+
+        .ticket-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .ticket-id {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .ticket-badges {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-open {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .status-in-progress {
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--primary);
+        }
+
+        .status-resolved {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .status-closed {
+            background: rgba(107, 114, 128, 0.1);
+            color: var(--gray-600);
+        }
+
+        .priority-high {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .priority-medium {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .priority-low {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .priority-urgent {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .ticket-subject {
+            font-weight: 500;
+            font-size: 1.125rem;
+            margin-bottom: 0.5rem;
+            color: var(--gray-800);
+        }
+
+        .ticket-description {
+            color: var(--gray-600);
+            margin-bottom: 1rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .ticket-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.875rem;
+            color: var(--gray-500);
+        }
+
+        /* FAQs */
+        .faq-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .faq-item {
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .faq-question {
+            padding: 1rem;
+            background: var(--gray-50);
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .faq-question:hover {
+            background: var(--gray-100);
+        }
+
+        .faq-answer {
+            padding: 1rem;
+            background: var(--white);
+            border-top: 1px solid var(--border);
+            display: none;
+        }
+
+        .faq-item.active .faq-answer {
+            display: block;
+        }
+
+        .faq-item.active .faq-question i {
+            transform: rotate(180deg);
+        }
+
+        /* Contact Options */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .contact-card {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .contact-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .contact-icon {
+            width: 4rem;
+            height: 4rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .contact-title {
+            font-weight: 600;
+            font-size: 1.125rem;
+            margin-bottom: 0.5rem;
+            color: var(--gray-800);
+        }
+
+        .contact-description {
+            color: var(--gray-600);
+            margin-bottom: 1rem;
+        }
+
+        .contact-info {
+            font-weight: 500;
+            color: var(--primary);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--gray-500);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: var(--gray-300);
+        }
+
+        /* Loading States */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            width: 2rem;
+            height: 2rem;
+            border: 2px solid var(--gray-200);
+            border-top: 2px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Alert Messages */
+        .alert {
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--gray-400);
+            cursor: pointer;
+        }
+
+        .close-btn:hover {
+            color: var(--gray-600);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                padding: 0 1rem;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1.125rem;
+            }
+
+            .nav-tabs {
+                padding: 0 1rem;
+            }
+
+            .nav-tabs ul {
+                gap: 1rem;
+            }
+
+            .hero-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-university"></i>
+                <span>Sri Lanka Banking - Customer Support</span>
+            </div>
+            <div class="user-menu">
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="userName">Customer</span>
+                </div>
+                <a href="/dashboard" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.3);">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav-tabs">
+        <ul>
+            <li><a href="#" class="active" onclick="showSection('overview')"><i class="fas fa-home"></i> Overview</a></li>
+            <li><a href="#" onclick="showSection('new-ticket')"><i class="fas fa-plus"></i> New Ticket</a></li>
+            <li><a href="#" onclick="showSection('my-tickets')"><i class="fas fa-ticket-alt"></i> My Tickets</a></li>
+            <li><a href="#" onclick="showSection('faq')"><i class="fas fa-question-circle"></i> FAQ</a></li>
+            <li><a href="#" onclick="showSection('contact')"><i class="fas fa-phone"></i> Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Alert Messages -->
+        <div id="alertContainer"></div>
+
+        <!-- Overview Section -->
+        <section id="overview-section" class="section">
+            <div class="hero">
+                <h1 class="hero-title">Customer Support Center</h1>
+                <p class="hero-subtitle">We're here to help you with all your banking needs</p>
+                <div class="hero-actions">
+                    <button class="btn btn-primary btn-lg" onclick="showSection('new-ticket')">
+                        <i class="fas fa-plus"></i>
+                        Submit New Ticket
+                    </button>
+                    <button class="btn btn-outline btn-lg" onclick="showSection('my-tickets')">
+                        <i class="fas fa-ticket-alt"></i>
+                        View My Tickets
+                    </button>
+                </div>
+            </div>
+
+            <div class="contact-grid">
+                <div class="contact-card">
+                    <div class="contact-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <div class="contact-title">24/7 Phone Support</div>
+                    <div class="contact-description">Speak directly with our support team</div>
+                    <div class="contact-info">+94 11 234 5678</div>
+                </div>
+                <div class="contact-card">
+                    <div class="contact-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="contact-title">Email Support</div>
+                    <div class="contact-description">Send us your questions anytime</div>
+                    <div class="contact-info">support@srilankabank.lk</div>
+                </div>
+                <div class="contact-card">
+                    <div class="contact-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="contact-title">Live Chat</div>
+                    <div class="contact-description">Instant messaging with our team</div>
+                    <div class="contact-info">Available 9 AM - 6 PM</div>
+                </div>
+                <div class="contact-card">
+                    <div class="contact-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="contact-title">Branch Locations</div>
+                    <div class="contact-description">Visit us at any of our branches</div>
+                    <div class="contact-info">Find nearest branch</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- New Ticket Section -->
+        <section id="new-ticket-section" class="section" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-plus"></i>
+                        Submit New Support Ticket
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <form id="newTicketForm">
+                        <div class="form-group">
+                            <label for="ticketType">Issue Category *</label>
+                            <select id="ticketType" required>
+                                <option value="">Select category...</option>
+                                <option value="ACCOUNT_ISSUE">Account Issues</option>
+                                <option value="TRANSACTION_DISPUTE">Transaction Dispute</option>
+                                <option value="CARD_ISSUE">Card Problems</option>
+                                <option value="LOAN_INQUIRY">Loan Inquiry</option>
+                                <option value="ONLINE_BANKING">Online Banking</option>
+                                <option value="TECHNICAL_ISSUE">Technical Issues</option>
+                                <option value="GENERAL_INQUIRY">General Inquiry</option>
+                                <option value="COMPLAINT">Complaint</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="ticketPriority">Priority Level *</label>
+                            <select id="ticketPriority" required>
+                                <option value="LOW">Low - General inquiry</option>
+                                <option value="MEDIUM" selected>Medium - Standard issue</option>
+                                <option value="HIGH">High - Important matter</option>
+                                <option value="URGENT">Urgent - Critical issue</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="ticketSubject">Subject *</label>
+                            <input type="text" id="ticketSubject" placeholder="Brief description of your issue" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="ticketDescription">Description *</label>
+                            <textarea id="ticketDescription" placeholder="Please provide detailed information about your issue..." required></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="contactPhone">Phone Number</label>
+                            <input type="tel" id="contactPhone" placeholder="Your contact number">
+                        </div>
+                        
+                        <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                            <button type="button" class="btn btn-outline" onclick="showSection('overview')">
+                                <i class="fas fa-times"></i>
+                                Cancel
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i>
+                                Submit Ticket
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- My Tickets Section -->
+        <section id="my-tickets-section" class="section" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-ticket-alt"></i>
+                        My Support Tickets
+                    </h2>
+                    <button class="btn btn-outline btn-sm" onclick="loadMyTickets()">
+                        <i class="fas fa-sync-alt"></i>
+                        Refresh
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div id="myTicketsList">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section id="faq-section" class="section" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-question-circle"></i>
+                        Frequently Asked Questions
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="faq-list">
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFaq(this)">
+                                How do I reset my online banking password?
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>To reset your online banking password:</p>
+                                <ol>
+                                    <li>Go to the login page and click "Forgot Password"</li>
+                                    <li>Enter your account number and registered email</li>
+                                    <li>Check your email for the reset link</li>
+                                    <li>Follow the instructions to create a new password</li>
+                                </ol>
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFaq(this)">
+                                How long does it take to process a transaction dispute?
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Transaction disputes are typically processed within 5-10 business days. The timeline depends on:</p>
+                                <ul>
+                                    <li>The complexity of the dispute</li>
+                                    <li>Whether additional documentation is required</li>
+                                    <li>Response time from merchant or card networks</li>
+                                </ul>
+                                <p>You'll receive updates via email throughout the process.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFaq(this)">
+                                What should I do if my card is lost or stolen?
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>If your card is lost or stolen, take these immediate steps:</p>
+                                <ol>
+                                    <li>Call our 24/7 hotline: +94 11 234 5678</li>
+                                    <li>Report the card as lost/stolen to block it immediately</li>
+                                    <li>Request a replacement card</li>
+                                    <li>Monitor your account for unauthorized transactions</li>
+                                    <li>File a police report if the card was stolen</li>
+                                </ol>
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFaq(this)">
+                                How do I update my contact information?
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>You can update your contact information through:</p>
+                                <ul>
+                                    <li><strong>Online Banking:</strong> Log in and go to Profile Settings</li>
+                                    <li><strong>Mobile App:</strong> Navigate to Account > Profile</li>
+                                    <li><strong>Branch Visit:</strong> Bring valid ID and proof of address</li>
+                                    <li><strong>Phone:</strong> Call customer service with verification</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFaq(this)">
+                                What are your customer service hours?
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Our customer service is available:</p>
+                                <ul>
+                                    <li><strong>Phone Support:</strong> 24/7</li>
+                                    <li><strong>Live Chat:</strong> Monday-Friday 9:00 AM - 6:00 PM</li>
+                                    <li><strong>Email Support:</strong> 24/7 (response within 24 hours)</li>
+                                    <li><strong>Branch Hours:</strong> Monday-Friday 9:00 AM - 4:00 PM</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact-section" class="section" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-phone"></i>
+                        Contact Information
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="contact-grid">
+                        <div class="contact-card">
+                            <div class="contact-icon">
+                                <i class="fas fa-phone-alt"></i>
+                            </div>
+                            <div class="contact-title">Customer Service Hotline</div>
+                            <div class="contact-description">24/7 support for all your banking needs</div>
+                            <div class="contact-info">+94 11 234 5678</div>
+                        </div>
+                        
+                        <div class="contact-card">
+                            <div class="contact-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="contact-title">Email Support</div>
+                            <div class="contact-description">Send us your questions and we'll respond within 24 hours</div>
+                            <div class="contact-info">support@srilankabank.lk</div>
+                        </div>
+                        
+                        <div class="contact-card">
+                            <div class="contact-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="contact-title">Head Office</div>
+                            <div class="contact-description">Visit us at our main branch</div>
+                            <div class="contact-info">
+                                123 Bank Street<br>
+                                Colombo 01, Sri Lanka
+                            </div>
+                        </div>
+                        
+                        <div class="contact-card">
+                            <div class="contact-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="contact-title">Business Hours</div>
+                            <div class="contact-description">Our regular operating hours</div>
+                            <div class="contact-info">
+                                Mon-Fri: 9:00 AM - 4:00 PM<br>
+                                Sat: 9:00 AM - 1:00 PM
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Ticket Details Modal -->
+    <div class="modal" id="ticketModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Ticket Details</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="ticketModalBody">
+                <!-- Ticket details will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load tickets on page load
+            loadMyTickets();
+        });
+
+        // Section navigation
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Remove active class from all nav links
+            document.querySelectorAll('.nav-tabs a').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName + '-section').style.display = 'block';
+            
+            // Add active class to corresponding nav link
+            event.target.classList.add('active');
+            
+            // Load data for specific sections
+            if (sectionName === 'my-tickets') {
+                loadMyTickets();
+            }
+        }
+
+        // New ticket form submission
+        document.getElementById('newTicketForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                ticketType: document.getElementById('ticketType').value,
+                priority: document.getElementById('ticketPriority').value,
+                subject: document.getElementById('ticketSubject').value,
+                description: document.getElementById('ticketDescription').value,
+                contactPhone: document.getElementById('contactPhone').value
+            };
+            
+            try {
+                console.log('Submitting ticket with data:', formData);
+                const response = await fetch('/api/customer/support/tickets', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                console.log('Ticket submission response status:', response.status);
+                
+                if (!response.ok) {
+                    if (response.status === 403) {
+                        showAlert('You don\'t have permission to create tickets. Please make sure you\'re logged in as a customer.', 'danger');
+                        return;
+                    } else if (response.status === 401) {
+                        showAlert('Please log in to submit a support ticket.', 'warning');
+                        return;
+                    }
+                }
+                
+                const result = await response.json();
+                console.log('Ticket submission result:', result);
+                
+                if (result.success) {
+                    showAlert('Ticket submitted successfully! Ticket ID: ' + result.data.ticketNumber, 'success');
+                    document.getElementById('newTicketForm').reset();
+                    showSection('my-tickets');
+                } else {
+                    showAlert('Error submitting ticket: ' + result.message, 'danger');
+                }
+            } catch (error) {
+                console.error('Error submitting ticket:', error);
+                showAlert('Failed to submit ticket. Please try again.', 'danger');
+            }
+        });
+
+        // Load customer's tickets
+        async function loadMyTickets() {
+            try {
+                console.log('Loading customer tickets...');
+                const response = await fetch('/api/customer/support/tickets');
+                console.log('Response status:', response.status);
+                
+                if (!response.ok) {
+                    if (response.status === 403) {
+                        showAlert('You don\'t have permission to access this resource. Please make sure you\'re logged in as a customer.', 'danger');
+                        displayEmptyTickets();
+                        return;
+                    } else if (response.status === 401) {
+                        showAlert('Please log in to view your support tickets.', 'warning');
+                        displayEmptyTickets();
+                        return;
+                    }
+                }
+                
+                const result = await response.json();
+                console.log('Response data:', result);
+                
+                if (result.success) {
+                    displayMyTickets(result.data);
+                } else {
+                    showAlert('Error loading tickets: ' + result.message, 'danger');
+                    displayEmptyTickets();
+                }
+            } catch (error) {
+                console.error('Error loading tickets:', error);
+                showAlert('Failed to load tickets. Please check your connection and try again.', 'danger');
+                displayEmptyTickets();
+            }
+        }
+
+        // Display customer tickets
+        function displayMyTickets(tickets) {
+            const container = document.getElementById('myTicketsList');
+            
+            if (!tickets || tickets.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h3>No Support Tickets</h3>
+                        <p>You haven't submitted any support tickets yet.</p>
+                        <button class="btn btn-primary" onclick="showSection('new-ticket')">
+                            <i class="fas fa-plus"></i>
+                            Submit Your First Ticket
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            const ticketsHtml = tickets.map(ticket => `
+                <div class="ticket-item" onclick="viewTicketDetails(${ticket.ticketId})">
+                    <div class="ticket-header">
+                        <div class="ticket-id">${ticket.ticketNumber}</div>
+                        <div class="ticket-badges">
+                            <span class="badge priority-${ticket.priority.toLowerCase()}">${ticket.priority}</span>
+                            <span class="badge status-${ticket.status.toLowerCase().replace('_', '-')}">${ticket.status.replace('_', ' ')}</span>
+                        </div>
+                    </div>
+                    <div class="ticket-subject">${ticket.subject}</div>
+                    <div class="ticket-description">${ticket.description}</div>
+                    <div class="ticket-meta">
+                        <span><i class="fas fa-calendar"></i> ${formatDateTime(ticket.createdAt)}</span>
+                        <span><i class="fas fa-user-tie"></i> ${ticket.assignedToName || 'Unassigned'}</span>
+                    </div>
+                    ${ticket.resolution ? `
+                        <div style="margin-top: 1rem; padding: 1rem; background: rgba(16, 185, 129, 0.1); border-radius: var(--radius); border-left: 3px solid var(--success);">
+                            <strong>Resolution:</strong><br>
+                            ${ticket.resolution}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+            
+            container.innerHTML = ticketsHtml;
+        }
+
+        // Display empty tickets state
+        function displayEmptyTickets() {
+            const container = document.getElementById('myTicketsList');
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3>Unable to Load Tickets</h3>
+                    <p>There was an error loading your support tickets.</p>
+                    <button class="btn btn-primary" onclick="loadMyTickets()">
+                        <i class="fas fa-sync-alt"></i>
+                        Try Again
+                    </button>
+                </div>
+            `;
+        }
+
+        // View ticket details
+        async function viewTicketDetails(ticketId) {
+            try {
+                console.log('Loading ticket details for ID:', ticketId);
+                const response = await fetch(`/api/customer/support/tickets/${ticketId}`);
+                console.log('Ticket details response status:', response.status);
+                
+                if (!response.ok) {
+                    if (response.status === 403) {
+                        showAlert('You don\'t have permission to view this ticket.', 'danger');
+                        return;
+                    } else if (response.status === 401) {
+                        showAlert('Please log in to view ticket details.', 'warning');
+                        return;
+                    } else if (response.status === 404) {
+                        showAlert('Ticket not found.', 'danger');
+                        return;
+                    }
+                }
+                
+                const result = await response.json();
+                console.log('Ticket details data:', result);
+                
+                if (result.success) {
+                    displayTicketModal(result.data);
+                } else {
+                    showAlert('Error loading ticket details: ' + result.message, 'danger');
+                }
+            } catch (error) {
+                console.error('Error loading ticket details:', error);
+                showAlert('Failed to load ticket details.', 'danger');
+            }
+        }
+
+        // Display ticket in modal
+        function displayTicketModal(ticket) {
+            const modalBody = document.getElementById('ticketModalBody');
+            
+            modalBody.innerHTML = `
+                <div style="display: grid; gap: 1.5rem;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <strong>Ticket ID:</strong><br>
+                            <span style="color: var(--primary); font-weight: 600;">${ticket.ticketNumber}</span>
+                        </div>
+                        <div>
+                            <strong>Type:</strong><br>
+                            ${ticket.type}
+                        </div>
+                        <div>
+                            <strong>Priority:</strong><br>
+                            <span class="badge priority-${ticket.priority.toLowerCase()}">${ticket.priority}</span>
+                        </div>
+                        <div>
+                            <strong>Status:</strong><br>
+                            <span class="badge status-${ticket.status.toLowerCase().replace('_', '-')}">${ticket.status.replace('_', ' ')}</span>
+                        </div>
+                        <div>
+                            <strong>Created:</strong><br>
+                            ${formatDateTime(ticket.createdAt)}
+                        </div>
+                        <div>
+                            <strong>Assigned To:</strong><br>
+                            ${ticket.assignedToName || '<em>Unassigned</em>'}
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <strong>Subject:</strong><br>
+                        <div style="font-size: 1.1rem; font-weight: 500; margin-top: 0.5rem;">
+                            ${ticket.subject}
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <strong>Description:</strong><br>
+                        <div style="background: var(--gray-50); padding: 1rem; border-radius: var(--radius); margin-top: 0.5rem; white-space: pre-wrap;">
+                            ${ticket.description}
+                        </div>
+                    </div>
+                    
+                    ${ticket.resolution ? `
+                        <div>
+                            <strong>Resolution:</strong><br>
+                            <div style="background: rgba(16, 185, 129, 0.1); padding: 1rem; border-radius: var(--radius); margin-top: 0.5rem; border-left: 3px solid var(--success); white-space: pre-wrap;">
+                                ${ticket.resolution}
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    ${ticket.internalNotes ? `
+                        <div>
+                            <strong>Additional Notes:</strong><br>
+                            <div style="background: rgba(245, 158, 11, 0.1); padding: 1rem; border-radius: var(--radius); margin-top: 0.5rem; white-space: pre-wrap;">
+                                ${ticket.internalNotes}
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            document.getElementById('ticketModal').classList.add('show');
+        }
+
+        // FAQ toggle
+        function toggleFaq(element) {
+            const faqItem = element.parentElement;
+            const isActive = faqItem.classList.contains('active');
+            
+            // Close all FAQ items
+            document.querySelectorAll('.faq-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Open clicked item if it wasn't active
+            if (!isActive) {
+                faqItem.classList.add('active');
+            }
+        }
+
+        // Modal functions
+        function closeModal() {
+            document.getElementById('ticketModal').classList.remove('show');
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('ticketModal');
+            if (event.target === modal) {
+                modal.classList.remove('show');
+            }
+        }
+
+        // Utility functions
+        function formatDateTime(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }
+
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-circle' : 'info-circle'}"></i>
+                ${message}
+                <button onclick="this.parentElement.remove()" style="float: right; background: none; border: none; font-size: 1.2rem; cursor: pointer;">&times;</button>
+            `;
+            
+            alertContainer.appendChild(alertDiv);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (alertDiv.parentElement) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

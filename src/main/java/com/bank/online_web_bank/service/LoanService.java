@@ -111,6 +111,16 @@ public interface LoanService {
      */
     List<LoanSummaryResponse> getCustomerLoanSummary(Long customerId);
     
+    /**
+     * Get customer loans by status
+     */
+    List<LoanResponse> getCustomerLoansByStatus(Long customerId, LoanStatus status);
+    
+    /**
+     * Cancel loan application (for pending loans)
+     */
+    LoanResponse cancelLoanApplication(Long loanId, String reason, User cancelledBy);
+    
     // ========== EMI MANAGEMENT ==========
     
     /**

@@ -13,6 +13,8 @@ import com.bank.online_web_bank.entity.User;
 import com.bank.online_web_bank.enums.TransactionStatus;
 import com.bank.online_web_bank.enums.TransactionType;
 
+import java.time.LocalDateTime;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -98,6 +100,13 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     
     // Channel-based queries
     List<Transaction> findByTransactionChannelOrderByCreatedAtDesc(String transactionChannel);
+    
+    // Daily usage queries
+    @Query("SELECT t FROM Transaction t WHERE t.initiatedBy.userId = :userId AND t.createdAt BETWEEN :startDate AND :endDate AND t.status IN :statuses")
+    List<Transaction> findByInitiatedByUserIdAndCreatedAtBetweenAndStatusIn(@Param("userId") Long userId, 
+                                                                           @Param("startDate") LocalDateTime startDate,
+                                                                           @Param("endDate") LocalDateTime endDate,
+                                                                           @Param("statuses") List<TransactionStatus> statuses);
     
     @Query("SELECT t FROM Transaction t WHERE t.transactionChannel = :channel AND t.createdAt BETWEEN :startDate AND :endDate ORDER BY t.createdAt DESC")
     List<Transaction> findTransactionsByChannelAndDateRange(@Param("channel") String channel, @Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
@@ -186,7 +195,7 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
 
     Page<Transaction> findByInitiatedByOrderByCreatedAtDesc(User user, Pageable pageable);
 
-    @Query("SELECT t FROM Transaction t WHERE (t.fromAccount.user.id = :userId OR t.toAccount.user.id = :userId) ORDER BY t.createdAt DESC")
+    @Query("SELECT t FROM Transaction t WHERE (t.fromAccount.user.id = :userId OR t.toAccount.user.id = :userId OR t.initiatedBy.id = :userId) ORDER BY t.createdAt DESC")
     Page<Transaction> findTransactionsByUserId(@Param("userId") Long userId, Pageable pageable);
 
     // Additional methods for new service implementations

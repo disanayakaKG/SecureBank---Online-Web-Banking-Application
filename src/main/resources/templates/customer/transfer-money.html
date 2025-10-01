@@ -110,7 +110,7 @@
                                 <label class="form-label fw-bold">Choose Transfer Method</label>
                                 <div class="row g-3">
                                     <div class="col-md-4">
-                                        <div class="transfer-method-card p-3 h-100" data-method="own-account">
+                                        <div class="transfer-method-card p-3 h-100" data-method="OWN_ACCOUNT">
                                             <div class="text-center">
                                                 <i class="fas fa-home text-success mb-2" style="font-size: 2rem;"></i>
                                                 <h6 class="fw-bold">Own Account</h6>
@@ -122,19 +122,19 @@
                                         </div>
                                     </div>
                                     <div class="col-md-4">
-                                        <div class="transfer-method-card p-3 h-100" data-method="beneficiary">
+                                        <div class="transfer-method-card p-3 h-100" data-method="BENEFICIARY">
                                             <div class="text-center">
                                                 <i class="fas fa-users text-primary mb-2" style="font-size: 2rem;"></i>
                                                 <h6 class="fw-bold">Beneficiary</h6>
                                                 <small class="text-muted">Transfer to saved beneficiaries</small>
                                                 <div class="mt-2">
-                                                    <span class="badge bg-primary">0.1% Fee</span>
+                                                    <span class="badge bg-primary">LKR 25.00 Fee</span>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-md-4">
-                                        <div class="transfer-method-card p-3 h-100" data-method="quick-transfer">
+                                        <div class="transfer-method-card p-3 h-100" data-method="ACCOUNT">
                                             <div class="text-center">
                                                 <i class="fas fa-bolt text-warning mb-2" style="font-size: 2rem;"></i>
                                                 <h6 class="fw-bold">QuickTransfer</h6>
@@ -384,7 +384,7 @@
     <script>
         let userAccounts = [];
         let userBeneficiaries = [];
-        let currentTransferMethod = 'own-account';
+        let currentTransferMethod = 'OWN_ACCOUNT';
         let selectedBeneficiary = null;
 
         // Initialize page
@@ -395,7 +395,7 @@
             setupEventListeners();
             
             // Set default transfer method
-            document.querySelector('.transfer-method-card[data-method="own-account"]').classList.add('active');
+            document.querySelector('.transfer-method-card[data-method="OWN_ACCOUNT"]').classList.add('active');
             document.getElementById('ownAccountSection').style.display = 'block';
         });
 
@@ -445,9 +445,9 @@
             document.querySelector(`.transfer-method-card[data-method="${method}"]`).classList.add('active');
 
             // Show/hide sections
-            document.getElementById('ownAccountSection').style.display = method === 'own-account' ? 'block' : 'none';
-            document.getElementById('beneficiarySection').style.display = method === 'beneficiary' ? 'block' : 'none';
-            document.getElementById('quickTransferSection').style.display = method === 'quick-transfer' ? 'block' : 'none';
+            document.getElementById('ownAccountSection').style.display = method === 'OWN_ACCOUNT' ? 'block' : 'none';
+            document.getElementById('beneficiarySection').style.display = method === 'BENEFICIARY' ? 'block' : 'none';
+            document.getElementById('quickTransferSection').style.display = method === 'ACCOUNT' ? 'block' : 'none';
 
             // Reset selections
             selectedBeneficiary = null;
@@ -623,12 +623,12 @@
             
             if (amount > 0) {
                 // Calculate fee based on transfer method
-                if (currentTransferMethod === 'own-account') {
-                    fee = 0; // FREE
-                } else if (currentTransferMethod === 'beneficiary') {
-                    fee = amount * 0.001; // 0.1%
-                } else if (currentTransferMethod === 'quick-transfer') {
-                    fee = 25.00; // Fixed fee
+                if (currentTransferMethod === 'OWN_ACCOUNT') {
+                    fee = 0; // FREE for internal transfers
+                } else if (currentTransferMethod === 'BENEFICIARY') {
+                    fee = 25.00; // Fixed fee for external transfers
+                } else if (currentTransferMethod === 'ACCOUNT') {
+                    fee = 25.00; // Fixed fee for QuickTransfer
                 }
                 
                 const total = amount + fee;
@@ -654,20 +654,20 @@
             };
 
             // Add specific data based on transfer method
-            if (currentTransferMethod === 'own-account') {
-                formData.toAccountId = document.getElementById('ownAccountSelect').value;
-            } else if (currentTransferMethod === 'beneficiary' && selectedBeneficiary) {
+            if (currentTransferMethod === 'OWN_ACCOUNT') {
+                formData.ownAccountId = document.getElementById('ownAccountSelect').value;
+            } else if (currentTransferMethod === 'BENEFICIARY' && selectedBeneficiary) {
                 formData.beneficiaryId = selectedBeneficiary.beneficiaryId;
-            } else if (currentTransferMethod === 'quick-transfer') {
+            } else if (currentTransferMethod === 'ACCOUNT') {
                 formData.toAccountNumber = document.getElementById('searchAccountNumber').value;
-                formData.toAccountHolderName = document.getElementById('accountHolderName').value;
+                formData.beneficiaryName = document.getElementById('accountHolderName').value;
                 formData.bankName = document.getElementById('bankName').value;
                 formData.branchName = document.getElementById('branchName').value;
                 formData.saveAsBeneficiary = document.getElementById('saveAsBeneficiary').checked;
             }
 
             try {
-                const response = await fetch('/api/customer/transfer', {
+                const response = await fetch('/api/customer/transactions/transfer', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -678,12 +678,20 @@
                 const result = await response.json();
                 
                 if (result.success) {
-                    // Show success modal
-                    document.getElementById('receiptTransactionId').textContent = result.data.transactionReference;
-                    document.getElementById('receiptAmount').textContent = `₨${result.data.amount.toFixed(2)}`;
-                    document.getElementById('receiptDateTime').textContent = new Date().toLocaleString();
-                    
-                    new bootstrap.Modal(document.getElementById('successModal')).show();
+                    // Check if transaction requires approval
+                    if (result.data.status === 'REQUIRES_APPROVAL') {
+                        showAlert(
+                            `Transaction submitted successfully! Your transfer of ₨${result.data.amount.toFixed(2)} requires cashier approval due to the high value (>₨200,000). Transaction ID: ${result.data.transactionReference}`, 
+                            'warning'
+                        );
+                    } else {
+                        // Show success modal for completed transactions
+                        document.getElementById('receiptTransactionId').textContent = result.data.transactionReference;
+                        document.getElementById('receiptAmount').textContent = `₨${result.data.amount.toFixed(2)}`;
+                        document.getElementById('receiptDateTime').textContent = new Date().toLocaleString();
+                        
+                        new bootstrap.Modal(document.getElementById('successModal')).show();
+                    }
                     
                     // Reload data
                     loadUserAccounts();

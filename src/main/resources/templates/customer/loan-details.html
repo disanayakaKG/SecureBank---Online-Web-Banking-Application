@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Details - Sri Lanka Banking</title>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary: #1e40af;
+            --secondary: #3b82f6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+            --white: #ffffff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+            --radius-lg: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--gray-50);
+            color: var(--gray-800);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            padding: 1rem 0;
+            box-shadow: var(--shadow-lg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--white);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Navigation */
+        .breadcrumb {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+
+        .breadcrumb a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Loan Header */
+        .loan-header {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .loan-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .loan-meta {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .loan-status {
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .loan-status.active {
+            background: #ecfdf5;
+            color: var(--success);
+        }
+
+        .loan-status.pending {
+            background: #fffbeb;
+            color: var(--warning);
+        }
+
+        .loan-status.rejected {
+            background: #fef2f2;
+            color: var(--danger);
+        }
+
+        .loan-status.completed {
+            background: #f0f9ff;
+            color: var(--info);
+        }
+
+        .loan-id {
+            color: var(--gray-500);
+            font-family: monospace;
+        }
+
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        /* Loan Details Grid */
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .detail-item {
+            text-align: center;
+            padding: 1rem;
+            background: var(--gray-50);
+            border-radius: var(--radius);
+        }
+
+        .detail-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-label {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            text-transform: uppercase;
+        }
+
+        /* Payment Schedule */
+        .payment-schedule {
+            margin-bottom: 2rem;
+        }
+
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .schedule-table th,
+        .schedule-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .schedule-table th {
+            background: var(--gray-50);
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+
+        .schedule-table tbody tr:hover {
+            background: var(--gray-50);
+        }
+
+        .status-paid {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .status-pending {
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        .status-overdue {
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        /* Sidebar Cards */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .quick-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .action-btn {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .action-btn:hover {
+            background: var(--secondary);
+            transform: translateY(-1px);
+        }
+
+        .action-btn.secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+        }
+
+        .action-btn.secondary:hover {
+            background: var(--gray-200);
+        }
+
+        .action-btn.success {
+            background: var(--success);
+        }
+
+        .action-btn.success:hover {
+            background: #059669;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--gray-200);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        /* Transaction History */
+        .transaction-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            transition: all 0.2s ease;
+        }
+
+        .transaction-item:hover {
+            background: var(--gray-50);
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .transaction-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+        }
+
+        .transaction-icon.payment {
+            background: var(--success);
+        }
+
+        .transaction-icon.fee {
+            background: var(--warning);
+        }
+
+        .transaction-details h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .transaction-details p {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            margin: 0;
+        }
+
+        .transaction-amount {
+            text-align: right;
+        }
+
+        .transaction-amount .amount {
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+
+        .transaction-amount .date {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+        }
+
+        /* Loading & Empty States */
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: var(--gray-500);
+        }
+
+        .loading i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 3rem;
+            color: var(--gray-500);
+        }
+
+        .no-data i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                order: -1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .loan-meta {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .details-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .schedule-table {
+                font-size: 0.875rem;
+            }
+
+            .schedule-table th,
+            .schedule-table td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-university"></i>
+                <span>Sri Lanka Banking</span>
+            </div>
+            <div class="user-menu">
+                <div class="user-info">
+                    <i class="fas fa-user-circle" style="font-size: 1.5rem;"></i>
+                    <span id="userName">Loading...</span>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb">
+        <a href="/customer/dashboard"><i class="fas fa-home"></i> Dashboard</a>
+        <i class="fas fa-chevron-right"></i>
+        <a href="/customer/loans">My Loans</a>
+        <i class="fas fa-chevron-right"></i>
+        <span>Loan Details</span>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Loading State -->
+        <div id="loadingState" class="loading">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading loan details...</p>
+        </div>
+
+        <!-- Main Content (Initially Hidden) -->
+        <div id="mainContent" style="display: none;">
+            <!-- Loan Header -->
+            <div class="loan-header">
+                <h1 class="loan-title" id="loanTitle">
+                    <i class="fas fa-file-contract"></i>
+                    <span id="loanProductName">Loan Details</span>
+                </h1>
+                <div class="loan-meta">
+                    <span class="loan-status" id="loanStatus">ACTIVE</span>
+                    <span class="loan-id">Loan ID: <span id="loanId">#12345</span></span>
+                </div>
+            </div>
+
+            <!-- Content Grid -->
+            <div class="content-grid">
+                <!-- Main Content -->
+                <div class="main-content">
+                    <!-- Loan Details -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-info-circle"></i>
+                                Loan Information
+                            </h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="details-grid" id="loanDetailsGrid">
+                                <!-- Details will be populated by JavaScript -->
+                            </div>
+                            
+                            <!-- Progress Bar -->
+                            <div class="progress-container">
+                                <div class="progress-label">
+                                    <span>Loan Progress</span>
+                                    <span id="progressPercentage">0%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="progressBar" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Schedule -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-calendar-alt"></i>
+                                Payment Schedule
+                            </h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="payment-schedule">
+                                <table class="schedule-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Payment #</th>
+                                            <th>Due Date</th>
+                                            <th>Amount</th>
+                                            <th>Principal</th>
+                                            <th>Interest</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="paymentScheduleBody">
+                                        <!-- Payment schedule will be populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Transaction History -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-receipt"></i>
+                                Transaction History
+                            </h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="transaction-list" id="transactionList">
+                                <!-- Transactions will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="sidebar">
+                    <!-- Quick Actions -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-bolt"></i>
+                                Quick Actions
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="quick-actions" id="quickActions">
+                                <!-- Actions will be populated based on loan status -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Loan Summary -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-chart-pie"></i>
+                                Loan Summary
+                            </h3>
+                        </div>
+                        <div class="card-body" id="loanSummary">
+                            <!-- Summary will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Contact Support -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-headset"></i>
+                                Need Help?
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <p style="margin-bottom: 1rem; color: var(--gray-600); font-size: 0.9rem;">
+                                Have questions about your loan? Our support team is here to help.
+                            </p>
+                            <a href="/customer/support" class="action-btn secondary">
+                                <i class="fas fa-phone"></i>
+                                Contact Support
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error State -->
+        <div id="errorState" class="no-data" style="display: none;">
+            <i class="fas fa-exclamation-triangle"></i>
+            <p>Unable to load loan details</p>
+            <button onclick="loadLoanDetails()" class="action-btn" style="margin-top: 1rem;">
+                <i class="fas fa-retry"></i>
+                Try Again
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let loanId = null;
+        let loanData = null;
+
+        // Get loan ID from URL
+        function getLoanIdFromUrl() {
+            const pathParts = window.location.pathname.split('/');
+            return pathParts[pathParts.length - 1];
+        }
+
+        // Load user profile
+        async function loadUserProfile() {
+            try {
+                const response = await fetch('/api/customer/profile');
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('userName').textContent = result.data.firstName + ' ' + result.data.lastName;
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        }
+
+        // Load loan details
+        async function loadLoanDetails() {
+            try {
+                document.getElementById('loadingState').style.display = 'block';
+                document.getElementById('mainContent').style.display = 'none';
+                document.getElementById('errorState').style.display = 'none';
+
+                const response = await fetch(`/api/customer/loans/${loanId}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    loanData = result.data;
+                    displayLoanDetails(loanData);
+                    document.getElementById('loadingState').style.display = 'none';
+                    document.getElementById('mainContent').style.display = 'block';
+                } else {
+                    throw new Error(result.message || 'Failed to load loan details');
+                }
+            } catch (error) {
+                console.error('Error loading loan details:', error);
+                document.getElementById('loadingState').style.display = 'none';
+                document.getElementById('errorState').style.display = 'block';
+            }
+        }
+
+        // Display loan details
+        function displayLoanDetails(loan) {
+            // Update header
+            document.getElementById('loanProductName').textContent = loan.loanProduct?.name || 'Personal Loan';
+            document.getElementById('loanStatus').textContent = loan.status;
+            document.getElementById('loanStatus').className = `loan-status ${loan.status.toLowerCase()}`;
+            document.getElementById('loanId').textContent = `#L${loan.id.toString().padStart(6, '0')}`;
+
+            // Update details grid
+            const detailsGrid = document.getElementById('loanDetailsGrid');
+            const outstandingBalance = loan.outstandingBalance || loan.amount;
+            const paidAmount = loan.amount - outstandingBalance;
+            const progressPercent = ((paidAmount / loan.amount) * 100).toFixed(1);
+
+            detailsGrid.innerHTML = `
+                <div class="detail-item">
+                    <div class="detail-value">Rs. ${formatAmount(loan.amount)}</div>
+                    <div class="detail-label">Loan Amount</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-value">Rs. ${formatAmount(outstandingBalance)}</div>
+                    <div class="detail-label">Outstanding Balance</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-value">${loan.interestRate}%</div>
+                    <div class="detail-label">Interest Rate</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-value">${loan.termMonths} months</div>
+                    <div class="detail-label">Loan Term</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-value">Rs. ${formatAmount(loan.monthlyPayment || 0)}</div>
+                    <div class="detail-label">Monthly Payment</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-value">${formatDate(loan.applicationDate)}</div>
+                    <div class="detail-label">Application Date</div>
+                </div>
+            `;
+
+            // Update progress bar
+            document.getElementById('progressPercentage').textContent = `${progressPercent}%`;
+            document.getElementById('progressBar').style.width = `${progressPercent}%`;
+
+            // Update quick actions based on status
+            updateQuickActions(loan);
+
+            // Update loan summary
+            updateLoanSummary(loan);
+
+            // Generate payment schedule
+            generatePaymentSchedule(loan);
+
+            // Load transaction history
+            loadTransactionHistory(loan.id);
+        }
+
+        // Update quick actions
+        function updateQuickActions(loan) {
+            const actionsContainer = document.getElementById('quickActions');
+            let actions = [];
+
+            if (loan.status === 'ACTIVE') {
+                actions.push(`
+                    <button class="action-btn success" onclick="makePayment()">
+                        <i class="fas fa-credit-card"></i>
+                        Make Payment
+                    </button>
+                `);
+            }
+
+            actions.push(`
+                <button class="action-btn secondary" onclick="downloadStatement()">
+                    <i class="fas fa-download"></i>
+                    Download Statement
+                </button>
+            `);
+
+            actions.push(`
+                <a href="/customer/loans" class="action-btn secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Loans
+                </a>
+            `);
+
+            actionsContainer.innerHTML = actions.join('');
+        }
+
+        // Update loan summary
+        function updateLoanSummary(loan) {
+            const summaryContainer = document.getElementById('loanSummary');
+            const totalInterest = (loan.monthlyPayment * loan.termMonths) - loan.amount;
+            const totalPayable = loan.amount + totalInterest;
+            const paidAmount = loan.amount - (loan.outstandingBalance || loan.amount);
+
+            summaryContainer.innerHTML = `
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <div class="detail-value">Rs. ${formatAmount(totalPayable)}</div>
+                        <div class="detail-label">Total Payable</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-value">Rs. ${formatAmount(totalInterest)}</div>
+                        <div class="detail-label">Total Interest</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-value">Rs. ${formatAmount(paidAmount)}</div>
+                        <div class="detail-label">Amount Paid</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-value">${loan.termMonths - Math.floor(paidAmount / loan.monthlyPayment)}</div>
+                        <div class="detail-label">Payments Left</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Generate payment schedule
+        function generatePaymentSchedule(loan) {
+            const tbody = document.getElementById('paymentScheduleBody');
+            const monthlyPayment = loan.monthlyPayment || 0;
+            const monthlyRate = (loan.interestRate / 100) / 12;
+            let balance = loan.amount;
+            let rows = [];
+
+            const startDate = new Date(loan.applicationDate || new Date());
+            startDate.setMonth(startDate.getMonth() + 1); // First payment due next month
+
+            for (let i = 1; i <= loan.termMonths; i++) {
+                const interestPayment = balance * monthlyRate;
+                const principalPayment = monthlyPayment - interestPayment;
+                balance = Math.max(0, balance - principalPayment);
+
+                const dueDate = new Date(startDate);
+                dueDate.setMonth(dueDate.getMonth() + i - 1);
+
+                // Simple status logic (you would get this from backend)
+                let status = 'pending';
+                if (i <= Math.floor((loan.amount - (loan.outstandingBalance || loan.amount)) / monthlyPayment)) {
+                    status = 'paid';
+                } else if (dueDate < new Date()) {
+                    status = 'overdue';
+                }
+
+                rows.push(`
+                    <tr>
+                        <td>${i}</td>
+                        <td>${formatDate(dueDate.toISOString())}</td>
+                        <td>Rs. ${formatAmount(monthlyPayment)}</td>
+                        <td>Rs. ${formatAmount(principalPayment)}</td>
+                        <td>Rs. ${formatAmount(interestPayment)}</td>
+                        <td><span class="status-${status}">${status.toUpperCase()}</span></td>
+                    </tr>
+                `);
+            }
+
+            tbody.innerHTML = rows.join('');
+        }
+
+        // Load transaction history
+        async function loadTransactionHistory(loanId) {
+            const container = document.getElementById('transactionList');
+            
+            try {
+                // This would be an actual API call
+                // For now, we'll show a placeholder
+                container.innerHTML = `
+                    <div class="no-data">
+                        <i class="fas fa-receipt"></i>
+                        <p>No transactions found</p>
+                        <p style="margin-top: 0.5rem; font-size: 0.9rem;">Transaction history will appear here after you make payments</p>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading transactions:', error);
+                container.innerHTML = `
+                    <div class="no-data">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Error loading transaction history</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Make payment
+        function makePayment() {
+            alert('Payment functionality will be implemented. This would redirect to a payment page or show a payment modal.');
+        }
+
+        // Download statement
+        function downloadStatement() {
+            alert('Statement download functionality will be implemented. This would generate and download a PDF statement.');
+        }
+
+        // Utility functions
+        function formatAmount(amount) {
+            return new Intl.NumberFormat('en-LK', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(amount);
+        }
+
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString('en-GB');
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                window.location.href = '/auth/logout';
+            }
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            loanId = getLoanIdFromUrl();
+            if (!loanId || loanId === 'loans') {
+                window.location.href = '/customer/loans';
+                return;
+            }
+            
+            loadUserProfile();
+            loadLoanDetails();
+        });
+    </script>
+</body>
+</html>

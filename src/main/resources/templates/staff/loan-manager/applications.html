@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Applications - Loan Manager</title>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary: #7c3aed;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+            --white: #ffffff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+            --radius-lg: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--gray-50);
+            color: var(--gray-800);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            padding: 1rem 0;
+            box-shadow: var(--shadow-lg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-decoration: none;
+            color: var(--white);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .role-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--white);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--white);
+        }
+
+        /* Navigation */
+        .nav-breadcrumb {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 0;
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            color: var(--gray-600);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover {
+            background: var(--gray-100);
+            color: var(--gray-800);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .nav-separator {
+            color: var(--gray-400);
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--gray-900);
+        }
+
+        .page-description {
+            color: var(--gray-600);
+            font-size: 1.125rem;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 1rem;
+            align-items: end;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            min-width: 200px;
+        }
+
+        .filter-label {
+            font-weight: 500;
+            color: var(--gray-700);
+            font-size: 0.875rem;
+        }
+
+        .filter-select, .filter-input {
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 0.875rem;
+            background: var(--white);
+            color: var(--gray-800);
+            transition: all 0.2s;
+        }
+
+        .filter-select:focus, .filter-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: auto;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+        }
+
+        .btn-secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-200);
+        }
+
+        /* Applications Table */
+        .applications-section {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .section-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .applications-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .applications-table th,
+        .applications-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .applications-table th {
+            background: var(--gray-50);
+            font-weight: 600;
+            color: var(--gray-700);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .applications-table tbody tr:hover {
+            background: var(--gray-50);
+        }
+
+        /* Status badges */
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-pending {
+            background: rgba(251, 191, 36, 0.1);
+            color: #d97706;
+        }
+
+        .status-under-review {
+            background: rgba(59, 130, 246, 0.1);
+            color: #2563eb;
+        }
+
+        .status-approved {
+            background: rgba(34, 197, 94, 0.1);
+            color: #16a34a;
+        }
+
+        .status-rejected {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+        }
+
+        .status-active {
+            background: rgba(16, 185, 129, 0.1);
+            color: #059669;
+        }
+
+        .status-completed {
+            background: rgba(107, 114, 128, 0.1);
+            color: #4b5563;
+        }
+
+        .status-defaulted {
+            background: rgba(220, 38, 38, 0.1);
+            color: #dc2626;
+        }
+
+        /* Priority badges */
+        .priority-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .priority-high {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+        }
+
+        .priority-medium {
+            background: rgba(251, 191, 36, 0.1);
+            color: #d97706;
+        }
+
+        .priority-low {
+            background: rgba(107, 114, 128, 0.1);
+            color: #4b5563;
+        }
+
+        /* Action buttons */
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        .btn-view {
+            background: var(--info);
+            color: var(--white);
+        }
+
+        .btn-view:hover {
+            background: #0891b2;
+        }
+
+        .btn-approve {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .btn-approve:hover {
+            background: #059669;
+        }
+
+        .btn-reject {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .btn-reject:hover {
+            background: #dc2626;
+        }
+
+        /* Loading state */
+        .loading-state {
+            padding: 3rem;
+            text-align: center;
+            color: var(--gray-500);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 2rem;
+            height: 2rem;
+            border: 2px solid var(--gray-200);
+            border-top: 2px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Empty state */
+        .empty-state {
+            padding: 3rem;
+            text-align: center;
+            color: var(--gray-500);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--gray-300);
+        }
+
+        /* Pagination */
+        .pagination {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+
+        .pagination-info {
+            color: var(--gray-600);
+            font-size: 0.875rem;
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .pagination-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            background: var(--white);
+            color: var(--gray-700);
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            background: var(--gray-50);
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination-btn.active {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .filter-row {
+                flex-direction: column;
+            }
+            
+            .filter-group {
+                min-width: 100%;
+            }
+            
+            .applications-table {
+                font-size: 0.875rem;
+            }
+            
+            .applications-table th,
+            .applications-table td {
+                padding: 0.75rem 0.5rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <a href="/staff/loan-manager/dashboard" class="logo">
+                <i class="fas fa-university"></i>
+                Sri Lanka Banking
+            </a>
+            <div class="user-menu">
+                <div class="user-info">
+                    <i class="fas fa-user-tie"></i>
+                    <span id="userName">Loan Manager</span>
+                    <span class="role-badge">Loan Manager</span>
+                </div>
+                <a href="/auth/logout" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Breadcrumb -->
+    <nav class="nav-breadcrumb">
+        <div class="nav-content">
+            <a href="/staff/loan-manager/dashboard" class="nav-item">
+                <i class="fas fa-home"></i>
+                Dashboard
+            </a>
+            <span class="nav-separator">
+                <i class="fas fa-chevron-right"></i>
+            </span>
+            <span class="nav-item active">
+                <i class="fas fa-file-alt"></i>
+                Loan Applications
+            </span>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="fas fa-file-alt"></i>
+                Loan Applications
+            </h1>
+            <p class="page-description">
+                Manage and review all loan applications in the system
+            </p>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label class="filter-label">Status</label>
+                    <select class="filter-select" id="statusFilter">
+                        <option value="">All Statuses</option>
+                        <option value="PENDING">Pending</option>
+                        <option value="UNDER_REVIEW">Under Review</option>
+                        <option value="APPROVED">Approved</option>
+                        <option value="REJECTED">Rejected</option>
+                        <option value="ACTIVE">Active</option>
+                        <option value="COMPLETED">Completed</option>
+                        <option value="DEFAULTED">Defaulted</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Loan Type</label>
+                    <select class="filter-select" id="loanTypeFilter">
+                        <option value="">All Types</option>
+                        <option value="PERSONAL_LOAN">Personal Loan</option>
+                        <option value="HOME_LOAN">Home Loan</option>
+                        <option value="CAR_LOAN">Car Loan</option>
+                        <option value="BUSINESS_LOAN">Business Loan</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Search</label>
+                    <input type="text" class="filter-input" id="searchInput" placeholder="Search by loan number, customer name...">
+                </div>
+                <div class="filter-actions">
+                    <button class="btn btn-primary" onclick="applyFilters()">
+                        <i class="fas fa-search"></i>
+                        Search
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearFilters()">
+                        <i class="fas fa-times"></i>
+                        Clear
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Applications Section -->
+        <div class="applications-section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-list"></i>
+                    Applications List
+                </h2>
+                <div class="section-actions">
+                    <button class="btn btn-secondary btn-sm" onclick="refreshApplications()">
+                        <i class="fas fa-sync-alt"></i>
+                        Refresh
+                    </button>
+                    <button class="btn btn-primary btn-sm" onclick="exportApplications()">
+                        <i class="fas fa-download"></i>
+                        Export
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="loading-state" style="display: none;">
+                <div class="loading-spinner"></div>
+                <p>Loading applications...</p>
+            </div>
+
+            <!-- Applications Table -->
+            <div id="applicationsTableContainer">
+                <table class="applications-table">
+                    <thead>
+                        <tr>
+                            <th>Loan ID</th>
+                            <th>Customer</th>
+                            <th>Loan Type</th>
+                            <th>Applied Amount</th>
+                            <th>Status</th>
+                            <th>Priority</th>
+                            <th>Applied Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="applicationsTableBody">
+                        <!-- Applications will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <div class="empty-icon">
+                    <i class="fas fa-inbox"></i>
+                </div>
+                <h3>No Applications Found</h3>
+                <p>No loan applications match your current filters.</p>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination" id="paginationContainer">
+                <div class="pagination-info" id="paginationInfo">
+                    Showing 0 of 0 applications
+                </div>
+                <div class="pagination-controls" id="paginationControls">
+                    <!-- Pagination buttons will be generated here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let currentPage = 0;
+        let pageSize = 20;
+        let totalApplications = 0;
+        let applications = [];
+
+        // Load applications on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadApplications();
+        });
+
+        // Load applications from API
+        async function loadApplications(page = 0, status = '', loanType = '', search = '') {
+            try {
+                showLoading();
+                
+                let url = `/api/loan/applications?page=${page}&size=${pageSize}`;
+                if (status) url += `&status=${status}`;
+                if (loanType) url += `&loanType=${loanType}`;
+                
+                const response = await fetch(url);
+                const result = await response.json();
+                
+                if (result.success) {
+                    applications = result.data || [];
+                    
+                    // Apply search filter on frontend if needed
+                    if (search) {
+                        applications = applications.filter(app => 
+                            app.loanNumber?.toLowerCase().includes(search.toLowerCase()) ||
+                            app.customerName?.toLowerCase().includes(search.toLowerCase()) ||
+                            app.customerId?.toString().includes(search)
+                        );
+                    }
+                    
+                    totalApplications = applications.length;
+                    currentPage = page;
+                    
+                    displayApplications();
+                    updatePagination();
+                } else {
+                    showError('Failed to load applications: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error loading applications:', error);
+                showError('Error loading applications. Please try again.');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Display applications in table
+        function displayApplications() {
+            const tableBody = document.getElementById('applicationsTableBody');
+            const emptyState = document.getElementById('emptyState');
+            const tableContainer = document.getElementById('applicationsTableContainer');
+            
+            if (applications.length === 0) {
+                tableContainer.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            tableContainer.style.display = 'block';
+            emptyState.style.display = 'none';
+            
+            tableBody.innerHTML = applications.map(app => `
+                <tr>
+                    <td>
+                        <strong>${app.loanNumber || 'N/A'}</strong>
+                        <br>
+                        <small class="text-muted">#${app.loanId}</small>
+                    </td>
+                    <td>
+                        <div>
+                            <strong>${app.customerName || 'Unknown Customer'}</strong>
+                            <br>
+                            <small class="text-muted">ID: ${app.customerId}</small>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge badge-info">
+                            ${formatLoanType(app.loanType)}
+                        </span>
+                    </td>
+                    <td>
+                        <strong>LKR ${formatCurrency(app.principalAmount || app.loanAmount || 0)}</strong>
+                        <br>
+                        <small class="text-muted">${app.tenureMonths || 0} months</small>
+                    </td>
+                    <td>
+                        <span class="status-badge status-${app.status?.toLowerCase().replace('_', '-') || 'pending'}">
+                            ${formatStatus(app.status)}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="priority-badge priority-${getPriority(app)}">
+                            ${getPriority(app).toUpperCase()}
+                        </span>
+                    </td>
+                    <td>
+                        ${formatDate(app.createdAt)}
+                        <br>
+                        <small class="text-muted">${getTimeAgo(app.createdAt)}</small>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-view btn-sm" onclick="viewApplication(${app.loanId})" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            ${app.status === 'PENDING' ? `
+                                <button class="btn btn-approve btn-sm" onclick="approveApplication(${app.loanId})" title="Approve">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                                <button class="btn btn-reject btn-sm" onclick="rejectApplication(${app.loanId})" title="Reject">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Helper functions
+        function formatLoanType(type) {
+            const types = {
+                'PERSONAL_LOAN': 'Personal Loan',
+                'HOME_LOAN': 'Home Loan',
+                'CAR_LOAN': 'Car Loan',
+                'BUSINESS_LOAN': 'Business Loan'
+            };
+            return types[type] || type;
+        }
+
+        function formatStatus(status) {
+            return status ? status.replace('_', ' ') : 'Pending';
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-LK').format(amount);
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            return new Date(dateString).toLocaleDateString('en-LK');
+        }
+
+        function getTimeAgo(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffInDays = Math.floor((now - date) / (1000 * 60 * 60 * 24));
+            
+            if (diffInDays === 0) return 'Today';
+            if (diffInDays === 1) return 'Yesterday';
+            if (diffInDays < 7) return `${diffInDays} days ago`;
+            if (diffInDays < 30) return `${Math.floor(diffInDays / 7)} weeks ago`;
+            return `${Math.floor(diffInDays / 30)} months ago`;
+        }
+
+        function getPriority(app) {
+            const amount = app.principalAmount || app.loanAmount || 0;
+            if (amount > 5000000) return 'high';
+            if (amount > 1000000) return 'medium';
+            return 'low';
+        }
+
+        // Action handlers
+        function viewApplication(loanId) {
+            window.location.href = `/staff/loan-manager/applications/${loanId}`;
+        }
+
+        function approveApplication(loanId) {
+            if (confirm('Are you sure you want to approve this loan application?')) {
+                // Implement approval logic
+                console.log('Approving application:', loanId);
+                // Make API call to approve
+                approveApplicationAPI(loanId);
+            }
+        }
+
+        function rejectApplication(loanId) {
+            const reason = prompt('Please enter rejection reason:');
+            if (reason) {
+                console.log('Rejecting application:', loanId, 'Reason:', reason);
+                // Make API call to reject
+                rejectApplicationAPI(loanId, reason);
+            }
+        }
+
+        async function approveApplicationAPI(loanId) {
+            try {
+                const response = await fetch(`/api/loan/applications/${loanId}/approve`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    showSuccess('Application approved successfully');
+                    loadApplications(currentPage);
+                } else {
+                    showError('Failed to approve application: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error approving application:', error);
+                showError('Error approving application');
+            }
+        }
+
+        async function rejectApplicationAPI(loanId, reason) {
+            try {
+                const response = await fetch(`/api/loan/applications/${loanId}/reject`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ reason: reason })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    showSuccess('Application rejected successfully');
+                    loadApplications(currentPage);
+                } else {
+                    showError('Failed to reject application: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error rejecting application:', error);
+                showError('Error rejecting application');
+            }
+        }
+
+        // Filter functions
+        function applyFilters() {
+            const status = document.getElementById('statusFilter').value;
+            const loanType = document.getElementById('loanTypeFilter').value;
+            const search = document.getElementById('searchInput').value;
+            
+            loadApplications(0, status, loanType, search);
+        }
+
+        function clearFilters() {
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('loanTypeFilter').value = '';
+            document.getElementById('searchInput').value = '';
+            loadApplications(0);
+        }
+
+        function refreshApplications() {
+            const status = document.getElementById('statusFilter').value;
+            const loanType = document.getElementById('loanTypeFilter').value;
+            const search = document.getElementById('searchInput').value;
+            
+            loadApplications(currentPage, status, loanType, search);
+        }
+
+        function exportApplications() {
+            // Implement export functionality
+            console.log('Exporting applications...');
+            alert('Export functionality will be implemented soon.');
+        }
+
+        // Pagination
+        function updatePagination() {
+            const paginationInfo = document.getElementById('paginationInfo');
+            const paginationControls = document.getElementById('paginationControls');
+            
+            const startItem = currentPage * pageSize + 1;
+            const endItem = Math.min((currentPage + 1) * pageSize, totalApplications);
+            
+            paginationInfo.textContent = `Showing ${startItem}-${endItem} of ${totalApplications} applications`;
+            
+            // For simplicity, just show basic pagination
+            paginationControls.innerHTML = `
+                <button class="pagination-btn" onclick="loadApplications(${currentPage - 1})" ${currentPage === 0 ? 'disabled' : ''}>
+                    <i class="fas fa-chevron-left"></i> Previous
+                </button>
+                <span class="pagination-btn active">${currentPage + 1}</span>
+                <button class="pagination-btn" onclick="loadApplications(${currentPage + 1})" ${applications.length < pageSize ? 'disabled' : ''}>
+                    Next <i class="fas fa-chevron-right"></i>
+                </button>
+            `;
+        }
+
+        // Utility functions
+        function showLoading() {
+            document.getElementById('loadingState').style.display = 'block';
+            document.getElementById('applicationsTableContainer').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'none';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingState').style.display = 'none';
+        }
+
+        function showError(message) {
+            alert('Error: ' + message);
+        }
+
+        function showSuccess(message) {
+            alert('Success: ' + message);
+        }
+
+        // Add enter key support for search
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                applyFilters();
+            }
+        });
+    </script>
+</body>
+</html>

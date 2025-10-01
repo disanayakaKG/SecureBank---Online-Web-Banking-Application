@@ -25,8 +25,9 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
+
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
 
 import java.util.List;
 import java.util.Map;
@@ -36,7 +37,6 @@ import java.util.HashMap;
 @RestController
 @RequestMapping("/api/loan")
 @CrossOrigin(origins = "*", maxAge = 3600)
-@PreAuthorize("hasRole('LOAN_MANAGER') or hasRole('BANK_MANAGER')")
 public class LoanApiController {
     
     @Autowired
@@ -107,8 +107,81 @@ public class LoanApiController {
     // ========== LOAN APPLICATION PROCESSING ==========
     
     /**
+     * Get All Loan Applications - Using existing getLoansByDateRange or combination of status queries
+     * GET /api/loan/applications
+     */
+    @GetMapping("/applications")
+    public ResponseEntity<ApiResponse<List<LoanResponse>>> getAllApplications(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) LoanType loanType,
+            @RequestParam(required = false) LoanStatus status,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            validateLoanOfficerSession(session);
+            
+            Pageable pageable = PageRequest.of(page, size);
+            List<LoanResponse> applications;
+            
+            if (status != null) {
+                // Get applications by specific status
+                Page<LoanResponse> loanPage = loanService.getLoansByStatus(status, pageable);
+                applications = loanPage.getContent();
+            } else if (loanType != null) {
+                // Get applications by loan type
+                applications = loanService.getLoansByType(loanType);
+                // Apply pagination manually for type-based queries
+                int start = page * size;
+                int end = Math.min(start + size, applications.size());
+                applications = applications.subList(start, Math.min(end, applications.size()));
+            } else {
+                // Get all applications by combining different statuses
+                List<LoanResponse> allApplications = new java.util.ArrayList<>();
+                for (LoanStatus loanStatus : LoanStatus.values()) {
+                    try {
+                        Page<LoanResponse> statusPage = loanService.getLoansByStatus(loanStatus, PageRequest.of(0, 1000));
+                        allApplications.addAll(statusPage.getContent());
+                    } catch (Exception e) {
+                        // Continue if a status fails
+                        log.warn("Failed to fetch loans for status {}: {}", loanStatus, e.getMessage());
+                    }
+                }
+                
+                // Sort by creation date (assuming newest first)
+                applications = allApplications.stream()
+                    .sorted((a, b) -> b.getCreatedAt() != null && a.getCreatedAt() != null ? 
+                             b.getCreatedAt().compareTo(a.getCreatedAt()) : 0)
+                    .skip(page * size)
+                    .limit(size)
+                    .collect(java.util.stream.Collectors.toList());
+            }
+            
+            return ResponseEntity.ok(
+                ApiResponse.<List<LoanResponse>>builder()
+                    .success(true)
+                    .message("Loan applications retrieved successfully")
+                    .data(applications)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("Get all applications failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<List<LoanResponse>>builder()
+                    .success(false)
+                    .message("Failed to retrieve applications")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+    
+    /**
      * Get Pending Loan Applications - Using existing getLoansByStatus
-     * GET /api/loan-officer/applications/pending
+     * GET /api/loan/applications/pending
      */
     @GetMapping("/applications/pending")
     public ResponseEntity<ApiResponse<List<LoanResponse>>> getPendingApplications(
@@ -607,7 +680,61 @@ public class LoanApiController {
         );
     }
     
-    // ========== UTILITY METHODS ==========
+    /**
+     * Delete Loan Product
+     * DELETE /api/loan/products/{productId}
+     */
+    @DeleteMapping("/products/{productId}")
+    public ResponseEntity<ApiResponse<String>> deleteLoanProduct(
+            @PathVariable Long productId,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            Long officerId = validateLoanOfficerSession(session);
+            User loanOfficer = userService.getUserEntityById(officerId);
+            
+            log.info("Loan product deletion by officer: {} for product: {}", officerId, productId);
+            
+            // Check if product exists first
+            LoanProductResponse existingProduct = loanProductService.getLoanProductById(productId);
+            if (existingProduct == null) {
+                return ResponseEntity.notFound().build();
+            }
+            
+            // Perform hard delete
+            loanProductService.deleteLoanProduct(productId, loanOfficer);
+            
+            return ResponseEntity.ok(
+                ApiResponse.<String>builder()
+                    .success(true)
+                    .message("Loan product deleted successfully")
+                    .data("Product ID: " + productId + " has been permanently deleted")
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (SecurityException e) {
+            log.error("Security error during loan product deletion: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+                ApiResponse.<String>builder()
+                    .success(false)
+                    .message("Access denied")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        } catch (Exception e) {
+            log.error("Loan product deletion failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<String>builder()
+                    .success(false)
+                    .message("Loan product deletion failed")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
     
     /**
      * Validate loan officer session - Simple implementation

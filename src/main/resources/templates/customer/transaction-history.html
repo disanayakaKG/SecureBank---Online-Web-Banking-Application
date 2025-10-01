@@ -153,6 +153,7 @@
                             <option value="">All Statuses</option>
                             <option value="COMPLETED">Completed</option>
                             <option value="PENDING">Pending</option>
+                            <option value="REQUIRES_APPROVAL">Requires Approval</option>
                             <option value="FAILED">Failed</option>
                             <option value="CANCELLED">Cancelled</option>
                         </select>
@@ -403,12 +404,16 @@
                     }
                 }
 
-                const response = await fetch(`/api/customer/transactions/history?${params}`);
+                const response = await fetch(`/api/customer/transactions?${params}`);
                 if (response.ok) {
-                    const data = await response.json();
-                    displayTransactions(data.content);
-                    updatePagination(data);
-                    updateTransactionCount(data.totalElements);
+                    const result = await response.json();
+                    if (result.success && result.data) {
+                        displayTransactions(result.data.content);
+                        updatePagination(result.data);
+                        updateTransactionCount(result.data.totalElements);
+                    } else {
+                        showEmptyState();
+                    }
                 } else {
                     showEmptyState();
                 }
@@ -554,6 +559,7 @@
             switch (status) {
                 case 'COMPLETED': return 'bg-success';
                 case 'PENDING': return 'bg-warning';
+                case 'REQUIRES_APPROVAL': return 'bg-info';
                 case 'FAILED': return 'bg-danger';
                 case 'CANCELLED': return 'bg-secondary';
                 default: return 'bg-primary';

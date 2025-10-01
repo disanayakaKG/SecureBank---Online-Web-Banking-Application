@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HTML Element Validation Test</title>
+    <script>
+        function validateElements() {
+            const requiredElements = [
+                'pendingCount',
+                'approvedCount', 
+                'rejectedCount',
+                'loadingPending',
+                'loadingApproved',
+                'loadingRejected',
+                'pendingRequestsContainer',
+                'approvedRequestsContainer',
+                'rejectedRequestsContainer',
+                'requestModal',
+                'modalCustomerName',
+                'modalCustomerEmail',
+                'modalRequestDate',
+                'modalComments',
+                'successModal',
+                'errorModal',
+                'successMessage',
+                'errorMessage'
+            ];
+            
+            const missing = [];
+            const found = [];
+            
+            requiredElements.forEach(id => {
+                const element = document.getElementById(id);
+                if (!element) {
+                    missing.push(id);
+                } else {
+                    found.push(id);
+                }
+            });
+            
+            console.log('Found elements:', found);
+            console.log('Missing elements:', missing);
+            
+            return missing.length === 0;
+        }
+        
+        // Load the actual HTML content from the template
+        async function loadTemplate() {
+            try {
+                const response = await fetch('/staff/bank-manager/limit-approvals');
+                const html = await response.text();
+                document.body.innerHTML = html;
+                
+                // Wait a moment for DOM to be ready
+                setTimeout(() => {
+                    const isValid = validateElements();
+                    console.log('HTML Template Validation:', isValid ? 'PASSED' : 'FAILED');
+                }, 100);
+            } catch (error) {
+                console.error('Failed to load template:', error);
+            }
+        }
+    </script>
+</head>
+<body>
+    <h1>HTML Template Validation Test</h1>
+    <button onclick="loadTemplate()">Test Template</button>
+    <div id="results"></div>
+</body>
+</html>

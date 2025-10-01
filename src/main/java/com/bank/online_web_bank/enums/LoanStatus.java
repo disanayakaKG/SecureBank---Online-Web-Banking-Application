@@ -9,7 +9,8 @@ public enum LoanStatus {
     COMPLETED("Completed"),
     DEFAULTED("Defaulted"),
     CLOSED("Closed"), 
-    ON_HOLD("On Hold");
+    ON_HOLD("On Hold"),
+    CANCELLED("Cancelled");
 
     private final String displayName;
 
@@ -53,6 +54,10 @@ public enum LoanStatus {
         return this == CLOSED;
     }
 
+    public boolean isCancelled() {
+        return this == CANCELLED;
+    }
+
     public boolean isInApplication() {
         return this == PENDING || this == UNDER_REVIEW;
     }
@@ -70,7 +75,7 @@ public enum LoanStatus {
     }
 
     public boolean isFinal() {
-        return this == REJECTED || this == COMPLETED || this == CLOSED;
+        return this == REJECTED || this == COMPLETED || this == CLOSED || this == CANCELLED;
     }
 
     public boolean canBeDisbursed() {
@@ -85,7 +90,7 @@ public enum LoanStatus {
         return this == PENDING || this == UNDER_REVIEW;
     }
     public boolean isFinalized() {
-        return this == COMPLETED || this == REJECTED || this == DEFAULTED || this == CLOSED;
+        return this == COMPLETED || this == REJECTED || this == DEFAULTED || this == CLOSED || this == CANCELLED;
     }
     public boolean canBeClosed() {
         return this == ACTIVE || this == DEFAULTED;
@@ -112,7 +117,7 @@ public enum LoanStatus {
         return this == UNDER_REVIEW || this == APPROVED || this == ACTIVE || this == ON_HOLD;
     }
     public boolean isInactive() {
-        return this == REJECTED || this == COMPLETED || this == DEFAULTED || this == CLOSED;
+        return this == REJECTED || this == COMPLETED || this == DEFAULTED || this == CLOSED || this == CANCELLED;
     }
     public boolean canBeCancelled() {
         return this == PENDING || this == UNDER_REVIEW;

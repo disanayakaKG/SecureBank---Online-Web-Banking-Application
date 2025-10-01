@@ -121,8 +121,11 @@ public class CustomerSettings {
     }
 
     public boolean canRequestLimitIncrease() {
+        // Allow new requests when no request exists, rejected, expired, or approved
+        // When approved, user can submit new request to update their limits further
         return requestStatus == null || requestStatus == RequestStatus.NONE || 
-               requestStatus == RequestStatus.REJECTED || requestStatus == RequestStatus.EXPIRED;
+               requestStatus == RequestStatus.REJECTED || requestStatus == RequestStatus.EXPIRED ||
+               requestStatus == RequestStatus.APPROVED;
     }
 
     public void applyApprovedLimits() {
@@ -137,11 +140,11 @@ public class CustomerSettings {
                 this.monthlyTransactionLimit = requestedMonthlyLimit;
             }
             
-            // Clear request data
+            // Clear request data but keep APPROVED status
             this.requestedDailyLimit = null;
             this.requestedPerTransactionLimit = null;
             this.requestedMonthlyLimit = null;
-            this.requestStatus = RequestStatus.NONE;
+            // Keep requestStatus as APPROVED for record keeping
         }
     }
 }

@@ -522,6 +522,30 @@ public class UserServiceImpl implements UserService {
                 System.out.println("   Role: CASHIER");
             }
 
+            // Create Loan Manager user if doesn't exist
+            if (!userRepository.findByEmail("loanmanager@bank.lk").isPresent()) {
+                User loanManager = User.builder()
+                    .firstName("Sarah")
+                    .lastName("Manager")
+                    .email("loanmanager@bank.lk")
+                    .password(passwordEncoder.encode("TestPassword123!"))
+                    .nicPassport("LOAN001")
+                    .phoneNumber("+94712345679")
+                    .address("Bank Building, Colombo")
+                    .role(UserRole.LOAN_MANAGER)
+                    .status(UserStatus.ACTIVE)
+                    .twoFactorEnabled(false)
+                    .isSoftDeleted(false)
+                    .build();
+                
+                userRepository.save(loanManager);
+                
+                System.out.println("✅ Loan Manager user created:");
+                System.out.println("   Email: loanmanager@bank.lk");
+                System.out.println("   Password: TestPassword123!");
+                System.out.println("   Role: LOAN_MANAGER");
+            }
+
             // Create sample customers if they don't exist
             createSampleCustomerIfNotExists("alice@customer.com", "Alice", "Johnson", "CUST001", "+94771234567");
             createSampleCustomerIfNotExists("bob@customer.com", "Bob", "Smith", "CUST002", "+94771234568");

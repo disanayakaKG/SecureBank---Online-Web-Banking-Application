@@ -6,10 +6,12 @@ import com.bank.online_web_bank.dto.response.LoanProductResponse;
 import com.bank.online_web_bank.entity.LoanProduct;
 import com.bank.online_web_bank.entity.User;
 import com.bank.online_web_bank.enums.LoanType;
+
 import com.bank.online_web_bank.enums.UserRole;
 import com.bank.online_web_bank.exception.custom.ValidationException;
 import com.bank.online_web_bank.mapper.LoanProductMapper;
 import com.bank.online_web_bank.repository.LoanProductRepository;
+
 import com.bank.online_web_bank.service.LoanProductService;
 import com.bank.online_web_bank.service.AuditLogService;
 
@@ -33,6 +35,7 @@ public class LoanProductServiceImpl implements LoanProductService {
     
     @Autowired
     private LoanProductRepository loanProductRepository;
+    
     
     @Autowired
     private AuditLogService auditLogService;
@@ -205,22 +208,27 @@ public class LoanProductServiceImpl implements LoanProductService {
     public void deleteLoanProduct(Long productId, User deletedBy) {
         try {
             LoanProduct product = getLoanProductEntityById(productId);
+            String productCode = product.getProductCode();
             
-            // Soft delete by deactivating
-            product.setIsActive(false);
-            product.setUpdatedAt(LocalDateTime.now());
-            loanProductRepository.save(product);
+            // Safety check: Warn about potential data integrity issues
+            log.warn("HARD DELETE requested for loan product: {}. " +
+                    "This will permanently remove the product from database.", productCode);
             
-            // Log audit
+            // Log audit before deletion (since we won't be able to reference it after)
             auditLogService.logSystemConfigChange(
-                "LOAN_PRODUCT_DELETED", 
-                product.getProductCode(), 
-                "DELETED", 
+                "LOAN_PRODUCT_HARD_DELETED", 
+                productCode, 
+                "PERMANENTLY_DELETED", 
                 deletedBy, 
                 null
             );
             
-            log.info("Loan product deleted: {} by: {}", product.getProductCode(), deletedBy.getEmail());
+            // Hard delete - permanently remove from database
+            loanProductRepository.delete(product);
+            
+            log.warn("Loan product PERMANENTLY DELETED: {} by: {}", productCode, deletedBy.getEmail());
+        } catch (ValidationException e) {
+            throw e; // Re-throw validation exceptions
         } catch (Exception e) {
             log.error("Error deleting loan product: {}", e.getMessage());
             throw new ValidationException("Failed to delete loan product: " + e.getMessage());

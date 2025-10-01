@@ -508,6 +508,37 @@
         .account-btn:hover {
             background: rgba(255, 255, 255, 0.3);
         }
+
+        /* Button Styles */
+        .btn {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.8rem;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .loan-actions {
+            text-align: center;
+        }
     </style>
 </head>
 
@@ -586,8 +617,8 @@
                             <i class="fas fa-receipt"></i>
                             <span>Transaction History</span>
                         </a>
-                        <a href="/customer/settings" class="action-btn">
-                            <i class="fas fa-cog"></i>
+                        <a href="/customer/account-settings" class="action-btn">
+                            <i class="fas fa-user-cog"></i>
                             <span>Account Settings</span>
                         </a>
                         <a href="/customer/loans" class="action-btn">
@@ -644,8 +675,8 @@
                 <div class="card-body">
                     <div id="loanContent">
                         <div class="loan-status">
-                            <span class="status-badge active">Active</span>
-                            <span>Home Loan</span>
+                            <span class="status-badge" id="loanStatusBadge">Active</span>
+                            <span id="loanTypeName">Personal Loan</span>
                         </div>
                         <div class="loan-details">
                             <div class="loan-detail">
@@ -656,6 +687,11 @@
                                 <div class="loan-detail-value" id="nextEmi">Rs. 0</div>
                                 <div class="loan-detail-label">Next EMI</div>
                             </div>
+                        </div>
+                        <div class="loan-actions" id="loanActions" style="display: none; margin-top: 1rem;">
+                            <button class="btn btn-danger btn-sm" id="cancelLoanBtn" onclick="cancelDashboardLoan()">
+                                <i class="fas fa-times"></i> Cancel Application
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -804,22 +840,65 @@
                 if (response.ok) {
                     const transactionData = await response.json();
                     if (transactionData.success && transactionData.data.content.length > 0) {
-                        listElement.innerHTML = transactionData.data.content.map(transaction => `
+                        listElement.innerHTML = transactionData.data.content.map(transaction => {
+                            // Try different date field names and format them safely
+                            let dateStr = 'N/A';
+                            const dateField = transaction.transactionDate || transaction.createdAt || transaction.processedAt;
+                            if (dateField) {
+                                try {
+                                    const date = new Date(dateField);
+                                    if (!isNaN(date.getTime())) {
+                                        dateStr = date.toLocaleDateString();
+                                    }
+                                } catch (e) {
+                                    console.warn('Invalid date format:', dateField);
+                                    dateStr = 'N/A';
+                                }
+                            }
+                            
+                            // Get status badge class and text
+                            let statusClass = 'bg-primary';
+                            let statusText = transaction.status || 'Unknown';
+                            switch (transaction.status) {
+                                case 'COMPLETED': 
+                                    statusClass = 'bg-success'; 
+                                    statusText = 'Completed';
+                                    break;
+                                case 'PENDING': 
+                                    statusClass = 'bg-warning'; 
+                                    statusText = 'Pending';
+                                    break;
+                                case 'REQUIRES_APPROVAL': 
+                                    statusClass = 'bg-info'; 
+                                    statusText = 'Requires Approval';
+                                    break;
+                                case 'FAILED': 
+                                    statusClass = 'bg-danger'; 
+                                    statusText = 'Failed';
+                                    break;
+                                case 'CANCELLED': 
+                                    statusClass = 'bg-secondary'; 
+                                    statusText = 'Cancelled';
+                                    break;
+                            }
+                            
+                            return `
                             <div class="transaction-item">
                                 <div class="transaction-info">
                                     <div class="transaction-icon ${transaction.amount > 0 ? 'credit' : 'debit'}">
                                         <i class="fas fa-${transaction.amount > 0 ? 'arrow-down' : 'arrow-up'}"></i>
                                     </div>
                                     <div class="transaction-details">
-                                        <h4>${transaction.description || transaction.transactionType}</h4>
-                                        <p>${new Date(transaction.transactionDate).toLocaleDateString()}</p>
+                                        <h4>${transaction.description || transaction.transactionType || 'Transaction'}</h4>
+                                        <p>${dateStr} • <span class="badge ${statusClass} text-white">${statusText}</span></p>
                                     </div>
                                 </div>
                                 <div class="transaction-amount ${transaction.amount > 0 ? 'credit' : 'debit'}">
                                     ${transaction.amount > 0 ? '+' : ''}Rs. ${Math.abs(transaction.amount).toLocaleString('en-US', {minimumFractionDigits: 2})}
                                 </div>
                             </div>
-                        `).join('');
+                            `;
+                        }).join('');
                     } else {
                         noDataElement.style.display = 'block';
                     }
@@ -833,6 +912,9 @@
         }
 
         // Load loan status
+        // Store current loan data globally for cancel function
+        let currentDashboardLoan = null;
+
         async function loadLoanStatus() {
             try {
                 const response = await fetch('/api/customer/loans', {
@@ -843,17 +925,73 @@
                     const loanData = await response.json();
                     if (loanData.success && loanData.data.length > 0) {
                         const activeLoan = loanData.data.find(loan => loan.status === 'ACTIVE') || loanData.data[0];
+                        currentDashboardLoan = activeLoan; // Store for cancel function
                         
+                        // Update loan amounts
                         document.getElementById('loanBalance').textContent = 
-                            `Rs. ${parseFloat(activeLoan.remainingBalance || 0).toLocaleString('en-US')}`;
+                            `Rs. ${parseFloat(activeLoan.remainingBalance || 0).toLocaleString('en-US', {minimumFractionDigits: 2})}`;
                         document.getElementById('nextEmi').textContent = 
-                            `Rs. ${parseFloat(activeLoan.emiAmount || 0).toLocaleString('en-US')}`;
+                            `Rs. ${parseFloat(activeLoan.emiAmount || 0).toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+                        
+                        // Update loan type and status
+                        document.getElementById('loanTypeName').textContent = 
+                            activeLoan.loanProductName || activeLoan.loanTypeDisplayName || 'Personal Loan';
+                        
+                        const statusBadge = document.getElementById('loanStatusBadge');
+                        statusBadge.textContent = activeLoan.statusDisplayName || activeLoan.status;
+                        statusBadge.className = `status-badge ${activeLoan.status.toLowerCase()}`;
+                        
+                        // Show cancel button for pending loans
+                        const loanActions = document.getElementById('loanActions');
+                        if (activeLoan.status === 'PENDING' || activeLoan.status === 'UNDER_REVIEW') {
+                            loanActions.style.display = 'block';
+                        } else {
+                            loanActions.style.display = 'none';
+                        }
                         
                         document.getElementById('loanStatusCard').style.display = 'block';
                     }
                 }
             } catch (error) {
                 console.error('Failed to load loan status:', error);
+            }
+        }
+
+        // Cancel loan application from dashboard
+        async function cancelDashboardLoan() {
+            if (!currentDashboardLoan) {
+                alert('No loan data available');
+                return;
+            }
+
+            const loanProductName = currentDashboardLoan.loanProductName || 'Personal Loan';
+            if (!confirm(`Are you sure you want to cancel your ${loanProductName} application? This action cannot be undone.`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/customer/loans/${currentDashboardLoan.loanId}/cancel`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        reason: 'Cancelled by customer from dashboard'
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('Loan application cancelled successfully');
+                    // Refresh the loan status
+                    loadLoanStatus();
+                } else {
+                    alert(`Failed to cancel loan application: ${result.message}`);
+                }
+            } catch (error) {
+                console.error('Cancel loan error:', error);
+                alert('An error occurred while cancelling the loan application. Please try again.');
             }
         }
 

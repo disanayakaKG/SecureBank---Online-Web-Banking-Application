@@ -50,6 +50,18 @@ public class AuthWebController {
     }
     
     /**
+     * Alternative auth login route
+     * GET /auth/login
+     */
+    @GetMapping("/auth/login")
+    public String authLogin(@RequestParam(value = "error", required = false) String error,
+                           @RequestParam(value = "message", required = false) String message,
+                           @RequestParam(value = "logout", required = false) String logout,
+                           Model model) {
+        return login(error, message, logout, model);
+    }
+    
+    /**
      * Registration page
      * GET /register
      */
