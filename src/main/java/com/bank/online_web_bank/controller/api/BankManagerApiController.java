@@ -57,7 +57,7 @@ public class BankManagerApiController {
     // ========== EXECUTIVE DASHBOARD ==========
     
     /**
-     * Get Manager Dashboard - Using only existing service methods
+     * Get Manager Dashboard
      * GET /api/manager/dashboard
      */
     @GetMapping("/dashboard")
@@ -103,7 +103,7 @@ public class BankManagerApiController {
     // ========== STAFF MANAGEMENT ==========
     
     /**
-     * Create Staff Account - Using existing createStaffUser
+     * Create Staff Account
      * POST /api/manager/staff
      */
     @PostMapping("/staff")
@@ -162,7 +162,7 @@ public class BankManagerApiController {
     }
     
     /**
-     * Get All Staff Members - Using existing methods with fallback
+     * Get All Staff Members
      * GET /api/manager/staff
      */
     @GetMapping("/staff")
@@ -218,7 +218,7 @@ public class BankManagerApiController {
     }
     
     /**
-     * Get Staff Performance Metrics - Simple implementation
+     * Get Staff Performance Metrics
      * GET /api/manager/staff/{userId}/performance
      */
     @GetMapping("/staff/{userId}/performance")
@@ -279,7 +279,7 @@ public class BankManagerApiController {
     // ========== FINANCIAL REPORTS ==========
     
     /**
-     * Get Financial Reports Summary - Using existing report methods
+     * Get Financial Reports Summary
      * GET /api/manager/reports/financial
      */
     @GetMapping("/reports/financial")
@@ -345,7 +345,7 @@ public class BankManagerApiController {
     // ========== RISK MANAGEMENT ==========
     
     /**
-     * Get High Value Transactions - Returns transactions above specified threshold
+     * Get High Value Transactions
      * GET /api/manager/risk/high-value-transactions
      */
     @GetMapping("/risk/high-value-transactions")
@@ -392,7 +392,7 @@ public class BankManagerApiController {
     // ========== LOAN PORTFOLIO MANAGEMENT ==========
     
     /**
-     * Approve High Value Loan - Using existing approveLoan
+     * Approve High Value Loan
      * POST /api/manager/loans/{loanId}/approve
      */
     @PostMapping("/loans/{loanId}/approve")
@@ -440,7 +440,7 @@ public class BankManagerApiController {
     }
     
     /**
-     * Get Loan Portfolio Overview - Using existing methods
+     * Get Loan Portfolio Overview
      * GET /api/manager/loans/portfolio
      */
     @GetMapping("/loans/portfolio")

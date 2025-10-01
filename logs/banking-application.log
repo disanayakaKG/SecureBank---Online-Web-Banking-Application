@@ -7595,3 +7595,2931 @@ This generated password is for development use only. Your security configuration
 2025-10-02T02:08:26.585+05:30  INFO 73044 --- [online-web-bank] [http-nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
 2025-10-02T02:08:26.586+05:30  INFO 73044 --- [online-web-bank] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
 2025-10-02T02:08:26.586+05:30  INFO 73044 --- [online-web-bank] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2025-10-02T02:11:17.656+05:30  INFO 73044 --- [online-web-bank] [http-nio-8080-exec-10] c.b.o.controller.api.AuthApiController   : Login attempt for email: isurudev2004@gmail.com
+2025-10-02T02:11:17.658+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-10] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.email=?
+2025-10-02T02:11:17.932+05:30  INFO 73044 --- [online-web-bank] [http-nio-8080-exec-10] c.b.o.service.impl.AuthServiceImpl       : Session created for user: isurudev2004@gmail.com
+2025-10-02T02:11:17.932+05:30  INFO 73044 --- [online-web-bank] [http-nio-8080-exec-10] c.b.o.service.impl.AuthServiceImpl       : AUTH_EVENT: [2025-10-02T02:11:17.932798] LOGIN_SUCCESS - User: isurudev2004@gmail.com, IP: Unknown, Details: User successfully authenticated
+2025-10-02T02:11:17.933+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-10] org.hibernate.SQL                        : 
+    update
+        users 
+    set
+        address=?,
+        deleted_at=?,
+        deleted_by_id=?,
+        email=?,
+        first_name=?,
+        is_soft_deleted=?,
+        last_login=?,
+        last_name=?,
+        nic_passport=?,
+        password=?,
+        phone_number=?,
+        role=?,
+        status=?,
+        two_factor_enabled=?,
+        updated_at=? 
+    where
+        user_id=?
+2025-10-02T02:11:19.490+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    select
+        l1_0.loan_id,
+        l1_0.approved_at,
+        l1_0.approved_by_id,
+        l1_0.created_at,
+        l1_0.customer_id,
+        l1_0.disbursed_at,
+        l1_0.disbursement_account_id,
+        l1_0.emi_amount,
+        l1_0.interest_rate,
+        l1_0.last_payment_date,
+        l1_0.loan_number,
+        l1_0.loan_product_id,
+        l1_0.loan_type,
+        l1_0.monthly_income,
+        l1_0.next_emi_date,
+        l1_0.payments_made,
+        l1_0.principal_amount,
+        l1_0.purpose,
+        l1_0.rejection_reason,
+        l1_0.remaining_balance,
+        l1_0.status,
+        l1_0.tenure_months,
+        l1_0.total_interest,
+        l1_0.updated_at 
+    from
+        loans l1_0 
+    where
+        l1_0.customer_id=? 
+    order by
+        l1_0.created_at desc
+2025-10-02T02:11:19.490+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-3] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:19.490+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-2] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:19.494+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-3] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.user_id=?
+2025-10-02T02:11:19.497+05:30  INFO 73044 --- [online-web-bank] [http-nio-8080-exec-3] c.b.o.service.impl.AccountServiceImpl    : Found 3 total accounts for customer ID: 3
+2025-10-02T02:11:19.497+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        t1_0.transaction_id,
+        t1_0.amount,
+        t1_0.approved_by,
+        t1_0.beneficiary_account,
+        t1_0.beneficiary_bank,
+        t1_0.beneficiary_name,
+        t1_0.created_at,
+        t1_0.description,
+        t1_0.device_info,
+        t1_0.external_reference,
+        t1_0.from_account_id,
+        t1_0.from_account_balance,
+        t1_0.initiated_by,
+        t1_0.ip_address,
+        t1_0.is_reversal,
+        t1_0.location_info,
+        t1_0.original_transaction_id,
+        t1_0.processed_at,
+        t1_0.processed_by,
+        t1_0.remarks,
+        t1_0.reversal_reason,
+        t1_0.service_charge,
+        t1_0.status,
+        t1_0.to_account_id,
+        t1_0.to_account_balance,
+        t1_0.total_amount,
+        t1_0.transaction_channel,
+        t1_0.transaction_fee,
+        t1_0.transaction_reference,
+        t1_0.transaction_type,
+        t1_0.updated_at 
+    from
+        transactions t1_0 
+    join
+        accounts fa1_0 
+            on fa1_0.account_id=t1_0.from_account_id 
+    join
+        accounts ta1_0 
+            on ta1_0.account_id=t1_0.to_account_id 
+    where
+        (
+            fa1_0.user_id=? 
+            or ta1_0.user_id=? 
+            or t1_0.initiated_by=?
+        ) 
+    order by
+        t1_0.created_at desc 
+    limit
+        ?
+2025-10-02T02:11:19.499+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    select
+        lp1_0.product_id,
+        lp1_0.created_at,
+        lp1_0.current_interest_rate,
+        lp1_0.description,
+        lp1_0.is_active,
+        lp1_0.loan_type,
+        lp1_0.max_amount,
+        lp1_0.max_interest_rate,
+        lp1_0.max_tenure_months,
+        lp1_0.min_amount,
+        lp1_0.min_interest_rate,
+        lp1_0.min_tenure_months,
+        lp1_0.processing_fee,
+        lp1_0.product_code,
+        lp1_0.product_name,
+        lp1_0.updated_at 
+    from
+        loan_products lp1_0 
+    where
+        lp1_0.product_id=?
+2025-10-02T02:11:19.500+05:30  INFO 73044 --- [online-web-bank] [http-nio-8080-exec-3] c.b.o.service.impl.AccountServiceImpl    : Returning ALL 3 active accounts for customer ID: 3
+2025-10-02T02:11:19.504+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        count(t1_0.transaction_id) 
+    from
+        transactions t1_0 
+    join
+        accounts fa1_0 
+            on fa1_0.account_id=t1_0.from_account_id 
+    join
+        accounts ta1_0 
+            on ta1_0.account_id=t1_0.to_account_id 
+    where
+        (
+            fa1_0.user_id=? 
+            or ta1_0.user_id=? 
+            or t1_0.initiated_by=?
+        )
+2025-10-02T02:11:19.507+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.account_id=?
+2025-10-02T02:11:19.508+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.account_id=?
+2025-10-02T02:11:19.509+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:19.510+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.account_id=?
+2025-10-02T02:11:19.514+05:30  WARN 73044 --- [online-web-bank] [http-nio-8080-exec-4] ration$PageModule$WarningLoggingModifier : Serializing PageImpl instances as-is is not supported, meaning that there is no guarantee about the stability of the resulting JSON structure!
+	For a stable JSON structure, please use Spring Data's PagedModel (globally via @EnableSpringDataWebSupport(pageSerializationMode = VIA_DTO))
+	or Spring HATEOAS and Spring Data's PagedResourcesAssembler as documented in https://docs.spring.io/spring-data/commons/reference/repositories/core-extensions.html#core.web.pageables.
+
+2025-10-02T02:11:26.476+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-8] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:26.478+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-8] org.hibernate.SQL                        : 
+    select
+        b1_0.beneficiary_id,
+        b1_0.bank_code,
+        b1_0.bank_name,
+        b1_0.beneficiary_account_number,
+        b1_0.beneficiary_name,
+        b1_0.beneficiary_type,
+        b1_0.branch_name,
+        b1_0.created_at,
+        b1_0.created_by,
+        b1_0.email,
+        b1_0.last_used_at,
+        b1_0.nickname,
+        b1_0.notes,
+        b1_0.phone_number,
+        b1_0.status,
+        b1_0.updated_at,
+        b1_0.user_id 
+    from
+        beneficiaries b1_0 
+    where
+        b1_0.user_id=? 
+    order by
+        b1_0.created_at desc
+2025-10-02T02:11:30.778+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-10] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:30.780+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-10] org.hibernate.SQL                        : 
+    select
+        b1_0.beneficiary_id,
+        b1_0.bank_code,
+        b1_0.bank_name,
+        b1_0.beneficiary_account_number,
+        b1_0.beneficiary_name,
+        b1_0.beneficiary_type,
+        b1_0.branch_name,
+        b1_0.created_at,
+        b1_0.created_by,
+        b1_0.email,
+        b1_0.last_used_at,
+        b1_0.nickname,
+        b1_0.notes,
+        b1_0.phone_number,
+        b1_0.status,
+        b1_0.updated_at,
+        b1_0.user_id 
+    from
+        beneficiaries b1_0 
+    where
+        b1_0.beneficiary_id=?
+2025-10-02T02:11:30.784+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-10] org.hibernate.SQL                        : 
+    delete 
+    from
+        beneficiaries 
+    where
+        beneficiary_id=?
+2025-10-02T02:11:30.794+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:30.796+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        b1_0.beneficiary_id,
+        b1_0.bank_code,
+        b1_0.bank_name,
+        b1_0.beneficiary_account_number,
+        b1_0.beneficiary_name,
+        b1_0.beneficiary_type,
+        b1_0.branch_name,
+        b1_0.created_at,
+        b1_0.created_by,
+        b1_0.email,
+        b1_0.last_used_at,
+        b1_0.nickname,
+        b1_0.notes,
+        b1_0.phone_number,
+        b1_0.status,
+        b1_0.updated_at,
+        b1_0.user_id 
+    from
+        beneficiaries b1_0 
+    where
+        b1_0.user_id=? 
+    order by
+        b1_0.created_at desc
+2025-10-02T02:11:34.350+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:34.350+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-2] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:34.351+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        t1_0.transaction_id,
+        t1_0.amount,
+        t1_0.approved_by,
+        t1_0.beneficiary_account,
+        t1_0.beneficiary_bank,
+        t1_0.beneficiary_name,
+        t1_0.created_at,
+        t1_0.description,
+        t1_0.device_info,
+        t1_0.external_reference,
+        t1_0.from_account_id,
+        t1_0.from_account_balance,
+        t1_0.initiated_by,
+        t1_0.ip_address,
+        t1_0.is_reversal,
+        t1_0.location_info,
+        t1_0.original_transaction_id,
+        t1_0.processed_at,
+        t1_0.processed_by,
+        t1_0.remarks,
+        t1_0.reversal_reason,
+        t1_0.service_charge,
+        t1_0.status,
+        t1_0.to_account_id,
+        t1_0.to_account_balance,
+        t1_0.total_amount,
+        t1_0.transaction_channel,
+        t1_0.transaction_fee,
+        t1_0.transaction_reference,
+        t1_0.transaction_type,
+        t1_0.updated_at 
+    from
+        transactions t1_0 
+    join
+        accounts fa1_0 
+            on fa1_0.account_id=t1_0.from_account_id 
+    join
+        accounts ta1_0 
+            on ta1_0.account_id=t1_0.to_account_id 
+    where
+        (
+            fa1_0.user_id=? 
+            or ta1_0.user_id=? 
+            or t1_0.initiated_by=?
+        ) 
+    order by
+        t1_0.created_at desc 
+    limit
+        ?
+2025-10-02T02:11:34.351+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-3] org.hibernate.SQL                        : 
+    select
+        l1_0.loan_id,
+        l1_0.approved_at,
+        l1_0.approved_by_id,
+        l1_0.created_at,
+        l1_0.customer_id,
+        l1_0.disbursed_at,
+        l1_0.disbursement_account_id,
+        l1_0.emi_amount,
+        l1_0.interest_rate,
+        l1_0.last_payment_date,
+        l1_0.loan_number,
+        l1_0.loan_product_id,
+        l1_0.loan_type,
+        l1_0.monthly_income,
+        l1_0.next_emi_date,
+        l1_0.payments_made,
+        l1_0.principal_amount,
+        l1_0.purpose,
+        l1_0.rejection_reason,
+        l1_0.remaining_balance,
+        l1_0.status,
+        l1_0.tenure_months,
+        l1_0.total_interest,
+        l1_0.updated_at 
+    from
+        loans l1_0 
+    where
+        l1_0.customer_id=? 
+    order by
+        l1_0.created_at desc
+2025-10-02T02:11:34.352+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.user_id=?
+2025-10-02T02:11:34.352+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-3] org.hibernate.SQL                        : 
+    select
+        lp1_0.product_id,
+        lp1_0.created_at,
+        lp1_0.current_interest_rate,
+        lp1_0.description,
+        lp1_0.is_active,
+        lp1_0.loan_type,
+        lp1_0.max_amount,
+        lp1_0.max_interest_rate,
+        lp1_0.max_tenure_months,
+        lp1_0.min_amount,
+        lp1_0.min_interest_rate,
+        lp1_0.min_tenure_months,
+        lp1_0.processing_fee,
+        lp1_0.product_code,
+        lp1_0.product_name,
+        lp1_0.updated_at 
+    from
+        loan_products lp1_0 
+    where
+        lp1_0.product_id=?
+2025-10-02T02:11:34.353+05:30  INFO 73044 --- [online-web-bank] [http-nio-8080-exec-5] c.b.o.service.impl.AccountServiceImpl    : Found 3 total accounts for customer ID: 3
+2025-10-02T02:11:34.353+05:30  INFO 73044 --- [online-web-bank] [http-nio-8080-exec-5] c.b.o.service.impl.AccountServiceImpl    : Returning ALL 3 active accounts for customer ID: 3
+2025-10-02T02:11:34.354+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        count(t1_0.transaction_id) 
+    from
+        transactions t1_0 
+    join
+        accounts fa1_0 
+            on fa1_0.account_id=t1_0.from_account_id 
+    join
+        accounts ta1_0 
+            on ta1_0.account_id=t1_0.to_account_id 
+    where
+        (
+            fa1_0.user_id=? 
+            or ta1_0.user_id=? 
+            or t1_0.initiated_by=?
+        )
+2025-10-02T02:11:34.356+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.account_id=?
+2025-10-02T02:11:34.357+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.account_id=?
+2025-10-02T02:11:34.358+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:34.359+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.account_id=?
+2025-10-02T02:11:35.606+05:30 ERROR 73044 --- [online-web-bank] [http-nio-8080-exec-1] c.b.o.e.handler.GlobalExceptionHandler   : Unexpected error: No static resource css/components/tables.css.
+
+org.springframework.web.servlet.resource.NoResourceFoundException: No static resource css/components/tables.css.
+	at org.springframework.web.servlet.resource.ResourceHttpRequestHandler.handleRequest(ResourceHttpRequestHandler.java:585) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.mvc.HttpRequestHandlerAdapter.handle(HttpRequestHandlerAdapter.java:52) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1089) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.FrameworkServlet.doGet(FrameworkServlet.java:903) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:564) ~[tomcat-embed-core-10.1.46.jar:6.0]
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658) ~[tomcat-embed-core-10.1.46.jar:6.0]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:195) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51) ~[tomcat-embed-websocket-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$3(FilterChainProxy.java:231) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$FilterObservation$SimpleFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:490) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:351) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator.lambda$wrapSecured$0(ObservationFilterChainDecorator.java:83) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:129) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:101) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:125) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:119) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:131) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:85) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:100) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:179) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.session.ConcurrentSessionFilter.doFilter(ConcurrentSessionFilter.java:151) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.session.ConcurrentSessionFilter.doFilter(ConcurrentSessionFilter.java:129) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:107) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:93) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$0(ObservationFilterChainDecorator.java:334) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:233) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:191) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.ServletRequestPathFilter.doFilter(ServletRequestPathFilter.java:52) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebSecurityConfiguration.java:319) ~[spring-security-config-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.handler.HandlerMappingIntrospector.lambda$createCacheFilter$4(HandlerMappingIntrospector.java:267) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.config.annotation.web.configuration.WebMvcSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebMvcSecurityConfiguration.java:240) ~[spring-security-config-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:362) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:278) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.springframework.web.filter.ServerHttpObservationFilter.doFilterInternal(ServerHttpObservationFilter.java:110) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:167) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:483) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:116) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:344) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:398) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:903) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1776) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:975) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:493) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at java.base/java.lang.Thread.run(Thread.java:840) ~[na:na]
+
+2025-10-02T02:11:35.612+05:30  WARN 73044 --- [online-web-bank] [http-nio-8080-exec-1] .m.m.a.ExceptionHandlerExceptionResolver : Resolved [org.springframework.web.servlet.resource.NoResourceFoundException: No static resource css/components/tables.css.]
+2025-10-02T02:11:35.627+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-2] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:35.627+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    select
+        t1_0.transaction_id,
+        t1_0.amount,
+        t1_0.approved_by,
+        t1_0.beneficiary_account,
+        t1_0.beneficiary_bank,
+        t1_0.beneficiary_name,
+        t1_0.created_at,
+        t1_0.description,
+        t1_0.device_info,
+        t1_0.external_reference,
+        t1_0.from_account_id,
+        t1_0.from_account_balance,
+        t1_0.initiated_by,
+        t1_0.ip_address,
+        t1_0.is_reversal,
+        t1_0.location_info,
+        t1_0.original_transaction_id,
+        t1_0.processed_at,
+        t1_0.processed_by,
+        t1_0.remarks,
+        t1_0.reversal_reason,
+        t1_0.service_charge,
+        t1_0.status,
+        t1_0.to_account_id,
+        t1_0.to_account_balance,
+        t1_0.total_amount,
+        t1_0.transaction_channel,
+        t1_0.transaction_fee,
+        t1_0.transaction_reference,
+        t1_0.transaction_type,
+        t1_0.updated_at 
+    from
+        transactions t1_0 
+    join
+        accounts fa1_0 
+            on fa1_0.account_id=t1_0.from_account_id 
+    join
+        accounts ta1_0 
+            on ta1_0.account_id=t1_0.to_account_id 
+    where
+        (
+            fa1_0.user_id=? 
+            or ta1_0.user_id=? 
+            or t1_0.initiated_by=?
+        ) 
+    order by
+        t1_0.created_at desc 
+    limit
+        ?
+2025-10-02T02:11:35.627+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-7] org.hibernate.SQL                        : 
+    select
+        count(t1_0.transaction_id) 
+    from
+        transactions t1_0 
+    where
+        t1_0.status=?
+2025-10-02T02:11:35.628+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-2] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.user_id=?
+2025-10-02T02:11:35.629+05:30  INFO 73044 --- [online-web-bank] [http-nio-8080-exec-2] c.b.o.service.impl.AccountServiceImpl    : Found 3 total accounts for customer ID: 3
+2025-10-02T02:11:35.629+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-7] org.hibernate.SQL                        : 
+    select
+        count(t1_0.transaction_id) 
+    from
+        transactions t1_0 
+    where
+        t1_0.status=?
+2025-10-02T02:11:35.629+05:30  INFO 73044 --- [online-web-bank] [http-nio-8080-exec-2] c.b.o.service.impl.AccountServiceImpl    : Returning ALL 3 active accounts for customer ID: 3
+2025-10-02T02:11:35.630+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.account_id=?
+2025-10-02T02:11:35.631+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-7] org.hibernate.SQL                        : 
+    select
+        count(t1_0.transaction_id) 
+    from
+        transactions t1_0 
+    where
+        t1_0.status=?
+2025-10-02T02:11:35.631+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.account_id=?
+2025-10-02T02:11:35.632+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:35.633+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.account_id=?
+2025-10-02T02:11:38.391+05:30 ERROR 73044 --- [online-web-bank] [http-nio-8080-exec-4] c.b.o.e.handler.GlobalExceptionHandler   : Unexpected error: No static resource api/customer/transactions/76.
+
+org.springframework.web.servlet.resource.NoResourceFoundException: No static resource api/customer/transactions/76.
+	at org.springframework.web.servlet.resource.ResourceHttpRequestHandler.handleRequest(ResourceHttpRequestHandler.java:585) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.mvc.HttpRequestHandlerAdapter.handle(HttpRequestHandlerAdapter.java:52) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1089) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.FrameworkServlet.doGet(FrameworkServlet.java:903) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:564) ~[tomcat-embed-core-10.1.46.jar:6.0]
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658) ~[tomcat-embed-core-10.1.46.jar:6.0]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:195) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51) ~[tomcat-embed-websocket-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$3(FilterChainProxy.java:231) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$FilterObservation$SimpleFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:490) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:351) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator.lambda$wrapSecured$0(ObservationFilterChainDecorator.java:83) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:129) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:101) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:125) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:119) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:131) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:85) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:100) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:179) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.session.ConcurrentSessionFilter.doFilter(ConcurrentSessionFilter.java:151) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.session.ConcurrentSessionFilter.doFilter(ConcurrentSessionFilter.java:129) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:107) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:93) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$0(ObservationFilterChainDecorator.java:334) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:233) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:191) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.ServletRequestPathFilter.doFilter(ServletRequestPathFilter.java:52) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebSecurityConfiguration.java:319) ~[spring-security-config-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.handler.HandlerMappingIntrospector.lambda$createCacheFilter$4(HandlerMappingIntrospector.java:267) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.config.annotation.web.configuration.WebMvcSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebMvcSecurityConfiguration.java:240) ~[spring-security-config-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:362) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:278) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.springframework.web.filter.ServerHttpObservationFilter.doFilterInternal(ServerHttpObservationFilter.java:110) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:167) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:483) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:116) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:344) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:398) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:903) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1776) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:975) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:493) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at java.base/java.lang.Thread.run(Thread.java:840) ~[na:na]
+
+2025-10-02T02:11:38.392+05:30  WARN 73044 --- [online-web-bank] [http-nio-8080-exec-4] .m.m.a.ExceptionHandlerExceptionResolver : Resolved [org.springframework.web.servlet.resource.NoResourceFoundException: No static resource api/customer/transactions/76.]
+2025-10-02T02:11:39.425+05:30 ERROR 73044 --- [online-web-bank] [http-nio-8080-exec-8] c.b.o.e.handler.GlobalExceptionHandler   : Unexpected error: No static resource api/customer/transactions/72.
+
+org.springframework.web.servlet.resource.NoResourceFoundException: No static resource api/customer/transactions/72.
+	at org.springframework.web.servlet.resource.ResourceHttpRequestHandler.handleRequest(ResourceHttpRequestHandler.java:585) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.mvc.HttpRequestHandlerAdapter.handle(HttpRequestHandlerAdapter.java:52) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1089) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.FrameworkServlet.doGet(FrameworkServlet.java:903) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:564) ~[tomcat-embed-core-10.1.46.jar:6.0]
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658) ~[tomcat-embed-core-10.1.46.jar:6.0]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:195) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51) ~[tomcat-embed-websocket-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$3(FilterChainProxy.java:231) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$FilterObservation$SimpleFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:490) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:351) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator.lambda$wrapSecured$0(ObservationFilterChainDecorator.java:83) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:129) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:101) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:125) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:119) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:131) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:85) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:100) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:179) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.session.ConcurrentSessionFilter.doFilter(ConcurrentSessionFilter.java:151) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.session.ConcurrentSessionFilter.doFilter(ConcurrentSessionFilter.java:129) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:107) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:93) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$0(ObservationFilterChainDecorator.java:334) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:233) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:191) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.ServletRequestPathFilter.doFilter(ServletRequestPathFilter.java:52) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebSecurityConfiguration.java:319) ~[spring-security-config-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.handler.HandlerMappingIntrospector.lambda$createCacheFilter$4(HandlerMappingIntrospector.java:267) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.config.annotation.web.configuration.WebMvcSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebMvcSecurityConfiguration.java:240) ~[spring-security-config-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:362) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:278) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.springframework.web.filter.ServerHttpObservationFilter.doFilterInternal(ServerHttpObservationFilter.java:110) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:167) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:483) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:116) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:344) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:398) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:903) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1776) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:975) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:493) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at java.base/java.lang.Thread.run(Thread.java:840) ~[na:na]
+
+2025-10-02T02:11:39.427+05:30  WARN 73044 --- [online-web-bank] [http-nio-8080-exec-8] .m.m.a.ExceptionHandlerExceptionResolver : Resolved [org.springframework.web.servlet.resource.NoResourceFoundException: No static resource api/customer/transactions/72.]
+2025-10-02T02:11:39.831+05:30 ERROR 73044 --- [online-web-bank] [http-nio-8080-exec-9] c.b.o.e.handler.GlobalExceptionHandler   : Unexpected error: No static resource api/customer/transactions/70.
+
+org.springframework.web.servlet.resource.NoResourceFoundException: No static resource api/customer/transactions/70.
+	at org.springframework.web.servlet.resource.ResourceHttpRequestHandler.handleRequest(ResourceHttpRequestHandler.java:585) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.mvc.HttpRequestHandlerAdapter.handle(HttpRequestHandlerAdapter.java:52) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1089) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.FrameworkServlet.doGet(FrameworkServlet.java:903) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:564) ~[tomcat-embed-core-10.1.46.jar:6.0]
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658) ~[tomcat-embed-core-10.1.46.jar:6.0]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:195) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51) ~[tomcat-embed-websocket-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$3(FilterChainProxy.java:231) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$FilterObservation$SimpleFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:490) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:351) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator.lambda$wrapSecured$0(ObservationFilterChainDecorator.java:83) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:129) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:101) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:125) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:119) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:131) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:85) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:100) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:179) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.session.ConcurrentSessionFilter.doFilter(ConcurrentSessionFilter.java:151) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.session.ConcurrentSessionFilter.doFilter(ConcurrentSessionFilter.java:129) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:107) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:93) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$0(ObservationFilterChainDecorator.java:334) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:233) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:191) ~[spring-security-web-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.ServletRequestPathFilter.doFilter(ServletRequestPathFilter.java:52) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebSecurityConfiguration.java:319) ~[spring-security-config-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.servlet.handler.HandlerMappingIntrospector.lambda$createCacheFilter$4(HandlerMappingIntrospector.java:267) ~[spring-webmvc-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.security.config.annotation.web.configuration.WebMvcSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebMvcSecurityConfiguration.java:240) ~[spring-security-config-6.5.5.jar:6.5.5]
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:362) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:278) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.springframework.web.filter.ServerHttpObservationFilter.doFilterInternal(ServerHttpObservationFilter.java:110) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.11.jar:6.2.11]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:167) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:483) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:116) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:344) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:398) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:903) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1776) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:975) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:493) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63) ~[tomcat-embed-core-10.1.46.jar:10.1.46]
+	at java.base/java.lang.Thread.run(Thread.java:840) ~[na:na]
+
+2025-10-02T02:11:39.832+05:30  WARN 73044 --- [online-web-bank] [http-nio-8080-exec-9] .m.m.a.ExceptionHandlerExceptionResolver : Resolved [org.springframework.web.servlet.resource.NoResourceFoundException: No static resource api/customer/transactions/70.]
+2025-10-02T02:11:42.460+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-6] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:42.460+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-7] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:42.460+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        t1_0.transaction_id,
+        t1_0.amount,
+        t1_0.approved_by,
+        t1_0.beneficiary_account,
+        t1_0.beneficiary_bank,
+        t1_0.beneficiary_name,
+        t1_0.created_at,
+        t1_0.description,
+        t1_0.device_info,
+        t1_0.external_reference,
+        t1_0.from_account_id,
+        t1_0.from_account_balance,
+        t1_0.initiated_by,
+        t1_0.ip_address,
+        t1_0.is_reversal,
+        t1_0.location_info,
+        t1_0.original_transaction_id,
+        t1_0.processed_at,
+        t1_0.processed_by,
+        t1_0.remarks,
+        t1_0.reversal_reason,
+        t1_0.service_charge,
+        t1_0.status,
+        t1_0.to_account_id,
+        t1_0.to_account_balance,
+        t1_0.total_amount,
+        t1_0.transaction_channel,
+        t1_0.transaction_fee,
+        t1_0.transaction_reference,
+        t1_0.transaction_type,
+        t1_0.updated_at 
+    from
+        transactions t1_0 
+    join
+        accounts fa1_0 
+            on fa1_0.account_id=t1_0.from_account_id 
+    join
+        accounts ta1_0 
+            on ta1_0.account_id=t1_0.to_account_id 
+    where
+        (
+            fa1_0.user_id=? 
+            or ta1_0.user_id=? 
+            or t1_0.initiated_by=?
+        ) 
+    order by
+        t1_0.created_at desc 
+    limit
+        ?
+2025-10-02T02:11:42.461+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-2] org.hibernate.SQL                        : 
+    select
+        l1_0.loan_id,
+        l1_0.approved_at,
+        l1_0.approved_by_id,
+        l1_0.created_at,
+        l1_0.customer_id,
+        l1_0.disbursed_at,
+        l1_0.disbursement_account_id,
+        l1_0.emi_amount,
+        l1_0.interest_rate,
+        l1_0.last_payment_date,
+        l1_0.loan_number,
+        l1_0.loan_product_id,
+        l1_0.loan_type,
+        l1_0.monthly_income,
+        l1_0.next_emi_date,
+        l1_0.payments_made,
+        l1_0.principal_amount,
+        l1_0.purpose,
+        l1_0.rejection_reason,
+        l1_0.remaining_balance,
+        l1_0.status,
+        l1_0.tenure_months,
+        l1_0.total_interest,
+        l1_0.updated_at 
+    from
+        loans l1_0 
+    where
+        l1_0.customer_id=? 
+    order by
+        l1_0.created_at desc
+2025-10-02T02:11:42.462+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-7] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.user_id=?
+2025-10-02T02:11:42.462+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-2] org.hibernate.SQL                        : 
+    select
+        lp1_0.product_id,
+        lp1_0.created_at,
+        lp1_0.current_interest_rate,
+        lp1_0.description,
+        lp1_0.is_active,
+        lp1_0.loan_type,
+        lp1_0.max_amount,
+        lp1_0.max_interest_rate,
+        lp1_0.max_tenure_months,
+        lp1_0.min_amount,
+        lp1_0.min_interest_rate,
+        lp1_0.min_tenure_months,
+        lp1_0.processing_fee,
+        lp1_0.product_code,
+        lp1_0.product_name,
+        lp1_0.updated_at 
+    from
+        loan_products lp1_0 
+    where
+        lp1_0.product_id=?
+2025-10-02T02:11:42.462+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        count(t1_0.transaction_id) 
+    from
+        transactions t1_0 
+    join
+        accounts fa1_0 
+            on fa1_0.account_id=t1_0.from_account_id 
+    join
+        accounts ta1_0 
+            on ta1_0.account_id=t1_0.to_account_id 
+    where
+        (
+            fa1_0.user_id=? 
+            or ta1_0.user_id=? 
+            or t1_0.initiated_by=?
+        )
+2025-10-02T02:11:42.462+05:30  INFO 73044 --- [online-web-bank] [http-nio-8080-exec-7] c.b.o.service.impl.AccountServiceImpl    : Found 3 total accounts for customer ID: 3
+2025-10-02T02:11:42.462+05:30  INFO 73044 --- [online-web-bank] [http-nio-8080-exec-7] c.b.o.service.impl.AccountServiceImpl    : Returning ALL 3 active accounts for customer ID: 3
+2025-10-02T02:11:42.463+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.account_id=?
+2025-10-02T02:11:42.464+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.account_id=?
+2025-10-02T02:11:42.464+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:42.465+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.account_id=?
+2025-10-02T02:11:43.417+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-6] org.hibernate.SQL                        : 
+    select
+        cs1_0.settings_id,
+        cs1_0.approval_comments,
+        cs1_0.approval_date,
+        cs1_0.approved_by,
+        cs1_0.auto_logout_minutes,
+        cs1_0.created_at,
+        cs1_0.daily_transaction_limit,
+        cs1_0.email_notifications,
+        cs1_0.monthly_transaction_limit,
+        cs1_0.per_transaction_limit,
+        cs1_0.request_date,
+        cs1_0.request_reason,
+        cs1_0.request_status,
+        cs1_0.requested_daily_limit,
+        cs1_0.requested_monthly_limit,
+        cs1_0.requested_per_transaction_limit,
+        cs1_0.sms_notifications,
+        cs1_0.transaction_alerts,
+        cs1_0.two_factor_enabled,
+        cs1_0.updated_at,
+        cs1_0.user_id 
+    from
+        customer_settings cs1_0 
+    left join
+        users u1_0 
+            on u1_0.user_id=cs1_0.user_id 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:43.423+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-6] org.hibernate.SQL                        : 
+    select
+        t1_0.transaction_id,
+        t1_0.amount,
+        t1_0.approved_by,
+        t1_0.beneficiary_account,
+        t1_0.beneficiary_bank,
+        t1_0.beneficiary_name,
+        t1_0.created_at,
+        t1_0.description,
+        t1_0.device_info,
+        t1_0.external_reference,
+        t1_0.from_account_id,
+        t1_0.from_account_balance,
+        t1_0.initiated_by,
+        t1_0.ip_address,
+        t1_0.is_reversal,
+        t1_0.location_info,
+        t1_0.original_transaction_id,
+        t1_0.processed_at,
+        t1_0.processed_by,
+        t1_0.remarks,
+        t1_0.reversal_reason,
+        t1_0.service_charge,
+        t1_0.status,
+        t1_0.to_account_id,
+        t1_0.to_account_balance,
+        t1_0.total_amount,
+        t1_0.transaction_channel,
+        t1_0.transaction_fee,
+        t1_0.transaction_reference,
+        t1_0.transaction_type,
+        t1_0.updated_at 
+    from
+        transactions t1_0 
+    where
+        t1_0.initiated_by=? 
+        and t1_0.created_at between ? and ? 
+        and t1_0.status in (?, ?)
+2025-10-02T02:11:43.425+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-6] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:43.427+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-6] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:47.659+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-3] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:47.660+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        t1_0.transaction_id,
+        t1_0.amount,
+        t1_0.approved_by,
+        t1_0.beneficiary_account,
+        t1_0.beneficiary_bank,
+        t1_0.beneficiary_name,
+        t1_0.created_at,
+        t1_0.description,
+        t1_0.device_info,
+        t1_0.external_reference,
+        t1_0.from_account_id,
+        t1_0.from_account_balance,
+        t1_0.initiated_by,
+        t1_0.ip_address,
+        t1_0.is_reversal,
+        t1_0.location_info,
+        t1_0.original_transaction_id,
+        t1_0.processed_at,
+        t1_0.processed_by,
+        t1_0.remarks,
+        t1_0.reversal_reason,
+        t1_0.service_charge,
+        t1_0.status,
+        t1_0.to_account_id,
+        t1_0.to_account_balance,
+        t1_0.total_amount,
+        t1_0.transaction_channel,
+        t1_0.transaction_fee,
+        t1_0.transaction_reference,
+        t1_0.transaction_type,
+        t1_0.updated_at 
+    from
+        transactions t1_0 
+    join
+        accounts fa1_0 
+            on fa1_0.account_id=t1_0.from_account_id 
+    join
+        accounts ta1_0 
+            on ta1_0.account_id=t1_0.to_account_id 
+    where
+        (
+            fa1_0.user_id=? 
+            or ta1_0.user_id=? 
+            or t1_0.initiated_by=?
+        ) 
+    order by
+        t1_0.created_at desc 
+    limit
+        ?
+2025-10-02T02:11:47.660+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:47.660+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    select
+        l1_0.loan_id,
+        l1_0.approved_at,
+        l1_0.approved_by_id,
+        l1_0.created_at,
+        l1_0.customer_id,
+        l1_0.disbursed_at,
+        l1_0.disbursement_account_id,
+        l1_0.emi_amount,
+        l1_0.interest_rate,
+        l1_0.last_payment_date,
+        l1_0.loan_number,
+        l1_0.loan_product_id,
+        l1_0.loan_type,
+        l1_0.monthly_income,
+        l1_0.next_emi_date,
+        l1_0.payments_made,
+        l1_0.principal_amount,
+        l1_0.purpose,
+        l1_0.rejection_reason,
+        l1_0.remaining_balance,
+        l1_0.status,
+        l1_0.tenure_months,
+        l1_0.total_interest,
+        l1_0.updated_at 
+    from
+        loans l1_0 
+    where
+        l1_0.customer_id=? 
+    order by
+        l1_0.created_at desc
+2025-10-02T02:11:47.661+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-3] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.user_id=?
+2025-10-02T02:11:47.661+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    select
+        lp1_0.product_id,
+        lp1_0.created_at,
+        lp1_0.current_interest_rate,
+        lp1_0.description,
+        lp1_0.is_active,
+        lp1_0.loan_type,
+        lp1_0.max_amount,
+        lp1_0.max_interest_rate,
+        lp1_0.max_tenure_months,
+        lp1_0.min_amount,
+        lp1_0.min_interest_rate,
+        lp1_0.min_tenure_months,
+        lp1_0.processing_fee,
+        lp1_0.product_code,
+        lp1_0.product_name,
+        lp1_0.updated_at 
+    from
+        loan_products lp1_0 
+    where
+        lp1_0.product_id=?
+2025-10-02T02:11:47.662+05:30  INFO 73044 --- [online-web-bank] [http-nio-8080-exec-3] c.b.o.service.impl.AccountServiceImpl    : Found 3 total accounts for customer ID: 3
+2025-10-02T02:11:47.662+05:30  INFO 73044 --- [online-web-bank] [http-nio-8080-exec-3] c.b.o.service.impl.AccountServiceImpl    : Returning ALL 3 active accounts for customer ID: 3
+2025-10-02T02:11:47.662+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        count(t1_0.transaction_id) 
+    from
+        transactions t1_0 
+    join
+        accounts fa1_0 
+            on fa1_0.account_id=t1_0.from_account_id 
+    join
+        accounts ta1_0 
+            on ta1_0.account_id=t1_0.to_account_id 
+    where
+        (
+            fa1_0.user_id=? 
+            or ta1_0.user_id=? 
+            or t1_0.initiated_by=?
+        )
+2025-10-02T02:11:47.663+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.account_id=?
+2025-10-02T02:11:47.664+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.account_id=?
+2025-10-02T02:11:47.664+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:47.665+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.account_id=?
+2025-10-02T02:11:48.863+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-8] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:48.865+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-6] org.hibernate.SQL                        : 
+    select
+        l1_0.loan_id,
+        l1_0.approved_at,
+        l1_0.approved_by_id,
+        l1_0.created_at,
+        l1_0.customer_id,
+        l1_0.disbursed_at,
+        l1_0.disbursement_account_id,
+        l1_0.emi_amount,
+        l1_0.interest_rate,
+        l1_0.last_payment_date,
+        l1_0.loan_number,
+        l1_0.loan_product_id,
+        l1_0.loan_type,
+        l1_0.monthly_income,
+        l1_0.next_emi_date,
+        l1_0.payments_made,
+        l1_0.principal_amount,
+        l1_0.purpose,
+        l1_0.rejection_reason,
+        l1_0.remaining_balance,
+        l1_0.status,
+        l1_0.tenure_months,
+        l1_0.total_interest,
+        l1_0.updated_at 
+    from
+        loans l1_0 
+    where
+        l1_0.customer_id=? 
+    order by
+        l1_0.created_at desc
+2025-10-02T02:11:48.866+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-2] org.hibernate.SQL                        : 
+    select
+        lp1_0.product_id,
+        lp1_0.created_at,
+        lp1_0.current_interest_rate,
+        lp1_0.description,
+        lp1_0.is_active,
+        lp1_0.loan_type,
+        lp1_0.max_amount,
+        lp1_0.max_interest_rate,
+        lp1_0.max_tenure_months,
+        lp1_0.min_amount,
+        lp1_0.min_interest_rate,
+        lp1_0.min_tenure_months,
+        lp1_0.processing_fee,
+        lp1_0.product_code,
+        lp1_0.product_name,
+        lp1_0.updated_at 
+    from
+        loan_products lp1_0 
+    where
+        lp1_0.is_active=1 
+    order by
+        lp1_0.loan_type,
+        lp1_0.product_name
+2025-10-02T02:11:48.866+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-6] org.hibernate.SQL                        : 
+    select
+        lp1_0.product_id,
+        lp1_0.created_at,
+        lp1_0.current_interest_rate,
+        lp1_0.description,
+        lp1_0.is_active,
+        lp1_0.loan_type,
+        lp1_0.max_amount,
+        lp1_0.max_interest_rate,
+        lp1_0.max_tenure_months,
+        lp1_0.min_amount,
+        lp1_0.min_interest_rate,
+        lp1_0.min_tenure_months,
+        lp1_0.processing_fee,
+        lp1_0.product_code,
+        lp1_0.product_name,
+        lp1_0.updated_at 
+    from
+        loan_products lp1_0 
+    where
+        lp1_0.product_id=?
+2025-10-02T02:11:53.501+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:53.502+05:30  INFO 73044 --- [online-web-bank] [http-nio-8080-exec-1] c.b.o.c.api.CustomerApiController        : Loan cancellation request by customer: 3 for loan: 4
+2025-10-02T02:11:53.503+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        l1_0.loan_id,
+        l1_0.approved_at,
+        l1_0.approved_by_id,
+        l1_0.created_at,
+        l1_0.customer_id,
+        l1_0.disbursed_at,
+        l1_0.disbursement_account_id,
+        l1_0.emi_amount,
+        l1_0.interest_rate,
+        l1_0.last_payment_date,
+        l1_0.loan_number,
+        l1_0.loan_product_id,
+        l1_0.loan_type,
+        l1_0.monthly_income,
+        l1_0.next_emi_date,
+        l1_0.payments_made,
+        l1_0.principal_amount,
+        l1_0.purpose,
+        l1_0.rejection_reason,
+        l1_0.remaining_balance,
+        l1_0.status,
+        l1_0.tenure_months,
+        l1_0.total_interest,
+        l1_0.updated_at 
+    from
+        loans l1_0 
+    where
+        l1_0.loan_id=?
+2025-10-02T02:11:53.503+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        lp1_0.product_id,
+        lp1_0.created_at,
+        lp1_0.current_interest_rate,
+        lp1_0.description,
+        lp1_0.is_active,
+        lp1_0.loan_type,
+        lp1_0.max_amount,
+        lp1_0.max_interest_rate,
+        lp1_0.max_tenure_months,
+        lp1_0.min_amount,
+        lp1_0.min_interest_rate,
+        lp1_0.min_tenure_months,
+        lp1_0.processing_fee,
+        lp1_0.product_code,
+        lp1_0.product_name,
+        lp1_0.updated_at 
+    from
+        loan_products lp1_0 
+    where
+        lp1_0.product_id=?
+2025-10-02T02:11:53.505+05:30  INFO 73044 --- [online-web-bank] [http-nio-8080-exec-1] c.b.o.service.impl.LoanServiceImpl       : Loan application 4 cancelled successfully by customer 3
+2025-10-02T02:11:53.506+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-1] org.hibernate.SQL                        : 
+    update
+        loans 
+    set
+        approved_at=?,
+        approved_by_id=?,
+        created_at=?,
+        customer_id=?,
+        disbursed_at=?,
+        disbursement_account_id=?,
+        emi_amount=?,
+        interest_rate=?,
+        last_payment_date=?,
+        loan_number=?,
+        loan_product_id=?,
+        loan_type=?,
+        monthly_income=?,
+        next_emi_date=?,
+        payments_made=?,
+        principal_amount=?,
+        purpose=?,
+        rejection_reason=?,
+        remaining_balance=?,
+        status=?,
+        tenure_months=?,
+        total_interest=?,
+        updated_at=? 
+    where
+        loan_id=?
+2025-10-02T02:11:53.511+05:30  INFO 73044 --- [online-web-bank] [http-nio-8080-exec-1] org.hibernate.orm.jdbc.batch             : HHH100503: On release of batch it still contained JDBC statements
+2025-10-02T02:11:53.511+05:30  WARN 73044 --- [online-web-bank] [http-nio-8080-exec-1] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Error: 1265, SQLState: 01000
+2025-10-02T02:11:53.511+05:30 ERROR 73044 --- [online-web-bank] [http-nio-8080-exec-1] o.h.engine.jdbc.spi.SqlExceptionHelper   : Data truncated for column 'status' at row 1
+2025-10-02T02:11:53.513+05:30 ERROR 73044 --- [online-web-bank] [http-nio-8080-exec-1] c.b.o.c.api.CustomerApiController        : Loan cancellation failed: could not execute batch [Data truncated for column 'status' at row 1] [update loans set approved_at=?,approved_by_id=?,created_at=?,customer_id=?,disbursed_at=?,disbursement_account_id=?,emi_amount=?,interest_rate=?,last_payment_date=?,loan_number=?,loan_product_id=?,loan_type=?,monthly_income=?,next_emi_date=?,payments_made=?,principal_amount=?,purpose=?,rejection_reason=?,remaining_balance=?,status=?,tenure_months=?,total_interest=?,updated_at=? where loan_id=?]
+2025-10-02T02:11:59.081+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-10] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:59.081+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        t1_0.transaction_id,
+        t1_0.amount,
+        t1_0.approved_by,
+        t1_0.beneficiary_account,
+        t1_0.beneficiary_bank,
+        t1_0.beneficiary_name,
+        t1_0.created_at,
+        t1_0.description,
+        t1_0.device_info,
+        t1_0.external_reference,
+        t1_0.from_account_id,
+        t1_0.from_account_balance,
+        t1_0.initiated_by,
+        t1_0.ip_address,
+        t1_0.is_reversal,
+        t1_0.location_info,
+        t1_0.original_transaction_id,
+        t1_0.processed_at,
+        t1_0.processed_by,
+        t1_0.remarks,
+        t1_0.reversal_reason,
+        t1_0.service_charge,
+        t1_0.status,
+        t1_0.to_account_id,
+        t1_0.to_account_balance,
+        t1_0.total_amount,
+        t1_0.transaction_channel,
+        t1_0.transaction_fee,
+        t1_0.transaction_reference,
+        t1_0.transaction_type,
+        t1_0.updated_at 
+    from
+        transactions t1_0 
+    join
+        accounts fa1_0 
+            on fa1_0.account_id=t1_0.from_account_id 
+    join
+        accounts ta1_0 
+            on ta1_0.account_id=t1_0.to_account_id 
+    where
+        (
+            fa1_0.user_id=? 
+            or ta1_0.user_id=? 
+            or t1_0.initiated_by=?
+        ) 
+    order by
+        t1_0.created_at desc 
+    limit
+        ?
+2025-10-02T02:11:59.081+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:59.081+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-9] org.hibernate.SQL                        : 
+    select
+        l1_0.loan_id,
+        l1_0.approved_at,
+        l1_0.approved_by_id,
+        l1_0.created_at,
+        l1_0.customer_id,
+        l1_0.disbursed_at,
+        l1_0.disbursement_account_id,
+        l1_0.emi_amount,
+        l1_0.interest_rate,
+        l1_0.last_payment_date,
+        l1_0.loan_number,
+        l1_0.loan_product_id,
+        l1_0.loan_type,
+        l1_0.monthly_income,
+        l1_0.next_emi_date,
+        l1_0.payments_made,
+        l1_0.principal_amount,
+        l1_0.purpose,
+        l1_0.rejection_reason,
+        l1_0.remaining_balance,
+        l1_0.status,
+        l1_0.tenure_months,
+        l1_0.total_interest,
+        l1_0.updated_at 
+    from
+        loans l1_0 
+    where
+        l1_0.customer_id=? 
+    order by
+        l1_0.created_at desc
+2025-10-02T02:11:59.082+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-10] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.user_id=?
+2025-10-02T02:11:59.082+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-9] org.hibernate.SQL                        : 
+    select
+        lp1_0.product_id,
+        lp1_0.created_at,
+        lp1_0.current_interest_rate,
+        lp1_0.description,
+        lp1_0.is_active,
+        lp1_0.loan_type,
+        lp1_0.max_amount,
+        lp1_0.max_interest_rate,
+        lp1_0.max_tenure_months,
+        lp1_0.min_amount,
+        lp1_0.min_interest_rate,
+        lp1_0.min_tenure_months,
+        lp1_0.processing_fee,
+        lp1_0.product_code,
+        lp1_0.product_name,
+        lp1_0.updated_at 
+    from
+        loan_products lp1_0 
+    where
+        lp1_0.product_id=?
+2025-10-02T02:11:59.083+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        count(t1_0.transaction_id) 
+    from
+        transactions t1_0 
+    join
+        accounts fa1_0 
+            on fa1_0.account_id=t1_0.from_account_id 
+    join
+        accounts ta1_0 
+            on ta1_0.account_id=t1_0.to_account_id 
+    where
+        (
+            fa1_0.user_id=? 
+            or ta1_0.user_id=? 
+            or t1_0.initiated_by=?
+        )
+2025-10-02T02:11:59.083+05:30  INFO 73044 --- [online-web-bank] [http-nio-8080-exec-10] c.b.o.service.impl.AccountServiceImpl    : Found 3 total accounts for customer ID: 3
+2025-10-02T02:11:59.083+05:30  INFO 73044 --- [online-web-bank] [http-nio-8080-exec-10] c.b.o.service.impl.AccountServiceImpl    : Returning ALL 3 active accounts for customer ID: 3
+2025-10-02T02:11:59.083+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.account_id=?
+2025-10-02T02:11:59.084+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.account_id=?
+2025-10-02T02:11:59.085+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:11:59.085+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-4] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.account_id=?
+2025-10-02T02:12:01.840+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-6] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:12:01.843+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-6] org.hibernate.SQL                        : 
+    select
+        st1_0.ticket_id,
+        st1_0.assigned_to,
+        st1_0.closed_at,
+        st1_0.contact_phone,
+        st1_0.created_at,
+        st1_0.created_by,
+        st1_0.customer_id,
+        st1_0.customer_feedback,
+        st1_0.description,
+        st1_0.escalated_at,
+        st1_0.escalated_to,
+        st1_0.first_response_at,
+        st1_0.internal_notes,
+        st1_0.is_escalated,
+        st1_0.language_preference,
+        st1_0.preferred_contact_method,
+        st1_0.priority,
+        st1_0.resolution,
+        st1_0.resolved_at,
+        st1_0.satisfaction_rating,
+        st1_0.sla_due_date,
+        st1_0.status,
+        st1_0.subject,
+        st1_0.ticket_number,
+        st1_0.ticket_type,
+        st1_0.updated_at 
+    from
+        support_tickets st1_0 
+    where
+        st1_0.customer_id=? 
+    limit
+        ?
+2025-10-02T02:12:05.378+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:12:05.383+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        st1_0.ticket_id,
+        st1_0.assigned_to,
+        st1_0.closed_at,
+        st1_0.contact_phone,
+        st1_0.created_at,
+        st1_0.created_by,
+        st1_0.customer_id,
+        st1_0.customer_feedback,
+        st1_0.description,
+        st1_0.escalated_at,
+        st1_0.escalated_to,
+        st1_0.first_response_at,
+        st1_0.internal_notes,
+        st1_0.is_escalated,
+        st1_0.language_preference,
+        st1_0.preferred_contact_method,
+        st1_0.priority,
+        st1_0.resolution,
+        st1_0.resolved_at,
+        st1_0.satisfaction_rating,
+        st1_0.sla_due_date,
+        st1_0.status,
+        st1_0.subject,
+        st1_0.ticket_number,
+        st1_0.ticket_type,
+        st1_0.updated_at 
+    from
+        support_tickets st1_0 
+    where
+        st1_0.customer_id=? 
+    limit
+        ?
+2025-10-02T02:12:08.778+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:12:08.780+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    select
+        st1_0.ticket_id,
+        st1_0.assigned_to,
+        st1_0.closed_at,
+        st1_0.contact_phone,
+        st1_0.created_at,
+        st1_0.created_by,
+        st1_0.customer_id,
+        st1_0.customer_feedback,
+        st1_0.description,
+        st1_0.escalated_at,
+        st1_0.escalated_to,
+        st1_0.first_response_at,
+        st1_0.internal_notes,
+        st1_0.is_escalated,
+        st1_0.language_preference,
+        st1_0.preferred_contact_method,
+        st1_0.priority,
+        st1_0.resolution,
+        st1_0.resolved_at,
+        st1_0.satisfaction_rating,
+        st1_0.sla_due_date,
+        st1_0.status,
+        st1_0.subject,
+        st1_0.ticket_number,
+        st1_0.ticket_type,
+        st1_0.updated_at 
+    from
+        support_tickets st1_0 
+    where
+        st1_0.customer_id=? 
+    limit
+        ?
+2025-10-02T02:12:14.858+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-9] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:12:14.859+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-10] org.hibernate.SQL                        : 
+    select
+        t1_0.transaction_id,
+        t1_0.amount,
+        t1_0.approved_by,
+        t1_0.beneficiary_account,
+        t1_0.beneficiary_bank,
+        t1_0.beneficiary_name,
+        t1_0.created_at,
+        t1_0.description,
+        t1_0.device_info,
+        t1_0.external_reference,
+        t1_0.from_account_id,
+        t1_0.from_account_balance,
+        t1_0.initiated_by,
+        t1_0.ip_address,
+        t1_0.is_reversal,
+        t1_0.location_info,
+        t1_0.original_transaction_id,
+        t1_0.processed_at,
+        t1_0.processed_by,
+        t1_0.remarks,
+        t1_0.reversal_reason,
+        t1_0.service_charge,
+        t1_0.status,
+        t1_0.to_account_id,
+        t1_0.to_account_balance,
+        t1_0.total_amount,
+        t1_0.transaction_channel,
+        t1_0.transaction_fee,
+        t1_0.transaction_reference,
+        t1_0.transaction_type,
+        t1_0.updated_at 
+    from
+        transactions t1_0 
+    join
+        accounts fa1_0 
+            on fa1_0.account_id=t1_0.from_account_id 
+    join
+        accounts ta1_0 
+            on ta1_0.account_id=t1_0.to_account_id 
+    where
+        (
+            fa1_0.user_id=? 
+            or ta1_0.user_id=? 
+            or t1_0.initiated_by=?
+        ) 
+    order by
+        t1_0.created_at desc 
+    limit
+        ?
+2025-10-02T02:12:14.859+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-8] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:12:14.859+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-2] org.hibernate.SQL                        : 
+    select
+        l1_0.loan_id,
+        l1_0.approved_at,
+        l1_0.approved_by_id,
+        l1_0.created_at,
+        l1_0.customer_id,
+        l1_0.disbursed_at,
+        l1_0.disbursement_account_id,
+        l1_0.emi_amount,
+        l1_0.interest_rate,
+        l1_0.last_payment_date,
+        l1_0.loan_number,
+        l1_0.loan_product_id,
+        l1_0.loan_type,
+        l1_0.monthly_income,
+        l1_0.next_emi_date,
+        l1_0.payments_made,
+        l1_0.principal_amount,
+        l1_0.purpose,
+        l1_0.rejection_reason,
+        l1_0.remaining_balance,
+        l1_0.status,
+        l1_0.tenure_months,
+        l1_0.total_interest,
+        l1_0.updated_at 
+    from
+        loans l1_0 
+    where
+        l1_0.customer_id=? 
+    order by
+        l1_0.created_at desc
+2025-10-02T02:12:14.860+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-8] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.user_id=?
+2025-10-02T02:12:14.861+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-10] org.hibernate.SQL                        : 
+    select
+        count(t1_0.transaction_id) 
+    from
+        transactions t1_0 
+    join
+        accounts fa1_0 
+            on fa1_0.account_id=t1_0.from_account_id 
+    join
+        accounts ta1_0 
+            on ta1_0.account_id=t1_0.to_account_id 
+    where
+        (
+            fa1_0.user_id=? 
+            or ta1_0.user_id=? 
+            or t1_0.initiated_by=?
+        )
+2025-10-02T02:12:14.861+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-2] org.hibernate.SQL                        : 
+    select
+        lp1_0.product_id,
+        lp1_0.created_at,
+        lp1_0.current_interest_rate,
+        lp1_0.description,
+        lp1_0.is_active,
+        lp1_0.loan_type,
+        lp1_0.max_amount,
+        lp1_0.max_interest_rate,
+        lp1_0.max_tenure_months,
+        lp1_0.min_amount,
+        lp1_0.min_interest_rate,
+        lp1_0.min_tenure_months,
+        lp1_0.processing_fee,
+        lp1_0.product_code,
+        lp1_0.product_name,
+        lp1_0.updated_at 
+    from
+        loan_products lp1_0 
+    where
+        lp1_0.product_id=?
+2025-10-02T02:12:14.862+05:30  INFO 73044 --- [online-web-bank] [http-nio-8080-exec-8] c.b.o.service.impl.AccountServiceImpl    : Found 3 total accounts for customer ID: 3
+2025-10-02T02:12:14.862+05:30  INFO 73044 --- [online-web-bank] [http-nio-8080-exec-8] c.b.o.service.impl.AccountServiceImpl    : Returning ALL 3 active accounts for customer ID: 3
+2025-10-02T02:12:14.862+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-10] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.account_id=?
+2025-10-02T02:12:14.862+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-10] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.account_id=?
+2025-10-02T02:12:14.863+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-10] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-02T02:12:14.864+05:30 DEBUG 73044 --- [online-web-bank] [http-nio-8080-exec-10] org.hibernate.SQL                        : 
+    select
+        a1_0.account_id,
+        a1_0.account_number,
+        a1_0.account_type,
+        a1_0.available_balance,
+        a1_0.balance,
+        a1_0.created_at,
+        a1_0.status,
+        a1_0.updated_at,
+        a1_0.user_id 
+    from
+        accounts a1_0 
+    where
+        a1_0.account_id=?
+2025-10-02T02:12:37.127+05:30  INFO 73044 --- [online-web-bank] [SpringApplicationShutdownHook] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2025-10-02T02:12:37.130+05:30  INFO 73044 --- [online-web-bank] [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2025-10-02T02:12:37.134+05:30  INFO 73044 --- [online-web-bank] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-10-02T02:12:37.136+05:30  INFO 73044 --- [online-web-bank] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2025-10-02T02:12:37.138+05:30  INFO 73044 --- [online-web-bank] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

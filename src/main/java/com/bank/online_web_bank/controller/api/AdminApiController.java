@@ -55,10 +55,6 @@ public class AdminApiController {
     
     // ========== ADMIN DASHBOARD ==========
     
-    /**
-     * Step 1: Get Admin Dashboard - Main administrative overview
-     * GET /api/admin/dashboard
-     */
     @GetMapping("/dashboard")
     public ResponseEntity<ApiResponse<Map<String, Object>>> getAdminDashboard(
             HttpServletRequest httpRequest,
@@ -105,11 +101,6 @@ public class AdminApiController {
     }
     
     // ========== USER MANAGEMENT ==========
-    
-    /**
-     * Step 2: Get All Users with Pagination - FIXED method signature
-     * GET /api/admin/users
-     */
     @GetMapping("/users")
     public ResponseEntity<ApiResponse<List<UserResponse>>> getAllUsers(
             @RequestParam(defaultValue = "0") int page,
@@ -159,10 +150,6 @@ public class AdminApiController {
         }
     }
     
-    /**
-     * Step 3: Create Staff User
-     * POST /api/admin/users/staff
-     */
     @PostMapping("/users/staff")
     public ResponseEntity<ApiResponse<UserResponse>> createStaffUser(
             @Valid @RequestBody UserRegistrationRequest request,
@@ -210,10 +197,6 @@ public class AdminApiController {
         }
     }
     
-    /**
-     * Step 4: Update User Status
-     * PUT /api/admin/users/{userId}/status
-     */
     @PutMapping("/users/{userId}/status")
     public ResponseEntity<ApiResponse<UserResponse>> updateUserStatus(
             @PathVariable Long userId,
@@ -251,11 +234,7 @@ public class AdminApiController {
             );
         }
     }
-    
-    /**
-     * Step 5: Reset User Password - FIXED to use existing method
-     * POST /api/admin/users/{userId}/reset-password
-     */
+
     @PostMapping("/users/{userId}/reset-password")
     public ResponseEntity<ApiResponse<String>> resetUserPassword(
             @PathVariable Long userId,
@@ -302,11 +281,7 @@ public class AdminApiController {
     }
     
     // ========== SYSTEM CONFIGURATION ==========
-    
-    /**
-     * Step 6: Get System Configurations
-     * GET /api/admin/system/config
-     */
+
     @GetMapping("/system/config")
     public ResponseEntity<ApiResponse<Map<String, Object>>> getSystemConfigurations(
             @RequestParam(required = false) ConfigCategory category,
@@ -347,10 +322,6 @@ public class AdminApiController {
         }
     }
     
-    /**
-     * Step 7: Update System Configuration - FIXED to use existing method
-     * PUT /api/admin/system/config/{configKey}
-     */
     @PutMapping("/system/config/{configKey}")
     public ResponseEntity<ApiResponse<SystemConfig>> updateSystemConfig(
             @PathVariable String configKey,
@@ -389,10 +360,6 @@ public class AdminApiController {
         }
     }
     
-    /**
-     * Step 8: Create System Configuration - FIXED to use existing method
-     * POST /api/admin/system/config
-     */
     @PostMapping("/system/config")
     public ResponseEntity<ApiResponse<SystemConfig>> createSystemConfig(
             @Valid @RequestBody CreateSystemConfigRequest request,
@@ -434,11 +401,7 @@ public class AdminApiController {
             );
         }
     }
-    
-    /**
-     * Step 9: Get Audit Logs
-     * GET /api/admin/system/audit-logs
-     */
+
     @GetMapping("/system/audit-logs")
     public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getAuditLogs(
             @RequestParam(defaultValue = "0") int page,
@@ -477,11 +440,7 @@ public class AdminApiController {
             );
         }
     }
-    
-    /**
-     * Step 10: Generate System Report - FIXED to use simple approach
-     * GET /api/admin/reports/system
-     */
+
     @GetMapping("/reports/system")
     public ResponseEntity<ApiResponse<Map<String, Object>>> generateSystemReport(
             @RequestParam(required = false) String reportType,
@@ -533,11 +492,7 @@ public class AdminApiController {
             );
         }
     }
-    
-    /**
-     * Step 11: Health Check Endpoint
-     * GET /api/admin/health
-     */
+
     @GetMapping("/health")
     public ResponseEntity<ApiResponse<String>> healthCheck(HttpServletRequest httpRequest) {
         return ResponseEntity.ok(
@@ -551,10 +506,7 @@ public class AdminApiController {
     }
     
     // ========== UTILITY METHODS ==========
-    
-    /**
-     * Validate admin session and return user ID
-     */
+
     private Long validateAdminSession(HttpSession session) {
         Long userId = (Long) session.getAttribute("userId");
         UserRole userRole = (UserRole) session.getAttribute("userRole");
@@ -569,17 +521,11 @@ public class AdminApiController {
         
         return userId;
     }
-    
-    /**
-     * Get last system update timestamp
-     */
+
     private String getLastSystemUpdate() {
         return LocalDateTime.now().minusDays(3).toString();
     }
-    
-    /**
-     * Get system alerts
-     */
+
     private List<String> getSystemAlerts() {
         return List.of(
             "System backup completed successfully",
@@ -588,9 +534,6 @@ public class AdminApiController {
         );
     }
     
-    /**
-     * Get system health metrics
-     */
     private Map<String, Object> getSystemHealthMetrics() {
         Map<String, Object> health = new HashMap<>();
         health.put("status", "HEALTHY");
@@ -601,10 +544,7 @@ public class AdminApiController {
         health.put("diskUsage", "38%");
         return health;
     }
-    
-    /**
-     * Get configuration statistics
-     */
+
     private Map<String, Object> getConfigurationStatistics() {
         Map<String, Object> stats = new HashMap<>();
         stats.put("totalConfigurations", systemConfigService.getAllConfigurations().size());
@@ -613,10 +553,7 @@ public class AdminApiController {
         stats.put("categories", systemConfigService.getAvailableCategories().size());
         return stats;
     }
-    
-    /**
-     * Convert audit log to map format - FIXED to work with AuditLog entity
-     */
+
     private Map<String, Object> convertAuditLogToMap(AuditLog auditLog) {
         Map<String, Object> map = new HashMap<>();
         map.put("id", auditLog.getId());
@@ -630,9 +567,6 @@ public class AdminApiController {
         return map;
     }
     
-    /**
-     * FIXED: Generate user report using existing services
-     */
     private Map<String, Object> generateUserReport() {
         Map<String, Object> report = new HashMap<>();
         report.put("totalCustomers", userService.getTotalCustomers());
@@ -644,9 +578,6 @@ public class AdminApiController {
         return report;
     }
     
-    /**
-     * FIXED: Generate performance report using existing services
-     */
     private Map<String, Object> generatePerformanceReport(LocalDate startDate, LocalDate endDate) {
         Map<String, Object> report = new HashMap<>();
         
@@ -667,9 +598,6 @@ public class AdminApiController {
         return report;
     }
     
-    /**
-     * FIXED: Generate security report using existing services
-     */
     private Map<String, Object> generateSecurityReport() {
         Map<String, Object> report = new HashMap<>();
         report.put("totalAuditLogs", auditLogService.getRecentAuditLogs(1000).size());
