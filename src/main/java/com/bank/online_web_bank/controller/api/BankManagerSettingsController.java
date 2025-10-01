@@ -345,9 +345,7 @@ public class BankManagerSettingsController {
         log.debug("Manager session validation - userId: {}, userRole: {}", userId, userRole);
         
         if (userId == null || userRole == null) {
-            // Temporary fix for testing
-            log.warn("No manager session found, allowing for testing purposes");
-            return 2L; // Return dummy manager ID
+            throw new SecurityException("Manager session required");
         }
         
         if (userRole != UserRole.BANK_MANAGER && userRole != UserRole.IT_PERSONNEL) {

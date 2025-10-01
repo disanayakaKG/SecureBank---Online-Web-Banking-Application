@@ -36,7 +36,6 @@ public class LoanProductServiceImpl implements LoanProductService {
     @Autowired
     private LoanProductRepository loanProductRepository;
     
-    
     @Autowired
     private AuditLogService auditLogService;
     
@@ -506,18 +505,8 @@ public class LoanProductServiceImpl implements LoanProductService {
     public List<LoanProductResponse> getEligibleProductsForCustomer(Long customerId, BigDecimal requestedAmount, 
                                                                   int tenureMonths, BigDecimal monthlyIncome) {
         try {
-            List<LoanProductResponse> eligibleProducts = getEligibleProducts(requestedAmount, tenureMonths);
-            
-            // Additional customer-specific filtering could be added here
-            // For now, return basic eligibility
-            return eligibleProducts.stream()
-                    .filter(product -> {
-                        // Basic income validation - EMI should not exceed 50% of income
-                        BigDecimal emi = calculateEMIForProduct(product.getProductId(), requestedAmount, tenureMonths);
-                        BigDecimal emiRatio = emi.divide(monthlyIncome, 4, RoundingMode.HALF_UP);
-                        return emiRatio.compareTo(new BigDecimal("0.5")) <= 0;
-                    })
-                    .collect(Collectors.toList());
+            // Simple eligibility check based on amount and tenure
+            return getEligibleProducts(requestedAmount, tenureMonths);
         } catch (Exception e) {
             log.error("Error retrieving eligible products for customer: {}", e.getMessage());
             return new ArrayList<>();
@@ -820,11 +809,6 @@ public class LoanProductServiceImpl implements LoanProductService {
             stats.put("isActive", product.getIsActive());
             stats.put("currentInterestRate", product.getCurrentInterestRate());
             
-            // In a real implementation, you would query loan applications/disbursements
-            stats.put("totalApplications", 0);
-            stats.put("totalDisbursements", 0);
-            stats.put("totalDisbursedAmount", BigDecimal.ZERO);
-            
             return stats;
         } catch (Exception e) {
             log.error("Error getting product usage statistics: {}", e.getMessage());
@@ -843,13 +827,6 @@ public class LoanProductServiceImpl implements LoanProductService {
             report.put("totalProducts", products.size());
             report.put("activeProducts", products.stream().filter(LoanProduct::getIsActive).count());
             
-            // Calculate average interest rate
-            OptionalDouble avgRate = products.stream()
-                    .filter(LoanProduct::getIsActive)
-                    .mapToDouble(p -> p.getCurrentInterestRate().doubleValue())
-                    .average();
-            report.put("averageInterestRate", avgRate.isPresent() ? avgRate.getAsDouble() : 0.0);
-            
             return report;
         } catch (Exception e) {
             log.error("Error getting product performance report: {}", e.getMessage());
@@ -866,16 +843,6 @@ public class LoanProductServiceImpl implements LoanProductService {
             Map<String, Object> portfolio = new HashMap<>();
             portfolio.put("totalProducts", allProducts.size());
             portfolio.put("activeProducts", allProducts.stream().filter(LoanProduct::getIsActive).count());
-            
-            // Group by loan type
-            Map<LoanType, List<LoanProduct>> byType = allProducts.stream()
-                    .collect(Collectors.groupingBy(LoanProduct::getLoanType));
-            
-            Map<String, Long> typeDistribution = new HashMap<>();
-            for (Map.Entry<LoanType, List<LoanProduct>> entry : byType.entrySet()) {
-                typeDistribution.put(entry.getKey().name(), (long) entry.getValue().size());
-            }
-            portfolio.put("distributionByType", typeDistribution);
             
             return portfolio;
         } catch (Exception e) {
@@ -1076,8 +1043,25 @@ public class LoanProductServiceImpl implements LoanProductService {
         try {
             LoanProduct originalProduct = getLoanProductEntityById(productId);
             
-            // Create new product based on original
-            CreateLoanProductRequest cloneRequest = buildCloneRequest(originalProduct, modifications);
+            // Create basic clone request
+            CreateLoanProductRequest cloneRequest = new CreateLoanProductRequest();
+            cloneRequest.setProductName(originalProduct.getProductName() + " - Copy");
+            cloneRequest.setLoanType(originalProduct.getLoanType());
+            cloneRequest.setInterestRate(originalProduct.getCurrentInterestRate());
+            cloneRequest.setMinInterestRate(originalProduct.getMinInterestRate());
+            cloneRequest.setMaxInterestRate(originalProduct.getMaxInterestRate());
+            cloneRequest.setMinAmount(originalProduct.getMinAmount());
+            cloneRequest.setMaxAmount(originalProduct.getMaxAmount());
+            cloneRequest.setMinTenureMonths(originalProduct.getMinTenureMonths());
+            cloneRequest.setMaxTenureMonths(originalProduct.getMaxTenureMonths());
+            cloneRequest.setProcessingFee(originalProduct.getProcessingFee());
+            cloneRequest.setDescription(originalProduct.getDescription());
+            cloneRequest.setIsActive(false); // New cloned products start as inactive
+            
+            // Apply modifications if provided
+            if (modifications.getProductName() != null) {
+                cloneRequest.setProductName(modifications.getProductName());
+            }
             
             return createLoanProduct(cloneRequest, createdBy);
         } catch (Exception e) {
@@ -1089,14 +1073,53 @@ public class LoanProductServiceImpl implements LoanProductService {
     @Override
     public LoanProductResponse importProductFromTemplate(String templateName, CreateLoanProductRequest customizations, User createdBy) {
         try {
-            // For now, this is a placeholder - in real implementation, you'd have predefined templates
-            CreateLoanProductRequest templateRequest = getTemplateByName(templateName);
-            if (templateRequest == null) {
-                throw new ValidationException("Template not found: " + templateName);
+            // Simple template implementation - can be expanded later
+            CreateLoanProductRequest templateRequest = null;
+            
+            switch (templateName.toUpperCase()) {
+                case "BASIC_HOME_LOAN":
+                    templateRequest = new CreateLoanProductRequest();
+                    templateRequest.setProductName("Basic Home Loan");
+                    templateRequest.setLoanType(LoanType.HOME_LOAN);
+                    templateRequest.setInterestRate(new BigDecimal("8.5"));
+                    templateRequest.setMinInterestRate(new BigDecimal("7.0"));
+                    templateRequest.setMaxInterestRate(new BigDecimal("12.0"));
+                    templateRequest.setMinAmount(new BigDecimal("500000"));
+                    templateRequest.setMaxAmount(new BigDecimal("50000000"));
+                    templateRequest.setMinTenureMonths(60);
+                    templateRequest.setMaxTenureMonths(360);
+                    templateRequest.setProcessingFee(new BigDecimal("5000"));
+                    templateRequest.setDescription("Standard home loan for residential properties");
+                    templateRequest.setIsActive(false);
+                    break;
+                    
+                case "PERSONAL_LOAN_STANDARD":
+                    templateRequest = new CreateLoanProductRequest();
+                    templateRequest.setProductName("Personal Loan Standard");
+                    templateRequest.setLoanType(LoanType.PERSONAL_LOAN);
+                    templateRequest.setInterestRate(new BigDecimal("12.0"));
+                    templateRequest.setMinInterestRate(new BigDecimal("10.0"));
+                    templateRequest.setMaxInterestRate(new BigDecimal("18.0"));
+                    templateRequest.setMinAmount(new BigDecimal("50000"));
+                    templateRequest.setMaxAmount(new BigDecimal("2000000"));
+                    templateRequest.setMinTenureMonths(12);
+                    templateRequest.setMaxTenureMonths(84);
+                    templateRequest.setProcessingFee(new BigDecimal("2000"));
+                    templateRequest.setDescription("Standard personal loan for various purposes");
+                    templateRequest.setIsActive(false);
+                    break;
+                    
+                default:
+                    throw new ValidationException("Template not found: " + templateName);
             }
             
             // Apply customizations
-            applyCustomizations(templateRequest, customizations);
+            if (customizations.getProductName() != null) {
+                templateRequest.setProductName(customizations.getProductName());
+            }
+            if (customizations.getInterestRate() != null) {
+                templateRequest.setInterestRate(customizations.getInterestRate());
+            }
             
             return createLoanProduct(templateRequest, createdBy);
         } catch (Exception e) {
@@ -1111,18 +1134,14 @@ public class LoanProductServiceImpl implements LoanProductService {
     @Transactional
     public void updateRatesFromSystemConfig() {
         try {
-            // This would integrate with SystemConfigService to get current rates
-            // For now, this is a placeholder
-            log.info("Updating product rates from system configuration");
+            // Integration point for SystemConfigService - when available, implement rate updates
+            log.info("Rate update from system config not implemented yet");
             
             List<LoanProduct> products = loanProductRepository.findByIsActive(true);
-            for (LoanProduct product : products) {
-                // In real implementation, fetch rate from SystemConfig based on loan type
-                // product.setCurrentInterestRate(systemConfigService.getRate(product.getLoanType()));
-                // loanProductRepository.save(product);
-            }
+            log.info("Found {} active products that could be updated", products.size());
+
         } catch (Exception e) {
-            log.error("Error updating rates from system config: {}", e.getMessage());
+            log.error("Error in rate update process: {}", e.getMessage());
         }
     }
     
@@ -1130,10 +1149,8 @@ public class LoanProductServiceImpl implements LoanProductService {
     @Transactional
     public void synchronizeWithMarketRates() {
         try {
-            // This would integrate with external market rate APIs
-            log.info("Synchronizing product rates with market rates");
-            
-            // Placeholder for market rate synchronization
+            // Future implementation for external market rate APIs
+            log.info("Market rate synchronization not implemented yet");
         } catch (Exception e) {
             log.error("Error synchronizing with market rates: {}", e.getMessage());
         }
@@ -1143,8 +1160,7 @@ public class LoanProductServiceImpl implements LoanProductService {
     @Transactional(readOnly = true)
     public List<LoanProductResponse> getProductsRequiringRateUpdates() {
         try {
-            // For now, return empty list
-            // In real implementation, this would check last update times, market rate changes, etc.
+            // Future implementation for rate update analysis
             return new ArrayList<>();
         } catch (Exception e) {
             log.error("Error getting products requiring rate updates: {}", e.getMessage());
@@ -1335,125 +1351,5 @@ public class LoanProductServiceImpl implements LoanProductService {
             return BigDecimal.ZERO;
         }
     }
-    
-    private CreateLoanProductRequest buildCloneRequest(LoanProduct originalProduct, CreateLoanProductRequest modifications) {
-        CreateLoanProductRequest cloneRequest = new CreateLoanProductRequest();
-        
-        // Copy from original
-        cloneRequest.setProductName(originalProduct.getProductName() + " - Copy");
-        cloneRequest.setLoanType(originalProduct.getLoanType());
-        cloneRequest.setInterestRate(originalProduct.getCurrentInterestRate());
-        cloneRequest.setMinInterestRate(originalProduct.getMinInterestRate());
-        cloneRequest.setMaxInterestRate(originalProduct.getMaxInterestRate());
-        cloneRequest.setMinAmount(originalProduct.getMinAmount());
-        cloneRequest.setMaxAmount(originalProduct.getMaxAmount());
-        cloneRequest.setMinTenureMonths(originalProduct.getMinTenureMonths());
-        cloneRequest.setMaxTenureMonths(originalProduct.getMaxTenureMonths());
-        cloneRequest.setProcessingFee(originalProduct.getProcessingFee());
-        cloneRequest.setDescription(originalProduct.getDescription());
-        cloneRequest.setIsActive(false); // New cloned products start as inactive
-        
-        // Apply modifications
-        if (modifications.getProductName() != null) {
-            cloneRequest.setProductName(modifications.getProductName());
-        }
-        if (modifications.getInterestRate() != null) {
-            cloneRequest.setInterestRate(modifications.getInterestRate());
-        }
-        if (modifications.getMinAmount() != null) {
-            cloneRequest.setMinAmount(modifications.getMinAmount());
-        }
-        if (modifications.getMaxAmount() != null) {
-            cloneRequest.setMaxAmount(modifications.getMaxAmount());
-        }
-        // Apply other modifications as needed...
-        
-        return cloneRequest;
-    }
-    
-    private CreateLoanProductRequest getTemplateByName(String templateName) {
-        // Predefined templates for common loan products
-        switch (templateName.toUpperCase()) {
-            case "BASIC_HOME_LOAN":
-                return CreateLoanProductRequest.builder()
-                        .productName("Basic Home Loan")
-                        .loanType(LoanType.HOME_LOAN)
-                        .interestRate(new BigDecimal("8.5"))
-                        .minInterestRate(new BigDecimal("7.0"))
-                        .maxInterestRate(new BigDecimal("12.0"))
-                        .minAmount(new BigDecimal("500000"))
-                        .maxAmount(new BigDecimal("50000000"))
-                        .minTenureMonths(60)
-                        .maxTenureMonths(360)
-                        .processingFee(new BigDecimal("5000"))
-                        .description("Standard home loan for residential properties")
-                        .isActive(false)
-                        .build();
-                        
-            case "PERSONAL_LOAN_STANDARD":
-                return CreateLoanProductRequest.builder()
-                        .productName("Personal Loan Standard")
-                        .loanType(LoanType.PERSONAL_LOAN)
-                        .interestRate(new BigDecimal("12.0"))
-                        .minInterestRate(new BigDecimal("10.0"))
-                        .maxInterestRate(new BigDecimal("18.0"))
-                        .minAmount(new BigDecimal("50000"))
-                        .maxAmount(new BigDecimal("2000000"))
-                        .minTenureMonths(12)
-                        .maxTenureMonths(84)
-                        .processingFee(new BigDecimal("2000"))
-                        .description("Standard personal loan for various purposes")
-                        .isActive(false)
-                        .build();
-                        
-            case "VEHICLE_LOAN_AUTO":
-                return CreateLoanProductRequest.builder()
-                        .productName("Auto Loan Standard")
-                        .loanType(LoanType.CAR_LOAN)
-                        .interestRate(new BigDecimal("9.5"))
-                        .minInterestRate(new BigDecimal("8.0"))
-                        .maxInterestRate(new BigDecimal("14.0"))
-                        .minAmount(new BigDecimal("200000"))
-                        .maxAmount(new BigDecimal("8000000"))
-                        .minTenureMonths(12)
-                        .maxTenureMonths(84)
-                        .processingFee(new BigDecimal("3000"))
-                        .description("Standard auto loan for new and used vehicles")
-                        .isActive(false)
-                        .build();
-                        
-            default:
-                return null;
-        }
-    }
-    
-    private void applyCustomizations(CreateLoanProductRequest template, CreateLoanProductRequest customizations) {
-        if (customizations.getProductName() != null) {
-            template.setProductName(customizations.getProductName());
-        }
-        if (customizations.getInterestRate() != null) {
-            template.setInterestRate(customizations.getInterestRate());
-        }
-        if (customizations.getMinAmount() != null) {
-            template.setMinAmount(customizations.getMinAmount());
-        }
-        if (customizations.getMaxAmount() != null) {
-            template.setMaxAmount(customizations.getMaxAmount());
-        }
-        if (customizations.getMinTenureMonths() != null) {
-            template.setMinTenureMonths(customizations.getMinTenureMonths());
-        }
-        if (customizations.getMaxTenureMonths() != null) {
-            template.setMaxTenureMonths(customizations.getMaxTenureMonths());
-        }
-        if (customizations.getProcessingFee() != null) {
-            template.setProcessingFee(customizations.getProcessingFee());
-        }
-        if (customizations.getDescription() != null) {
-            template.setDescription(customizations.getDescription());
-        }
-        if (customizations.getIsActive() != null) {
-            template.setIsActive(customizations.getIsActive());
-        }
-    }
+
 }

@@ -32,7 +32,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
     @Autowired
     private AuditLogService auditLogService;
     
-    // In-memory cache for university demo
+    // Configuration cache
     private final Map<String, String> configCache = new ConcurrentHashMap<>();
     private final Map<String, List<String>> configHistory = new ConcurrentHashMap<>();
     
@@ -582,7 +582,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
     
     @Override public List<Map<String, Object>> getRecentConfigurationChanges(int limit) { return new ArrayList<>(); }
     @Override public SystemConfig rollbackConfiguration(String configKey, User rolledBackBy) { 
-        throw new SystemConfigException("Rollback not implemented in demo version");
+        throw new SystemConfigException("Rollback not implemented");
     }
     
     @Override public List<SystemConfig> searchConfigurations(String keyword) {

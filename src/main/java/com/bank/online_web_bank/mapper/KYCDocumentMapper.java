@@ -1,11 +1,7 @@
 package com.bank.online_web_bank.mapper;
 
-import com.bank.online_web_bank.dto.request.KYCDocumentUploadRequest;
 import com.bank.online_web_bank.dto.response.KYCDocumentResponse;
 import com.bank.online_web_bank.entity.KYCDocument;
-import com.bank.online_web_bank.entity.User;
-import com.bank.online_web_bank.enums.DocumentStatus;
-import com.bank.online_web_bank.enums.DocumentType;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -42,27 +38,6 @@ public class KYCDocumentMapper {
                 .build();
     }
     
-    // KYCDocumentUploadRequest → KYCDocument entity
-    public static KYCDocument toEntity(KYCDocumentUploadRequest request, User user, String fileId) {
-        if (request == null || user == null) {
-            return null;
-        }
-        
-        return KYCDocument.builder()
-                .user(user)
-                .documentType(request.getDocumentType())
-                .documentNumber(generateDocumentNumber(request.getDocumentType()))
-                .fileName(request.getFile().getOriginalFilename())
-                .fileId(fileId)
-                .fileSize(request.getFile().getSize())
-                .mimeType(request.getFile().getContentType())
-                .description(request.getDescription())
-                .status(DocumentStatus.PENDING)
-                .uploadedAt(LocalDateTime.now())
-                .expiryDate(request.getExpiryDate())
-                .build();
-    }
-    
     // Convert multiple documents to responses
     public static List<KYCDocumentResponse> toResponseList(List<KYCDocument> documents) {
         if (documents == null) {
@@ -89,11 +64,6 @@ public class KYCDocumentMapper {
                 .uploadedAt(document.getUploadedAt())
                 .verifiedAt(document.getVerifiedAt())
                 .build();
-    }
-    
-    // Helper method to generate document number
-    private static String generateDocumentNumber(DocumentType documentType) {
-        return "KYC" + documentType.name().substring(0, 3) + System.currentTimeMillis();
     }
     
     // Helper method to format file size

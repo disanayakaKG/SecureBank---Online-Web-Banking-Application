@@ -37,60 +37,60 @@ public class UserServiceImpl implements UserService {
     
     // ========== USER REGISTRATION & CREATION ==========
     
+    // Register new customer user with validation and password encoding
     @Override
     public UserResponse registerCustomer(UserRegistrationRequest request) {
-        // Validate request
+        // Validate registration data
         if (!UserMapper.isValidUserRegistration(request)) {
             throw new ValidationException("Invalid registration data");
         }
         
-        // Check if email already exists
+        // Check email uniqueness
         if (isEmailRegistered(request.getEmail())) {
             throw new ValidationException("Email already registered");
         }
         
-        // Check if NIC/Passport already exists
+        // Check NIC/Passport uniqueness
         if (isNicPassportRegistered(request.getNicPassport())) {
             throw new ValidationException("NIC/Passport already registered");
         }
         
-        // Create user entity with encoded password
+        // Create customer user with encoded password
         String encodedPassword = passwordEncoder.encode(request.getPassword());
         User user = UserMapper.createUserWithPassword(request, encodedPassword);
-        user.setRole(UserRole.CUSTOMER); // Force customer role
+        user.setRole(UserRole.CUSTOMER);
         
-        // Save user
+        // Save and return user response
         User savedUser = userRepository.save(user);
-        
         return UserMapper.toResponse(savedUser);
     }
     
+    // Create new staff user with permission validation
     @Override
     public UserResponse createStaffUser(UserRegistrationRequest request, User createdBy) {
-        // Validate creator has permission
+        // Check creator permissions
         if (!createdBy.canManageStaff()) {
             throw new ValidationException("Insufficient permissions to create staff");
         }
         
-        // Validate staff registration
+        // Validate staff registration data
         if (!UserMapper.isValidStaffRegistration(request, createdBy)) {
             throw new ValidationException("Invalid staff registration data");
         }
         
-        // Check email and NIC uniqueness
+        // Verify email uniqueness
         if (isEmailRegistered(request.getEmail())) {
             throw new ValidationException("Email already registered");
         }
         
+        // Verify NIC/Passport uniqueness
         if (isNicPassportRegistered(request.getNicPassport())) {
             throw new ValidationException("NIC/Passport already registered");
         }
         
-        // Create staff user
+        // Create and save staff user
         String encodedPassword = passwordEncoder.encode(request.getPassword());
         User user = UserMapper.createUserWithPassword(request, encodedPassword);
-        
-        // Save user
         User savedUser = userRepository.save(user);
         
         return UserMapper.toResponse(savedUser);
@@ -98,6 +98,7 @@ public class UserServiceImpl implements UserService {
     
     // ========== USER RETRIEVAL ==========
     
+    // Get user by ID and return as response DTO
     @Override
     @Transactional(readOnly = true)
     public UserResponse getUserById(Long userId) {
@@ -106,6 +107,7 @@ public class UserServiceImpl implements UserService {
         return UserMapper.toResponse(user);
     }
     
+    // Get user entity by ID for internal service use
     @Override
     @Transactional(readOnly = true)
     public User getUserEntityById(Long userId) {
@@ -113,12 +115,14 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + userId));
     }
     
+    // Find user by email address
     @Override
     @Transactional(readOnly = true)
     public User getUserByEmail(String email) {
         return userRepository.findByEmail(email).orElse(null);
     }
     
+    // Get all active customer users
     @Override
     @Transactional(readOnly = true)
     public List<UserResponse> getAllActiveCustomers() {
@@ -128,6 +132,7 @@ public class UserServiceImpl implements UserService {
                 .collect(Collectors.toList());
     }
     
+    // Get all staff users excluding customers
     @Override
     @Transactional(readOnly = true)
     public List<UserResponse> getAllStaffUsers() {
@@ -447,18 +452,15 @@ public class UserServiceImpl implements UserService {
     public long getTotalStaff() {
         return userRepository.findAllStaffUsers(UserRole.CUSTOMER).size();
     }
-    /**
-     * Initialize default users for testing
-     * Runs automatically when application starts
-     */
+    // Initialize system admin user on application startup
     @PostConstruct
     public void initializeDefaultAdmin() {
         try {
-            // Check for existing admin@bank.lk user first
+            // Check if admin user already exists
             Optional<User> existingAdmin = userRepository.findByEmail("admin@bank.lk");
             
             if (existingAdmin.isPresent()) {
-                // Update existing admin with correct password
+                // Update existing admin with latest settings
                 User admin = existingAdmin.get();
                 admin.setPassword(passwordEncoder.encode("TestPassword123!"));
                 admin.setFirstName("System");
@@ -472,11 +474,11 @@ public class UserServiceImpl implements UserService {
                 System.out.println("   Password: TestPassword123!");
                 System.out.println("   Role: IT_PERSONNEL");
             } else {
-                // Check if any other IT Personnel exists
+                // Check if any IT Personnel exists in system
                 long itCount = userRepository.countByRole(UserRole.IT_PERSONNEL);
                 
                 if (itCount == 0) {
-                    // Create default IT admin
+                    // Create system admin user
                     User defaultAdmin = User.builder()
                         .firstName("System")
                         .lastName("Administrator")
@@ -497,83 +499,9 @@ public class UserServiceImpl implements UserService {
                     System.out.println("   Role: IT_PERSONNEL");
                 }
             }
-
-            // Create Cashier user if doesn't exist
-            if (!userRepository.findByEmail("cashier@bank.lk").isPresent()) {
-                User cashier = User.builder()
-                    .firstName("John")
-                    .lastName("Cashier")
-                    .email("cashier@bank.lk")
-                    .password(passwordEncoder.encode("TestPassword123!"))
-                    .nicPassport("CASH001")
-                    .phoneNumber("+94712345678")
-                    .address("Bank Building, Colombo")
-                    .role(UserRole.CASHIER)
-                    .status(UserStatus.ACTIVE)
-                    .twoFactorEnabled(false)
-                    .isSoftDeleted(false)
-                    .build();
-                
-                userRepository.save(cashier);
-                
-                System.out.println("✅ Cashier user created:");
-                System.out.println("   Email: cashier@bank.lk");
-                System.out.println("   Password: TestPassword123!");
-                System.out.println("   Role: CASHIER");
-            }
-
-            // Create Loan Manager user if doesn't exist
-            if (!userRepository.findByEmail("loanmanager@bank.lk").isPresent()) {
-                User loanManager = User.builder()
-                    .firstName("Sarah")
-                    .lastName("Manager")
-                    .email("loanmanager@bank.lk")
-                    .password(passwordEncoder.encode("TestPassword123!"))
-                    .nicPassport("LOAN001")
-                    .phoneNumber("+94712345679")
-                    .address("Bank Building, Colombo")
-                    .role(UserRole.LOAN_MANAGER)
-                    .status(UserStatus.ACTIVE)
-                    .twoFactorEnabled(false)
-                    .isSoftDeleted(false)
-                    .build();
-                
-                userRepository.save(loanManager);
-                
-                System.out.println("✅ Loan Manager user created:");
-                System.out.println("   Email: loanmanager@bank.lk");
-                System.out.println("   Password: TestPassword123!");
-                System.out.println("   Role: LOAN_MANAGER");
-            }
-
-            // Create sample customers if they don't exist
-            createSampleCustomerIfNotExists("alice@customer.com", "Alice", "Johnson", "CUST001", "+94771234567");
-            createSampleCustomerIfNotExists("bob@customer.com", "Bob", "Smith", "CUST002", "+94771234568");
-            createSampleCustomerIfNotExists("charlie@customer.com", "Charlie", "Brown", "CUST003", "+94771234569");
             
         } catch (Exception e) {
-            System.err.println("❌ Error creating default users: " + e.getMessage());
-        }
-    }
-
-    private void createSampleCustomerIfNotExists(String email, String firstName, String lastName, String nic, String phone) {
-        if (!userRepository.findByEmail(email).isPresent()) {
-            User customer = User.builder()
-                .firstName(firstName)
-                .lastName(lastName)
-                .email(email)
-                .password(passwordEncoder.encode("TestPassword123!"))
-                .nicPassport(nic)
-                .phoneNumber(phone)
-                .address("Sample Address, Colombo")
-                .role(UserRole.CUSTOMER)
-                .status(UserStatus.ACTIVE)
-                .twoFactorEnabled(false)
-                .isSoftDeleted(false)
-                .build();
-            
-            userRepository.save(customer);
-            System.out.println("✅ Sample customer created: " + email);
+            System.err.println("❌ Error creating admin user: " + e.getMessage());
         }
     }
 

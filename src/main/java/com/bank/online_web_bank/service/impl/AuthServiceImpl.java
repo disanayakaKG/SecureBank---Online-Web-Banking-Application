@@ -37,7 +37,7 @@ public class AuthServiceImpl implements AuthService {
     @Autowired
     private AuditLogService auditLogService;
     
-    // In-memory storage for university demo (production would use Redis/database)
+    // Session storage
     private final Map<String, UserSession> activeSessions = new ConcurrentHashMap<>();
     private final Map<String, Integer> failedLoginAttempts = new ConcurrentHashMap<>();
     private final Map<String, LocalDateTime> accountLockTime = new ConcurrentHashMap<>();
@@ -72,6 +72,7 @@ public class AuthServiceImpl implements AuthService {
         
         // Getters
         public User getUser() { return user; }
+        public String getIpAddress() { return ipAddress; }
         public LocalDateTime getCreatedAt() { return createdAt; }
         public LocalDateTime getLastAccessTime() { return lastAccessTime; }
         
@@ -174,7 +175,7 @@ public class AuthServiceImpl implements AuthService {
             if (sessionId != null) {
                 UserSession session = activeSessions.remove(sessionId);
                 if (session != null) {
-                    logAuthenticationEvent(session.getUser(), "LOGOUT", null, null, 
+                    logAuthenticationEvent(session.getUser(), "LOGOUT", session.getIpAddress(), null, 
                         "User logged out successfully");
                     log.info("User logged out: {}", session.getUser().getEmail());
                 }
@@ -186,6 +187,13 @@ public class AuthServiceImpl implements AuthService {
     
     @Override
     public boolean validateSession(String sessionId) {
+        return validateSession(sessionId, null);
+    }
+    
+    /**
+     * Validate session with optional IP address verification for enhanced security
+     */
+    public boolean validateSession(String sessionId, String currentIpAddress) {
         if (sessionId == null || sessionId.trim().isEmpty()) {
             return false;
         }
@@ -197,9 +205,17 @@ public class AuthServiceImpl implements AuthService {
         
         if (session.isExpired()) {
             activeSessions.remove(sessionId);
-            logAuthenticationEvent(session.getUser(), "SESSION_EXPIRED", null, null, 
+            logAuthenticationEvent(session.getUser(), "SESSION_EXPIRED", session.getIpAddress(), null, 
                 "Session expired");
             return false;
+        }
+        
+        // Optional: Validate IP address for enhanced security (can be enabled/disabled)
+        if (currentIpAddress != null && session.getIpAddress() != null && 
+            !session.getIpAddress().equals(currentIpAddress)) {
+            logAuthenticationEvent(session.getUser(), "SESSION_IP_MISMATCH", currentIpAddress, null, 
+                "Session IP mismatch - Session IP: " + session.getIpAddress() + ", Current IP: " + currentIpAddress);
+            // For now, we'll log but not invalidate (can be made stricter if needed)
         }
         
         // Update last access time for active session
@@ -449,7 +465,7 @@ public class AuthServiceImpl implements AuthService {
     public void invalidateSession(String sessionId) {
         UserSession session = activeSessions.remove(sessionId);
         if (session != null) {
-            logAuthenticationEvent(session.getUser(), "SESSION_INVALIDATED", null, null, 
+            logAuthenticationEvent(session.getUser(), "SESSION_INVALIDATED", session.getIpAddress(), null, 
                 "Session manually invalidated");
         }
     }

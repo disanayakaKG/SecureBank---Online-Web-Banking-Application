@@ -11,17 +11,20 @@ import com.bank.online_web_bank.exception.custom.ValidationException;
 import com.bank.online_web_bank.mapper.KYCDocumentMapper;
 import com.bank.online_web_bank.repository.KYCDocumentRepository;
 import com.bank.online_web_bank.service.KYCDocumentService;
-import com.bank.online_web_bank.service.FileUploadService;
 import com.bank.online_web_bank.service.AuditLogService;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -35,10 +38,10 @@ public class KYCDocumentServiceImpl implements KYCDocumentService {
     private KYCDocumentRepository kycDocumentRepository;
     
     @Autowired
-    private FileUploadService fileUploadService;
-    
-    @Autowired
     private AuditLogService auditLogService;
+    
+    @Value("${app.file.upload-dir:uploads/kyc-documents}")
+    private String uploadDir;
     
     // ========== DOCUMENT UPLOAD & MANAGEMENT ==========
     
@@ -50,9 +53,12 @@ public class KYCDocumentServiceImpl implements KYCDocumentService {
                 throw new ValidationException("Invalid file format for document type: " + documentType);
             }
             
-            // Upload file
-            Map<String, Object> uploadResult = fileUploadService.uploadFile(file, "KYC", user);
-            String fileId = (String) uploadResult.get("fileId");
+            // Simple file upload - generate unique file ID and save file
+            String fileId = UUID.randomUUID().toString();
+            Path uploadPath = Paths.get(uploadDir);
+            Files.createDirectories(uploadPath);
+            Path filePath = uploadPath.resolve(fileId + "_" + file.getOriginalFilename());
+            Files.copy(file.getInputStream(), filePath);
             
             // Create KYC document record
             KYCDocument document = KYCDocument.builder()
@@ -99,9 +105,12 @@ public class KYCDocumentServiceImpl implements KYCDocumentService {
                 throw new ValidationException("No permission to replace this document");
             }
             
-            // Upload new file
-            Map<String, Object> uploadResult = fileUploadService.uploadFile(newFile, "KYC", updatedBy);
-            String newFileId = (String) uploadResult.get("fileId");
+            // Simple file upload - generate unique file ID and save file
+            String newFileId = UUID.randomUUID().toString();
+            Path uploadPath = Paths.get(uploadDir);
+            Files.createDirectories(uploadPath);
+            Path filePath = uploadPath.resolve(newFileId + "_" + newFile.getOriginalFilename());
+            Files.copy(newFile.getInputStream(), filePath);
             
             // Update document record
             existingDocument.setFileName(newFile.getOriginalFilename());
@@ -162,8 +171,10 @@ public class KYCDocumentServiceImpl implements KYCDocumentService {
                 throw new ValidationException("No permission to download this document");
             }
             
-            // Download file
-            byte[] fileContent = fileUploadService.downloadFile(document.getFileId(), requestedBy);
+            // Simple file download - read file from disk
+            Path uploadPath = Paths.get(uploadDir);
+            Path filePath = uploadPath.resolve(document.getFileId() + "_" + document.getFileName());
+            byte[] fileContent = Files.readAllBytes(filePath);
             
             // Log audit
             auditLogService.createAuditLog(requestedBy, "KYC_DOCUMENT_DOWNLOADED", 

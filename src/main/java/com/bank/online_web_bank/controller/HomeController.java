@@ -15,9 +15,4 @@ public class HomeController {
     public String health() {
         return "Sri Lanka Banking System - MySQL Database Connected!";
     }
-
-    @GetMapping("/api/test")
-    public String test() {
-        return "Banking System Test Endpoint - MySQL Ready!";
-    }
 }

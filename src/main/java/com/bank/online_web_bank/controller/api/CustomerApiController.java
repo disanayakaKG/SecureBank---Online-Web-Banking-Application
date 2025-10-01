@@ -46,10 +46,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
-import java.util.HashMap;
 
 @Slf4j
 @RestController
@@ -1922,11 +1919,6 @@ public class CustomerApiController {
         UserRole userRole = (UserRole) session.getAttribute("userRole");
         
         if (userId == null || userRole == null) {
-            // Temporary bypass for testing - using sample customer
-            User testCustomer = userService.getUserByEmail("alice@customer.com");
-            if (testCustomer != null) {
-                return testCustomer.getUserId();
-            }
             throw new SecurityException("Authentication required");
         }
         

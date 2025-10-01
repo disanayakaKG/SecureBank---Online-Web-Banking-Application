@@ -42,7 +42,7 @@ public class SupportTicketServiceImpl implements SupportTicketService {
     @Autowired
     private NotificationService notificationService;
     
-    // In-memory storage for university demo
+    // Ticket response storage
     private final Map<Long, List<String>> ticketResponses = new ConcurrentHashMap<>();
     private final Map<String, Integer> ticketCounter = new ConcurrentHashMap<>();
     
@@ -432,7 +432,7 @@ public class SupportTicketServiceImpl implements SupportTicketService {
         try {
             SupportTicket ticket = getTicketById(ticketId);
             
-            // Store response in memory for demo
+            // Store response
             ticketResponses.computeIfAbsent(ticketId, k -> new ArrayList<>())
                           .add(respondedBy.getFullName() + ": " + response);
             
@@ -514,7 +514,7 @@ public class SupportTicketServiceImpl implements SupportTicketService {
     @Override
     public List<SupportTicket> searchTickets(String keyword) {
         try {
-            // Simple search implementation for university demo
+            // Search tickets by keyword
             return supportTicketRepository.findAll().stream()
                     .filter(ticket -> 
                         ticket.getSubject().toLowerCase().contains(keyword.toLowerCase()) ||

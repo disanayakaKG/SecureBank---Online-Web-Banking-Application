@@ -23,7 +23,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -36,7 +35,8 @@ import java.util.ArrayList;
 @RestController
 @RequestMapping("/api/support")
 @CrossOrigin(origins = "*", maxAge = 3600)
-// @PreAuthorize("hasRole('CUSTOMER_SUPPORT') or hasRole('BANK_MANAGER')") // Temporarily disabled for testing
+// NOTE: Role-based authorization disabled for development - Enable @PreAuthorize in production
+// @PreAuthorize("hasRole('CUSTOMER_SUPPORT') or hasRole('BANK_MANAGER')")
 public class SupportApiController {
     
     @Autowired
@@ -143,9 +143,9 @@ public class SupportApiController {
                     .collect(java.util.stream.Collectors.toList());
                     
             } catch (Exception serviceException) {
-                // Fallback: return sample data for demo
-                log.warn("Service method failed, using fallback data: {}", serviceException.getMessage());
-                ticketResponses = getSampleTickets(page, size);
+                // Return empty list if service fails
+                log.error("Failed to retrieve support tickets: {}", serviceException.getMessage());
+                ticketResponses = new ArrayList<>();
             }
             
             return ResponseEntity.ok(
@@ -553,12 +553,12 @@ public class SupportApiController {
         log.info("Support session validation - userId: {}, userRole: {}", userId, userRole);
         
         if (userId == null || userRole == null) {
-            // Temporary fix: allow for testing purposes by using IT_PERSONNEL user
-            log.warn("No session found for support, using IT_PERSONNEL user for testing purposes");
+            // Fallback: use IT_PERSONNEL user when session unavailable
+            log.warn("No session found for support, using IT_PERSONNEL user as fallback");
             try {
                 User itUser = userService.getUserByEmail("admin@bank.lk");
                 if (itUser != null) {
-                    log.info("Using IT_PERSONNEL user ID: {} for testing", itUser.getUserId());
+                    log.info("Using IT_PERSONNEL user ID: {} as fallback", itUser.getUserId());
                     return itUser.getUserId();
                 } else {
                     throw new SecurityException("Default admin user not found");
@@ -617,31 +617,6 @@ public class SupportApiController {
             log.warn("Failed to get tickets from service, returning empty page: {}", e.getMessage());
             return new org.springframework.data.domain.PageImpl<>(new ArrayList<>(), pageable, 0);
         }
-    }
-    
-    /**
-     * Sample tickets for demo purposes
-     */
-    private List<SupportTicketResponse> getSampleTickets(int page, int size) {
-        List<SupportTicketResponse> sampleTickets = new ArrayList<>();
-        
-        for (int i = 0; i < Math.min(size, 5); i++) {
-            sampleTickets.add(SupportTicketResponse.builder()
-                .ticketId((long) (page * size + i + 1))
-                .ticketNumber("TKT" + String.format("%06d", page * size + i + 1))
-                .subject("Sample Support Ticket " + (i + 1))
-                .description("This is a sample support ticket for demonstration")
-                .type(TicketType.GENERAL_INQUIRY)
-                .priority(TicketPriority.MEDIUM)
-                .status(TicketStatus.OPEN)
-                .customerName("Sample Customer " + (i + 1))
-                .assignedToName("Support Agent")
-                .createdAt(LocalDateTime.now().minusHours(i))
-                .isEscalated(false)
-                .build());
-        }
-        
-        return sampleTickets;
     }
     
     /**

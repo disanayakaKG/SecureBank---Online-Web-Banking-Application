@@ -72,16 +72,6 @@ public class LoanApiController {
             dashboardData.put("activeLoans", loanService.countLoansByStatus(LoanStatus.ACTIVE));
             dashboardData.put("defaultedLoans", loanService.countLoansByStatus(LoanStatus.DEFAULTED));
             
-            // Simple hardcoded metrics for demo (since service methods don't exist)
-            dashboardData.put("approvedToday", 5L);
-            dashboardData.put("rejectedToday", 2L);
-            dashboardData.put("loansProcessedThisMonth", 45L);
-            dashboardData.put("averageProcessingTime", "2.3 days");
-            dashboardData.put("approvalRate", "78%");
-            dashboardData.put("highValueApplications", 3L);
-            dashboardData.put("longPendingApplications", 7L);
-            dashboardData.put("kycPendingLoans", 4L);
-            
             return ResponseEntity.ok(
                 ApiResponse.<Map<String, Object>>builder()
                     .success(true)
