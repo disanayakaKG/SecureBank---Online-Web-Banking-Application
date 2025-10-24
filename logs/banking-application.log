@@ -13426,3 +13426,132 @@ org.springframework.web.servlet.resource.NoResourceFoundException: No static res
         users u1_0 
     where
         u1_0.user_id=?
+2025-10-24T11:08:22.027+05:30  INFO 41628 --- [online-web-bank] [restartedMain] c.b.o.OnlineWebBankApplication           : Starting OnlineWebBankApplication using Java 17.0.16 with PID 41628 (/Users/dev/Documents/GitHub/online-web-bank/target/classes started by dev in /Users/dev/Documents/GitHub/online-web-bank)
+2025-10-24T11:08:22.028+05:30  INFO 41628 --- [online-web-bank] [restartedMain] c.b.o.OnlineWebBankApplication           : No active profile set, falling back to 1 default profile: "default"
+2025-10-24T11:08:22.044+05:30  INFO 41628 --- [online-web-bank] [restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2025-10-24T11:08:22.044+05:30  INFO 41628 --- [online-web-bank] [restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2025-10-24T11:08:22.315+05:30  INFO 41628 --- [online-web-bank] [restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-10-24T11:08:22.344+05:30  INFO 41628 --- [online-web-bank] [restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 24 ms. Found 14 JPA repository interfaces.
+2025-10-24T11:08:22.788+05:30  INFO 41628 --- [online-web-bank] [restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2025-10-24T11:08:22.792+05:30  INFO 41628 --- [online-web-bank] [restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2025-10-24T11:08:22.793+05:30  INFO 41628 --- [online-web-bank] [restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.46]
+2025-10-24T11:08:22.855+05:30  INFO 41628 --- [online-web-bank] [restartedMain] org.apache.jasper.servlet.TldScanner     : At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+2025-10-24T11:08:22.857+05:30  INFO 41628 --- [online-web-bank] [restartedMain] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2025-10-24T11:08:22.857+05:30  INFO 41628 --- [online-web-bank] [restartedMain] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 813 ms
+2025-10-24T11:08:22.966+05:30  INFO 41628 --- [online-web-bank] [restartedMain] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-10-24T11:08:22.997+05:30  INFO 41628 --- [online-web-bank] [restartedMain] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.29.Final
+2025-10-24T11:08:23.011+05:30  INFO 41628 --- [online-web-bank] [restartedMain] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2025-10-24T11:08:23.123+05:30  INFO 41628 --- [online-web-bank] [restartedMain] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2025-10-24T11:08:23.134+05:30  INFO 41628 --- [online-web-bank] [restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2025-10-24T11:08:23.186+05:30  INFO 41628 --- [online-web-bank] [restartedMain] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@75b8315e
+2025-10-24T11:08:23.186+05:30  INFO 41628 --- [online-web-bank] [restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2025-10-24T11:08:23.209+05:30  WARN 41628 --- [online-web-bank] [restartedMain] org.hibernate.orm.deprecation            : HHH90000025: MySQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2025-10-24T11:08:23.218+05:30  INFO 41628 --- [online-web-bank] [restartedMain] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 8.0.43
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2025-10-24T11:08:23.627+05:30  INFO 41628 --- [online-web-bank] [restartedMain] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2025-10-24T11:08:23.628+05:30  INFO 41628 --- [online-web-bank] [restartedMain] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-10-24T11:08:23.738+05:30  INFO 41628 --- [online-web-bank] [restartedMain] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2025-10-24T11:08:24.980+05:30 DEBUG 41628 --- [online-web-bank] [restartedMain] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.email=?
+2025-10-24T11:08:25.279+05:30 DEBUG 41628 --- [online-web-bank] [restartedMain] org.hibernate.SQL                        : 
+    select
+        u1_0.user_id,
+        u1_0.address,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.deleted_by_id,
+        u1_0.email,
+        u1_0.first_name,
+        u1_0.is_soft_deleted,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.nic_passport,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.role,
+        u1_0.status,
+        u1_0.two_factor_enabled,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-10-24T11:08:25.290+05:30 DEBUG 41628 --- [online-web-bank] [restartedMain] org.hibernate.SQL                        : 
+    update
+        users 
+    set
+        address=?,
+        deleted_at=?,
+        deleted_by_id=?,
+        email=?,
+        first_name=?,
+        is_soft_deleted=?,
+        last_login=?,
+        last_name=?,
+        nic_passport=?,
+        password=?,
+        phone_number=?,
+        role=?,
+        status=?,
+        two_factor_enabled=?,
+        updated_at=? 
+    where
+        user_id=?
+2025-10-24T11:08:25.666+05:30  WARN 41628 --- [online-web-bank] [restartedMain] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-10-24T11:08:25.843+05:30  INFO 41628 --- [online-web-bank] [restartedMain] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 6 endpoints beneath base path '/actuator'
+2025-10-24T11:08:25.868+05:30  WARN 41628 --- [online-web-bank] [restartedMain] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: fd276cf0-e61c-4e56-9c96-9aba13fb37a1
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2025-10-24T11:08:25.871+05:30  INFO 41628 --- [online-web-bank] [restartedMain] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2025-10-24T11:08:26.165+05:30  WARN 41628 --- [online-web-bank] [restartedMain] o.s.b.d.a.OptionalLiveReloadServer       : Unable to start LiveReload server
+2025-10-24T11:08:26.191+05:30  WARN 41628 --- [online-web-bank] [restartedMain] ConfigServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.context.ApplicationContextException: Failed to start bean 'webServerStartStop'
+2025-10-24T11:08:26.193+05:30  INFO 41628 --- [online-web-bank] [restartedMain] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-10-24T11:08:26.194+05:30  INFO 41628 --- [online-web-bank] [restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2025-10-24T11:08:26.196+05:30  INFO 41628 --- [online-web-bank] [restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2025-10-24T11:08:26.205+05:30  INFO 41628 --- [online-web-bank] [restartedMain] .s.b.a.l.ConditionEvaluationReportLogger : 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2025-10-24T11:08:26.211+05:30 ERROR 41628 --- [online-web-bank] [restartedMain] o.s.b.d.LoggingFailureAnalysisReporter   : 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Web server failed to start. Port 8080 was already in use.
+
+Action:
+
+Identify and stop the process that's listening on port 8080 or configure this application to listen on another port.
+
