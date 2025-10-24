@@ -72,7 +72,7 @@ public class EmailService {
             "Date: %s\n\n" +
             "If you did not authorize this transaction, please contact us immediately.\n\n" +
             "Best regards,\n" +
-            "ABC Banking Team",
+            "Sri Lanka Bank Team",
             customerName, amount, type, reference, LocalDateTime.now().format(DATE_FORMAT)
         );
         
@@ -83,16 +83,16 @@ public class EmailService {
      * Send welcome email
      */
     public boolean sendWelcomeEmail(String toEmail, String customerName, String accountNumber) {
-        String subject = "Welcome to ABC Online Banking!";
+        String subject = "Welcome to Sri Lanka Online Banking!";
         String message = String.format(
             "Dear %s,\n\n" +
-            "Welcome to ABC Online Banking!\n\n" +
+            "Welcome to Sri Lanka Online Banking!\n\n" +
             "Your account has been successfully created:\n" +
             "Account Number: %s\n" +
             "Created: %s\n\n" +
             "You can now access all our banking services.\n\n" +
             "Best regards,\n" +
-            "ABC Banking Team",
+            "Sri Lanka Bank Team",
             customerName, accountNumber, LocalDateTime.now().format(DATE_FORMAT)
         );
         
@@ -113,7 +113,7 @@ public class EmailService {
             "Date: %s\n\n" +
             "Please deposit funds to maintain your account.\n\n" +
             "Best regards,\n" +
-            "ABC Banking Team",
+            "Sri Lanka Bank Team",
             customerName, accountNumber, currentBalance, LocalDateTime.now().format(DATE_FORMAT)
         );
         
@@ -133,9 +133,9 @@ public class EmailService {
             "Status: %s\n" +
             "Amount: LKR %s\n" +
             "Date: %s\n\n" +
-            "Thank you for choosing ABC Bank.\n\n" +
+            "Thank you for choosing Sri Lanka Bank.\n\n" +
             "Best regards,\n" +
-            "ABC Loan Department",
+            "Sri Lanka Bank Loan Department",
             customerName, loanReference, status, amount, LocalDateTime.now().format(DATE_FORMAT)
         );
         
@@ -153,7 +153,7 @@ public class EmailService {
             "Changed: %s\n\n" +
             "If you did not make this change, please contact us immediately.\n\n" +
             "Best regards,\n" +
-            "ABC Security Team",
+            "Sri Lanka Bank Security Team",
             customerName, LocalDateTime.now().format(DATE_FORMAT)
         );
         
@@ -164,13 +164,13 @@ public class EmailService {
      * Send test email
      */
     public boolean sendTestEmail(String toEmail) {
-        String subject = "ABC Banking - Email Test";
+        String subject = "Sri Lanka Banking - Email Test";
         String message = String.format(
-            "This is a test email from ABC Online Banking System.\n\n" +
+            "This is a test email from Sri Lanka Online Banking System.\n\n" +
             "Email service is working correctly!\n\n" +
             "Test sent: %s\n\n" +
             "Best regards,\n" +
-            "ABC Banking System",
+            "Sri Lanka Bank System",
             LocalDateTime.now().format(DATE_FORMAT)
         );
         

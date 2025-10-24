@@ -1,246 +1,1038 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Customer Limit Approvals - Sri Lanka Banking</title>
-    
+    <title>Transaction Limit Requests - Sri Lanka Banking</title>
+
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="/css/banking/main.css">
-    <link rel="stylesheet" href="/css/components/tables.css">
+
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary: #570000;
+            --secondary: #8e7171;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #dc2626;
+            --info: #06b6d4;
+            --white: #ffffff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+            --radius-lg: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--gray-50);
+            color: var(--gray-800);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            padding: 1rem 0;
+            box-shadow: var(--shadow-lg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .role-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--white);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Navigation */
+        .nav-container {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .nav-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 1rem 1.5rem;
+            border: none;
+            background: none;
+            color: var(--gray-600);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .nav-tab:hover {
+            color: var(--primary);
+            background: var(--gray-50);
+            text-decoration: none;
+        }
+
+        .nav-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: var(--gray-50);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: var(--gray-600);
+            font-size: 1rem;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--gray-600);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Requests Table */
+        .requests-container {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--gray-50);
+        }
+
+        .table-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .requests-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .requests-table th,
+        .requests-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .requests-table th {
+            background: var(--gray-50);
+            font-weight: 600;
+            color: var(--gray-700);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+        }
+
+        .requests-table tbody tr:hover {
+            background: var(--gray-50);
+        }
+
+        .user-info-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .user-email {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+        }
+
+        .limit-value {
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .limit-change {
+            font-size: 0.75rem;
+            color: var(--success);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-info {
+            background: var(--info);
+            color: var(--white);
+        }
+
+        .btn-info:hover {
+            background: #0891b2;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray-500);
+        }
+
+        .close-btn:hover {
+            color: var(--gray-800);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .detail-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .detail-row {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+
+        .detail-value {
+            color: var(--gray-800);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        .btn-secondary {
+            background: var(--gray-200);
+            color: var(--gray-700);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-300);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: var(--gray-300);
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            font-size: 1.25rem;
+            color: var(--gray-600);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: var(--gray-500);
+        }
+
+        /* Loading State */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading i {
+            font-size: 2rem;
+            color: var(--primary);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Alert */
+        .alert {
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .alert-success {
+            background: #ecfdf5;
+            color: #059669;
+            border: 1px solid #a7f3d0;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .requests-table {
+                font-size: 0.875rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .detail-row {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+        }
+    </style>
 </head>
+
 <body>
     <!-- Header -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-        <div class="container">
-            <a class="navbar-brand" href="/manager/dashboard">
-                <i class="fas fa-university"></i> Sri Lanka Banking - Manager Portal
-            </a>
-            <div class="navbar-nav ms-auto">
-                <a class="nav-link" href="/manager/dashboard">
-                    <i class="fas fa-arrow-left"></i> Back to Dashboard
-                </a>
-                <a class="nav-link" href="/logout">
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <span>Sri Lanka Banking - Admin</span>
+            </div>
+            <div class="user-menu">
+                <div class="user-info">
+                    <i class="fas fa-user-shield" style="font-size: 1.5rem;"></i>
+                    <div>
+                        <div style="font-weight: 600;">Admin User</div>
+                        <span class="role-badge">IT Personnel</span>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="logout()">
                     <i class="fas fa-sign-out-alt"></i> Logout
-                </a>
+                </button>
             </div>
         </div>
-    </nav>
+    </header>
 
-    <!-- Navigation Tabs -->
-    <div class="container mt-3">
-        <div class="row">
-            <div class="col-12">
-                <ul class="nav nav-tabs" id="approvalTabs" role="tablist">
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link active" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending" type="button" role="tab">
-                            <i class="fas fa-clock"></i> Pending Requests <span class="badge bg-warning ms-1" id="pendingCount">0</span>
-                        </button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="approved-tab" data-bs-toggle="tab" data-bs-target="#approved" type="button" role="tab">
-                            <i class="fas fa-check"></i> Approved
-                        </button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="rejected-tab" data-bs-toggle="tab" data-bs-target="#rejected" type="button" role="tab">
-                            <i class="fas fa-times"></i> Rejected
-                        </button>
-                    </li>
-                </ul>
+    <!-- Navigation -->
+    <div class="nav-container">
+        <div class="nav-content">
+            <div class="nav-tabs">
+                <a href="/staff/it/dashboard" class="nav-tab">
+                    <i class="fas fa-chart-pie"></i> Dashboard
+                </a>
+                <a href="/staff/it/users" class="nav-tab">
+                    <i class="fas fa-users-cog"></i> User Management
+                </a>
+                <a href="/staff/it/limit-requests" class="nav-tab active">
+                    <i class="fas fa-hand-holding-usd"></i> Limit Requests
+                </a>
+                <a href="/staff/it/system" class="nav-tab">
+                    <i class="fas fa-server"></i> System Monitor
+                </a>
+                <a href="/staff/it/logs" class="nav-tab">
+                    <i class="fas fa-file-alt"></i> System Logs
+                </a>
             </div>
         </div>
     </div>
 
-    <!-- Tab Content -->
-    <div class="container mt-3">
-        <div class="tab-content" id="approvalTabContent">
-            <!-- Pending Requests Tab -->
-            <div class="tab-pane fade show active" id="pending" role="tabpanel">
-                <div class="card">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <h5><i class="fas fa-clock"></i> Pending Limit Requests</h5>
-                        <button class="btn btn-outline-primary btn-sm" onclick="refreshPendingRequests()">
-                            <i class="fas fa-sync-alt"></i> Refresh
-                        </button>
-                    </div>
-                    <div class="card-body">
-                        <div id="pendingRequestsContainer">
-                            <div class="text-center py-5" id="loadingPending">
-                                <div class="spinner-border text-primary" role="status">
-                                    <span class="visually-hidden">Loading...</span>
-                                </div>
-                                <p class="mt-2">Loading pending requests...</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Alert Messages -->
+        <div id="alertContainer"></div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="fas fa-hand-holding-usd"></i>
+                Transaction Limit Requests
+            </h1>
+            <p class="page-subtitle">Review and approve customer transaction limit increase requests</p>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="pendingCount">-</div>
+                <div class="stat-label">Pending Requests</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalRequests">-</div>
+                <div class="stat-label">Total Requests Today</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="approvedCount">-</div>
+                <div class="stat-label">Approved Today</div>
+            </div>
+        </div>
+
+        <!-- Requests Table -->
+        <div class="requests-container">
+            <div class="table-header">
+                <h2 class="table-title">Pending Limit Increase Requests</h2>
             </div>
 
-            <!-- Approved Requests Tab -->
-            <div class="tab-pane fade" id="approved" role="tabpanel">
-                <div class="card">
-                    <div class="card-header">
-                        <h5><i class="fas fa-check"></i> Approved Requests (<span id="approvedCount">0</span>)</h5>
-                    </div>
-                    <div class="card-body">
-                        <div id="approvedRequestsContainer">
-                            <div class="text-center py-5" id="loadingApproved">
-                                <div class="spinner-border text-success" role="status">
-                                    <span class="visually-hidden">Loading...</span>
-                                </div>
-                                <p class="mt-2">Loading approved requests...</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div id="loadingState" class="loading">
+                <i class="fas fa-spinner"></i>
+                <p>Loading requests...</p>
             </div>
 
-            <!-- Rejected Requests Tab -->
-            <div class="tab-pane fade" id="rejected" role="tabpanel">
-                <div class="card">
-                    <div class="card-header">
-                        <h5><i class="fas fa-times"></i> Rejected Requests (<span id="rejectedCount">0</span>)</h5>
-                    </div>
-                    <div class="card-body">
-                        <div id="rejectedRequestsContainer">
-                            <div class="text-center py-5" id="loadingRejected">
-                                <div class="spinner-border text-danger" role="status">
-                                    <span class="visually-hidden">Loading...</span>
-                                </div>
-                                <p class="mt-2">Loading rejected requests...</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div id="tableContent" style="display: none;">
+                <table class="requests-table">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Request Date</th>
+                            <th>Daily Limit</th>
+                            <th>Per Transaction</th>
+                            <th>Monthly Limit</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="requestsTableBody">
+                        <!-- Populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <i class="fas fa-inbox"></i>
+                <h3>No Pending Requests</h3>
+                <p>There are no transaction limit requests waiting for approval at the moment.</p>
             </div>
         </div>
     </div>
 
     <!-- Request Details Modal -->
-    <div class="modal fade" id="requestModal" tabindex="-1">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title"><i class="fas fa-user"></i> Limit Request Details</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    <div id="detailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Request Details</h3>
+                <button class="close-btn" onclick="closeModal('detailsModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-grid" id="modalDetails">
+                    <!-- Populated by JavaScript -->
                 </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <h6>Customer Information</h6>
-                            <table class="table table-sm table-borderless">
-                                <tr><td><strong>Name:</strong></td><td id="modalCustomerName">-</td></tr>
-                                <tr><td><strong>Email:</strong></td><td id="modalCustomerEmail">-</td></tr>
-                                <tr><td><strong>Request Date:</strong></td><td id="modalRequestDate">-</td></tr>
-                            </table>
-                        </div>
-                        <div class="col-md-6">
-                            <h6>Current Limits</h6>
-                            <table class="table table-sm table-borderless">
-                                <tr><td><strong>Daily:</strong></td><td id="modalCurrentDaily">-</td></tr>
-                                <tr><td><strong>Per Transaction:</strong></td><td id="modalCurrentPerTransaction">-</td></tr>
-                                <tr><td><strong>Monthly:</strong></td><td id="modalCurrentMonthly">-</td></tr>
-                            </table>
-                        </div>
-                    </div>
-                    
-                    <div class="row mt-3">
-                        <div class="col-12">
-                            <h6>Requested Limits</h6>
-                            <div class="table-responsive">
-                                <table class="table table-bordered">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th>Limit Type</th>
-                                            <th>Current</th>
-                                            <th>Requested</th>
-                                            <th>Increase</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="modalLimitsTable">
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="row mt-3">
-                        <div class="col-12">
-                            <h6>Reason for Request</h6>
-                            <p class="bg-light p-3 rounded" id="modalRequestReason">-</p>
-                        </div>
-                    </div>
-                    
-                    <div class="row" id="modalApprovalSection">
-                        <div class="col-12">
-                            <h6>Manager Comments</h6>
-                            <textarea class="form-control" id="modalComments" rows="3" placeholder="Enter your comments here..."></textarea>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer" id="modalActions">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-danger" onclick="window.limitApprovals.rejectRequest()">
-                        <i class="fas fa-times"></i> Reject
-                    </button>
-                    <button type="button" class="btn btn-success" onclick="window.limitApprovals.approveRequest()">
-                        <i class="fas fa-check"></i> Approve
-                    </button>
-                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('detailsModal')">Close</button>
             </div>
         </div>
     </div>
 
-    <!-- Success Modal -->
-    <div class="modal fade" id="successModal" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header bg-success text-white">
-                    <h5 class="modal-title"><i class="fas fa-check-circle"></i> Success</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    <!-- Approve Modal -->
+    <div id="approveModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Approve Limit Request</h3>
+                <button class="close-btn" onclick="closeModal('approveModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 1rem;">Are you sure you want to approve this limit increase request?</p>
+                <div class="form-group">
+                    <label class="form-label">Comments (Optional)</label>
+                    <textarea id="approveComments" class="form-textarea" placeholder="Add any comments or notes..."></textarea>
                 </div>
-                <div class="modal-body">
-                    <p id="successMessage">Action completed successfully!</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-success" data-bs-dismiss="modal">OK</button>
-                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('approveModal')">Cancel</button>
+                <button class="btn btn-success" onclick="confirmApprove()">
+                    <i class="fas fa-check"></i> Approve Request
+                </button>
             </div>
         </div>
     </div>
 
-    <!-- Error Modal -->
-    <div class="modal fade" id="errorModal" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header bg-danger text-white">
-                    <h5 class="modal-title"><i class="fas fa-exclamation-triangle"></i> Error</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    <!-- Reject Modal -->
+    <div id="rejectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Reject Limit Request</h3>
+                <button class="close-btn" onclick="closeModal('rejectModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 1rem; color: var(--danger);">Are you sure you want to reject this limit increase request?</p>
+                <div class="form-group">
+                    <label class="form-label">Reason for Rejection (Optional)</label>
+                    <textarea id="rejectComments" class="form-textarea" placeholder="Provide a reason for rejection..."></textarea>
                 </div>
-                <div class="modal-body">
-                    <p id="errorMessage">An error occurred. Please try again.</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">OK</button>
-                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('rejectModal')">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmReject()">
+                    <i class="fas fa-times"></i> Reject Request
+                </button>
             </div>
         </div>
     </div>
 
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
-    <!-- Custom JavaScript -->
-    <script src="/js/banking/limit-approvals.js"></script>
+    <!-- JavaScript -->
+    <script>
+        let currentSettingsId = null;
+        let pendingRequests = [];
+
+        // Logout function
+        async function logout() {
+            try {
+                const response = await fetch('/api/auth/logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    window.location.href = '/staff/login?logout=true';
+                } else {
+                    window.location.href = '/staff/login?logout=true';
+                }
+            } catch (error) {
+                console.error('Logout failed:', error);
+                window.location.href = '/staff/login?logout=true';
+            }
+        }
+
+        // Load pending requests
+        async function loadPendingRequests() {
+            try {
+                const response = await fetch('/api/manager/limit-requests', {
+                    credentials: 'include'
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch requests');
+                }
+
+                const result = await response.json();
+                pendingRequests = result.data || [];
+
+                displayRequests(pendingRequests);
+                updateStatistics();
+
+            } catch (error) {
+                console.error('Error loading requests:', error);
+                showAlert('Failed to load limit requests', 'error');
+                document.getElementById('loadingState').style.display = 'none';
+                document.getElementById('emptyState').style.display = 'block';
+            }
+        }
+
+        // Display requests in table
+        function displayRequests(requests) {
+            const tableBody = document.getElementById('requestsTableBody');
+            const loadingState = document.getElementById('loadingState');
+            const tableContent = document.getElementById('tableContent');
+            const emptyState = document.getElementById('emptyState');
+
+            loadingState.style.display = 'none';
+
+            if (!requests || requests.length === 0) {
+                tableContent.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            tableContent.style.display = 'block';
+            emptyState.style.display = 'none';
+
+            tableBody.innerHTML = requests.map(request => `
+                <tr>
+                    <td>
+                        <div class="user-info-cell">
+                            <span class="user-name">${request.userName || 'N/A'}</span>
+                            <span class="user-email">${request.userEmail || 'N/A'}</span>
+                        </div>
+                    </td>
+                    <td>${formatDate(request.limitRequestDate)}</td>
+                    <td>
+                        <div class="limit-value">Rs. ${formatAmount(request.requestedDailyLimit || request.dailyLimit)}</div>
+                        ${request.requestedDailyLimit && request.dailyLimit ? 
+                            `<div class="limit-change">↑ Rs. ${formatAmount(request.requestedDailyLimit - request.dailyLimit)}</div>` : ''}
+                    </td>
+                    <td>
+                        <div class="limit-value">Rs. ${formatAmount(request.requestedPerTransactionLimit || request.perTransactionLimit)}</div>
+                        ${request.requestedPerTransactionLimit && request.perTransactionLimit ? 
+                            `<div class="limit-change">↑ Rs. ${formatAmount(request.requestedPerTransactionLimit - request.perTransactionLimit)}</div>` : ''}
+                    </td>
+                    <td>
+                        <div class="limit-value">Rs. ${formatAmount(request.requestedMonthlyLimit || request.monthlyLimit)}</div>
+                        ${request.requestedMonthlyLimit && request.monthlyLimit ? 
+                            `<div class="limit-change">↑ Rs. ${formatAmount(request.requestedMonthlyLimit - request.monthlyLimit)}</div>` : ''}
+                    </td>
+                    <td>
+                        <span class="status-badge status-pending">${request.limitRequestStatus || 'PENDING'}</span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-info" onclick="viewDetails(${request.settingsId})">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                            <button class="btn btn-success" onclick="openApproveModal(${request.settingsId})">
+                                <i class="fas fa-check"></i> Approve
+                            </button>
+                            <button class="btn btn-danger" onclick="openRejectModal(${request.settingsId})">
+                                <i class="fas fa-times"></i> Reject
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            document.getElementById('pendingCount').textContent = pendingRequests.length;
+            document.getElementById('totalRequests').textContent = pendingRequests.length;
+            document.getElementById('approvedCount').textContent = '0';
+        }
+
+        // View request details
+        function viewDetails(settingsId) {
+            const request = pendingRequests.find(r => r.settingsId === settingsId);
+            if (!request) return;
+
+            const modalDetails = document.getElementById('modalDetails');
+            modalDetails.innerHTML = `
+                <div class="detail-row">
+                    <div class="detail-label">Customer Name:</div>
+                    <div class="detail-value">${request.userName || 'N/A'}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Email:</div>
+                    <div class="detail-value">${request.userEmail || 'N/A'}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Request Date:</div>
+                    <div class="detail-value">${formatDate(request.limitRequestDate)}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Current Daily Limit:</div>
+                    <div class="detail-value">Rs. ${formatAmount(request.dailyLimit)}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Requested Daily Limit:</div>
+                    <div class="detail-value" style="color: var(--success); font-weight: 600;">Rs. ${formatAmount(request.requestedDailyLimit)}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Current Per Transaction:</div>
+                    <div class="detail-value">Rs. ${formatAmount(request.perTransactionLimit)}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Requested Per Transaction:</div>
+                    <div class="detail-value" style="color: var(--success); font-weight: 600;">Rs. ${formatAmount(request.requestedPerTransactionLimit)}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Current Monthly Limit:</div>
+                    <div class="detail-value">Rs. ${formatAmount(request.monthlyLimit)}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Requested Monthly Limit:</div>
+                    <div class="detail-value" style="color: var(--success); font-weight: 600;">Rs. ${formatAmount(request.requestedMonthlyLimit)}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Reason:</div>
+                    <div class="detail-value">${request.limitRequestReason || 'No reason provided'}</div>
+                </div>
+            `;
+
+            openModal('detailsModal');
+        }
+
+        // Open approve modal
+        function openApproveModal(settingsId) {
+            currentSettingsId = settingsId;
+            document.getElementById('approveComments').value = '';
+            openModal('approveModal');
+        }
+
+        // Open reject modal
+        function openRejectModal(settingsId) {
+            currentSettingsId = settingsId;
+            document.getElementById('rejectComments').value = '';
+            openModal('rejectModal');
+        }
+
+        // Confirm approve
+        async function confirmApprove() {
+            if (!currentSettingsId) return;
+
+            const comments = document.getElementById('approveComments').value;
+
+            try {
+                const url = `/api/manager/limit-requests/${currentSettingsId}/approve${comments ? `?comments=${encodeURIComponent(comments)}` : ''}`;
+                const response = await fetch(url, {
+                    method: 'PUT',
+                    credentials: 'include'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('Limit request approved successfully!', 'success');
+                    closeModal('approveModal');
+                    loadPendingRequests();
+                } else {
+                    showAlert(result.message || 'Failed to approve request', 'error');
+                }
+
+            } catch (error) {
+                console.error('Error approving request:', error);
+                showAlert('Failed to approve request', 'error');
+            }
+        }
+
+        // Confirm reject
+        async function confirmReject() {
+            if (!currentSettingsId) return;
+
+            const comments = document.getElementById('rejectComments').value;
+
+            try {
+                const url = `/api/manager/limit-requests/${currentSettingsId}/reject${comments ? `?comments=${encodeURIComponent(comments)}` : ''}`;
+                const response = await fetch(url, {
+                    method: 'PUT',
+                    credentials: 'include'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('Limit request rejected successfully!', 'success');
+                    closeModal('rejectModal');
+                    loadPendingRequests();
+                } else {
+                    showAlert(result.message || 'Failed to reject request', 'error');
+                }
+
+            } catch (error) {
+                console.error('Error rejecting request:', error);
+                showAlert('Failed to reject request', 'error');
+            }
+        }
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('show');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        // Show alert
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                <span>${message}</span>
+            `;
+            alertContainer.appendChild(alert);
+
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        // Utility functions
+        function formatAmount(amount) {
+            if (!amount) return '0';
+            return parseFloat(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            return date.toLocaleString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('show');
+            }
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPendingRequests();
+
+            // Auto-refresh every 30 seconds
+            setInterval(loadPendingRequests, 30000);
+        });
+    </script>
 </body>
 </html>

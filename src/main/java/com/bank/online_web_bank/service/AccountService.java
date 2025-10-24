@@ -24,6 +24,8 @@ public interface AccountService {
     
     AccountResponse updateAccountStatus(Long accountId, AccountStatus status, User updatedBy, String reason);
     
+    void hardDeleteAccount(Long accountId, User deletedBy);
+    
     // ========== ACCOUNT RETRIEVAL ==========
 
     AccountResponse getAccountById(Long accountId);

@@ -25,6 +25,9 @@ public interface SupportTicketService {
     
     SupportTicket updateTicket(Long ticketId, String subject, String description, 
                               TicketPriority priority, User updatedBy);
+    
+    SupportTicket updateTicket(Long ticketId, String subject, String description, 
+                              TicketPriority priority, TicketType type, User updatedBy);
 
     SupportTicket closeTicket(Long ticketId, String resolution, User closedBy);
 
@@ -102,4 +105,6 @@ public interface SupportTicketService {
     List<User> getAvailableSupportStaff();
 
     Page<SupportTicket> getAllTickets(Pageable pageable);
+    
+    void deleteTicket(Long ticketId);
 }

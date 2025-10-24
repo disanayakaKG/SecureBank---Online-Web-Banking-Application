@@ -25,12 +25,12 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Map;
 import java.util.HashMap;
 
@@ -38,7 +38,8 @@ import java.util.HashMap;
 @RestController
 @RequestMapping("/api/admin")
 @CrossOrigin(origins = "*", maxAge = 3600)
-@PreAuthorize("hasRole('IT_PERSONNEL')")
+// Note: Authorization is handled via validateAdminSession() in each method
+// @PreAuthorize removed to avoid conflicts with session-based authentication
 public class AdminApiController {
     
     @Autowired
@@ -52,6 +53,9 @@ public class AdminApiController {
     
     @Autowired
     private ReportService reportService;
+    
+    @Autowired
+    private com.bank.online_web_bank.service.CustomerSettingsService customerSettingsService;
     
     // ========== ADMIN DASHBOARD ==========
     
@@ -190,6 +194,178 @@ public class AdminApiController {
                 ApiResponse.<UserResponse>builder()
                     .success(false)
                     .message("Staff user creation failed")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+
+    @PutMapping("/users/{userId}")
+    public ResponseEntity<ApiResponse<UserResponse>> updateUser(
+            @PathVariable Long userId,
+            @Valid @RequestBody UserRegistrationRequest request,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            Long adminUserId = validateAdminSession(session);
+            User adminUser = userService.getUserEntityById(adminUserId);
+            
+            log.info("User update by admin: {} for user: {}", adminUserId, userId);
+            
+            UserResponse updatedUser = userService.updateStaffDetails(userId, request, adminUser);
+            
+            return ResponseEntity.ok(
+                ApiResponse.<UserResponse>builder()
+                    .success(true)
+                    .message("User updated successfully")
+                    .data(updatedUser)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("User update failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<UserResponse>builder()
+                    .success(false)
+                    .message("User update failed")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+
+    @PutMapping("/users/{userId}/password")
+    public ResponseEntity<ApiResponse<String>> changeCustomerPassword(
+            @PathVariable Long userId,
+            @RequestBody Map<String, String> passwordData,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            Long adminUserId = validateAdminSession(session);
+            User adminUser = userService.getUserEntityById(adminUserId);
+            
+            String newPassword = passwordData.get("newPassword");
+            if (newPassword == null || newPassword.length() < 8) {
+                return ResponseEntity.badRequest().body(
+                    ApiResponse.<String>builder()
+                        .success(false)
+                        .message("Password must be at least 8 characters long")
+                        .path(httpRequest.getRequestURI())
+                        .build()
+                );
+            }
+            
+            log.info("Password change by admin: {} for user: {}", adminUserId, userId);
+            
+            boolean updated = userService.updateStaffPassword(userId, newPassword, adminUser);
+            
+            if (updated) {
+                return ResponseEntity.ok(
+                    ApiResponse.<String>builder()
+                        .success(true)
+                        .message("Password changed successfully")
+                        .data("Customer password has been updated")
+                        .path(httpRequest.getRequestURI())
+                        .build()
+                );
+            } else {
+                return ResponseEntity.badRequest().body(
+                    ApiResponse.<String>builder()
+                        .success(false)
+                        .message("Failed to change password")
+                        .path(httpRequest.getRequestURI())
+                        .build()
+                );
+            }
+            
+        } catch (Exception e) {
+            log.error("Password change failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<String>builder()
+                    .success(false)
+                    .message("Password change failed")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+    
+    @DeleteMapping("/users/{userId}")
+    public ResponseEntity<ApiResponse<String>> deleteUser(
+            @PathVariable Long userId,
+            @RequestParam(defaultValue = "false") boolean hardDelete,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            Long adminUserId = validateAdminSession(session);
+            User adminUser = userService.getUserEntityById(adminUserId);
+            
+            // Prevent admin from deleting themselves
+            if (userId.equals(adminUserId)) {
+                return ResponseEntity.badRequest().body(
+                    ApiResponse.<String>builder()
+                        .success(false)
+                        .message("Cannot delete your own account")
+                        .path(httpRequest.getRequestURI())
+                        .build()
+                );
+            }
+            
+            log.info("User {} by admin: {} for user: {}", 
+                hardDelete ? "hard deletion" : "soft deletion", adminUserId, userId);
+            
+            if (hardDelete) {
+                boolean deleted = userService.hardDeleteUser(userId, adminUser);
+                if (deleted) {
+                    return ResponseEntity.ok(
+                        ApiResponse.<String>builder()
+                            .success(true)
+                            .message("User permanently deleted from system")
+                            .data("User ID: " + userId + " has been permanently removed")
+                            .path(httpRequest.getRequestURI())
+                            .build()
+                    );
+                } else {
+                    return ResponseEntity.badRequest().body(
+                        ApiResponse.<String>builder()
+                            .success(false)
+                            .message("Hard delete failed")
+                            .path(httpRequest.getRequestURI())
+                            .build()
+                    );
+                }
+            } else {
+                boolean deleted = userService.softDeleteUser(userId, adminUser);
+                if (deleted) {
+                    return ResponseEntity.ok(
+                        ApiResponse.<String>builder()
+                            .success(true)
+                            .message("User deactivated successfully")
+                            .data("User has been deactivated")
+                            .path(httpRequest.getRequestURI())
+                            .build()
+                    );
+                } else {
+                    return ResponseEntity.badRequest().body(
+                        ApiResponse.<String>builder()
+                            .success(false)
+                            .message("Soft delete failed")
+                            .path(httpRequest.getRequestURI())
+                            .build()
+                    );
+                }
+            }
+            
+        } catch (Exception e) {
+            log.error("User deletion failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<String>builder()
+                    .success(false)
+                    .message("User deletion failed")
                     .errorDetails(e.getMessage())
                     .path(httpRequest.getRequestURI())
                     .build()

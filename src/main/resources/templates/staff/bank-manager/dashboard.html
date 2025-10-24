@@ -576,235 +576,90 @@
     <div class="container">
         <!-- Welcome Section -->
         <div class="welcome-section">
-            <h1 class="welcome-title">Executive Dashboard</h1>
-            <p class="welcome-subtitle">Real-time overview of bank operations and performance metrics</p>
+            <h1 class="welcome-title">Bank Manager Dashboard</h1>
+            <p class="welcome-subtitle">KYC Document Approval Management</p>
         </div>
 
-        <!-- Executive Summary -->
+        <!-- KYC Statistics -->
         <div class="summary-grid">
             <div class="summary-card">
                 <div class="summary-header">
-                    <div class="summary-icon">
-                        <i class="fas fa-coins"></i>
+                    <div class="summary-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                        <i class="fas fa-clock"></i>
                     </div>
-                    <div class="summary-title">Total Assets</div>
+                    <div class="summary-title">Pending KYC</div>
                 </div>
                 <div class="summary-content">
-                    <div class="summary-value" id="totalAssets">Rs. 0</div>
+                    <div class="summary-value" id="pendingCount">0</div>
                     <div style="text-align: center;">
-                        <span class="summary-change positive" id="assetsChange">+0%</span>
+                        <span class="summary-change" style="color: #f59e0b;">Awaiting Review</span>
                     </div>
                 </div>
             </div>
 
             <div class="summary-card">
                 <div class="summary-header">
-                    <div class="summary-icon">
-                        <i class="fas fa-users"></i>
+                    <div class="summary-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                        <i class="fas fa-check-circle"></i>
                     </div>
-                    <div class="summary-title">Total Customers</div>
+                    <div class="summary-title">Verified KYC</div>
                 </div>
                 <div class="summary-content">
-                    <div class="summary-value" id="totalCustomers">0</div>
+                    <div class="summary-value" id="verifiedCount">0</div>
                     <div style="text-align: center;">
-                        <span class="summary-change positive" id="customersChange">+0%</span>
+                        <span class="summary-change positive">Approved</span>
                     </div>
                 </div>
             </div>
 
             <div class="summary-card">
                 <div class="summary-header">
-                    <div class="summary-icon">
-                        <i class="fas fa-hand-holding-usd"></i>
+                    <div class="summary-icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                        <i class="fas fa-times-circle"></i>
                     </div>
-                    <div class="summary-title">Active Loans</div>
+                    <div class="summary-title">Rejected KYC</div>
                 </div>
                 <div class="summary-content">
-                    <div class="summary-value" id="activeLoans">Rs. 0</div>
+                    <div class="summary-value" id="rejectedCount">0</div>
                     <div style="text-align: center;">
-                        <span class="summary-change positive" id="loansChange">+0%</span>
+                        <span class="summary-change" style="color: #ef4444;">Declined</span>
                     </div>
                 </div>
             </div>
 
             <div class="summary-card">
                 <div class="summary-header">
-                    <div class="summary-icon">
-                        <i class="fas fa-chart-line"></i>
+                    <div class="summary-icon" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">
+                        <i class="fas fa-file-alt"></i>
                     </div>
-                    <div class="summary-title">Monthly Revenue</div>
+                    <div class="summary-title">Total Documents</div>
                 </div>
                 <div class="summary-content">
-                    <div class="summary-value" id="monthlyRevenue">Rs. 0</div>
+                    <div class="summary-value" id="totalCount">0</div>
                     <div style="text-align: center;">
-                        <span class="summary-change positive" id="revenueChange">+0%</span>
+                        <span class="summary-change" style="color: #3b82f6;">All Records</span>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Charts Section -->
-        <div class="charts-grid">
-            <div class="chart-card">
-                <div class="chart-header">
-                    <h3 class="chart-title">
-                        <i class="fas fa-chart-area"></i>
-                        Revenue Trend (Last 6 Months)
-                    </h3>
-                </div>
-                <div class="chart-content">
-                    <i class="fas fa-chart-area" style="font-size: 4rem; color: var(--gray-300);"></i>
-                    <p>Interactive revenue chart would be displayed here</p>
-                </div>
+        <!-- Pending KYC Documents -->
+        <div class="chart-card" style="margin-top: 2rem;">
+            <div class="chart-header">
+                <h3 class="chart-title">
+                    <i class="fas fa-folder-open"></i>
+                    Pending KYC Documents
+                </h3>
+                <a href="/bank-manager/kyc-approvals" class="btn-view-all" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--primary); color: white; border-radius: var(--radius); text-decoration: none; font-size: 0.875rem;">
+                    <i class="fas fa-th-list"></i>
+                    View All Documents
+                </a>
             </div>
-
-            <div class="chart-card">
-                <div class="chart-header">
-                    <h3 class="chart-title">
-                        <i class="fas fa-chart-pie"></i>
-                        Loan Portfolio
-                    </h3>
-                </div>
-                <div class="chart-content">
-                    <i class="fas fa-chart-pie" style="font-size: 4rem; color: var(--gray-300);"></i>
-                    <p>Loan distribution pie chart would be displayed here</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Department Overview -->
-        <div class="department-grid">
-            <div class="department-card">
-                <div class="department-header">
-                    <div class="department-name">
-                        <i class="fas fa-cash-register"></i>
-                        <span>Teller Operations</span>
-                    </div>
-                    <span class="department-status excellent">Excellent</span>
-                </div>
-                <div class="department-content">
-                    <div class="department-stats">
-                        <div class="department-stat">
-                            <div class="department-stat-value" id="tellerTransactions">0</div>
-                            <div class="department-stat-label">Daily Transactions</div>
-                        </div>
-                        <div class="department-stat">
-                            <div class="department-stat-value" id="tellerStaff">0</div>
-                            <div class="department-stat-label">Active Staff</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="department-card">
-                <div class="department-header">
-                    <div class="department-name">
-                        <i class="fas fa-hand-holding-usd"></i>
-                        <span>Loan Department</span>
-                    </div>
-                    <span class="department-status good">Good</span>
-                </div>
-                <div class="department-content">
-                    <div class="department-stats">
-                        <div class="department-stat">
-                            <div class="department-stat-value" id="loanApplications">0</div>
-                            <div class="department-stat-label">Pending Applications</div>
-                        </div>
-                        <div class="department-stat">
-                            <div class="department-stat-value" id="loanStaff">0</div>
-                            <div class="department-stat-label">Loan Officers</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="department-card">
-                <div class="department-header">
-                    <div class="department-name">
-                        <i class="fas fa-headset"></i>
-                        <span>Customer Support</span>
-                    </div>
-                    <span class="department-status excellent">Excellent</span>
-                </div>
-                <div class="department-content">
-                    <div class="department-stats">
-                        <div class="department-stat">
-                            <div class="department-stat-value" id="supportTickets">0</div>
-                            <div class="department-stat-label">Open Tickets</div>
-                        </div>
-                        <div class="department-stat">
-                            <div class="department-stat-value" id="supportStaff">0</div>
-                            <div class="department-stat-label">Support Agents</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="department-card">
-                <div class="department-header">
-                    <div class="department-name">
-                        <i class="fas fa-server"></i>
-                        <span>IT Operations</span>
-                    </div>
-                    <span class="department-status excellent">Excellent</span>
-                </div>
-                <div class="department-content">
-                    <div class="department-stats">
-                        <div class="department-stat">
-                            <div class="department-stat-value">99.9%</div>
-                            <div class="department-stat-label">System Uptime</div>
-                        </div>
-                        <div class="department-stat">
-                            <div class="department-stat-value" id="itStaff">0</div>
-                            <div class="department-stat-label">IT Personnel</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Quick Actions & Recent Activity -->
-        <div class="charts-grid">
-            <div class="chart-card">
-                <div class="chart-header">
-                    <h3 class="chart-title">
-                        <i class="fas fa-bolt"></i>
-                        Executive Actions
-                    </h3>
-                </div>
-                <div class="chart-content" style="height: auto; padding: 1.5rem;">
-                    <div class="quick-actions-grid">
-                        <a href="/bank-manager/reports" class="quick-action">
-                            <i class="fas fa-chart-bar"></i>
-                            <span>Generate Reports</span>
-                        </a>
-                        <a href="/bank-manager/staff" class="quick-action">
-                            <i class="fas fa-users-cog"></i>
-                            <span>Manage Staff</span>
-                        </a>
-                        <a href="#" class="quick-action" onclick="viewAlerts()">
-                            <i class="fas fa-exclamation-triangle"></i>
-                            <span>View Alerts</span>
-                        </a>
-                        <a href="#" class="quick-action" onclick="systemHealth()">
-                            <i class="fas fa-heartbeat"></i>
-                            <span>System Health</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="activity-feed">
-                <div class="activity-header">
-                    <h3 class="activity-title">
-                        <i class="fas fa-bell"></i>
-                        Critical Alerts & Activities
-                    </h3>
-                </div>
-                <div class="activity-list" id="executiveActivity">
-                    <div class="loading">
-                        <i class="fas fa-spinner fa-spin"></i>
-                        <p>Loading executive alerts...</p>
+            <div class="chart-content" style="height: auto; padding: 0;">
+                <div class="pending-documents-list" id="pendingDocumentsList">
+                    <div class="loading" style="padding: 3rem; text-align: center;">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: var(--gray-400);"></i>
+                        <p style="margin-top: 1rem; color: var(--gray-500);">Loading pending documents...</p>
                     </div>
                 </div>
             </div>
@@ -816,7 +671,7 @@
         // Check authentication on page load
         document.addEventListener('DOMContentLoaded', function() {
             checkAuth();
-            loadExecutiveData();
+            loadKYCDashboardData();
         });
 
         // Check if user is authenticated and is bank manager
@@ -849,158 +704,137 @@
             }
         }
 
-        // Load executive dashboard data
-        async function loadExecutiveData() {
+        // Load KYC dashboard data
+        async function loadKYCDashboardData() {
             await Promise.all([
-                loadExecutiveSummary(),
-                loadDepartmentStats(),
-                loadExecutiveActivity()
+                loadKYCStatistics(),
+                loadPendingDocuments()
             ]);
         }
 
-        // Load executive summary
-        async function loadExecutiveSummary() {
+        // Load KYC statistics
+        async function loadKYCStatistics() {
             try {
-                const response = await fetch('/api/bank-manager/executive-summary', {
+                // Get all documents
+                const allResponse = await fetch('/api/manager/kyc/documents?status=ALL', {
+                    credentials: 'include'
+                });
+                
+                // Get pending documents
+                const pendingResponse = await fetch('/api/manager/kyc/documents?status=PENDING', {
                     credentials: 'include'
                 });
 
-                if (response.ok) {
-                    const summaryData = await response.json();
-                    if (summaryData.success) {
-                        const data = summaryData.data;
-                        
-                        document.getElementById('totalAssets').textContent = 
-                            `Rs. ${(data.totalAssets || 0).toLocaleString('en-US')}M`;
-                        document.getElementById('totalCustomers').textContent = data.totalCustomers || 0;
-                        document.getElementById('activeLoans').textContent = 
-                            `Rs. ${(data.activeLoans || 0).toLocaleString('en-US')}M`;
-                        document.getElementById('monthlyRevenue').textContent = 
-                            `Rs. ${(data.monthlyRevenue || 0).toLocaleString('en-US')}K`;
-                        
-                        // Update change indicators
-                        updateChangeIndicator('assetsChange', data.assetsChange || 0);
-                        updateChangeIndicator('customersChange', data.customersChange || 0);
-                        updateChangeIndicator('loansChange', data.loansChange || 0);
-                        updateChangeIndicator('revenueChange', data.revenueChange || 0);
-                    }
-                }
-            } catch (error) {
-                console.error('Failed to load executive summary:', error);
-            }
-        }
-
-        // Update change indicator
-        function updateChangeIndicator(elementId, change) {
-            const element = document.getElementById(elementId);
-            const isPositive = change >= 0;
-            element.textContent = `${isPositive ? '+' : ''}${change}%`;
-            element.className = `summary-change ${isPositive ? 'positive' : 'negative'}`;
-        }
-
-        // Load department statistics
-        async function loadDepartmentStats() {
-            try {
-                const response = await fetch('/api/bank-manager/department-stats', {
+                // Get verified documents
+                const verifiedResponse = await fetch('/api/manager/kyc/documents?status=VERIFIED', {
                     credentials: 'include'
                 });
 
-                if (response.ok) {
-                    const deptData = await response.json();
-                    if (deptData.success) {
-                        const stats = deptData.data;
-                        
-                        document.getElementById('tellerTransactions').textContent = stats.tellerTransactions || 0;
-                        document.getElementById('tellerStaff').textContent = stats.tellerStaff || 0;
-                        document.getElementById('loanApplications').textContent = stats.loanApplications || 0;
-                        document.getElementById('loanStaff').textContent = stats.loanStaff || 0;
-                        document.getElementById('supportTickets').textContent = stats.supportTickets || 0;
-                        document.getElementById('supportStaff').textContent = stats.supportStaff || 0;
-                        document.getElementById('itStaff').textContent = stats.itStaff || 0;
+                // Get rejected documents
+                const rejectedResponse = await fetch('/api/manager/kyc/documents?status=REJECTED', {
+                    credentials: 'include'
+                });
+
+                if (allResponse.ok && pendingResponse.ok && verifiedResponse.ok && rejectedResponse.ok) {
+                    const allData = await allResponse.json();
+                    const pendingData = await pendingResponse.json();
+                    const verifiedData = await verifiedResponse.json();
+                    const rejectedData = await rejectedResponse.json();
+
+                    if (allData.success && pendingData.success && verifiedData.success && rejectedData.success) {
+                        const totalCount = allData.data.length;
+                        const pendingCount = pendingData.data.length;
+                        const verifiedCount = verifiedData.data.length;
+                        const rejectedCount = rejectedData.data.length;
+
+                        document.getElementById('pendingCount').textContent = pendingCount;
+                        document.getElementById('verifiedCount').textContent = verifiedCount;
+                        document.getElementById('rejectedCount').textContent = rejectedCount;
+                        document.getElementById('totalCount').textContent = totalCount;
                     }
                 }
             } catch (error) {
-                console.error('Failed to load department stats:', error);
+                console.error('Failed to load KYC statistics:', error);
             }
         }
 
-        // Load executive activity and alerts
-        async function loadExecutiveActivity() {
-            const activityElement = document.getElementById('executiveActivity');
+        // Load pending KYC documents (first 5)
+        async function loadPendingDocuments() {
+            const listElement = document.getElementById('pendingDocumentsList');
             
             try {
-                const response = await fetch('/api/bank-manager/executive-activity', {
+                const response = await fetch('/api/manager/kyc/documents?status=PENDING', {
                     credentials: 'include'
                 });
 
                 if (response.ok) {
-                    const activityData = await response.json();
-                    if (activityData.success && activityData.data.length > 0) {
-                        activityElement.innerHTML = activityData.data.map(activity => `
-                            <div class="activity-item">
-                                <div class="activity-icon ${activity.priority}">
-                                    <i class="fas fa-${getExecutiveActivityIcon(activity.type)}"></i>
-                                </div>
-                                <div class="activity-content">
-                                    <h4>${activity.title}</h4>
-                                    <p>${activity.description}</p>
-                                </div>
-                                <div class="activity-time">
-                                    ${new Date(activity.timestamp).toLocaleTimeString()}
-                                </div>
-                            </div>
-                        `).join('');
+                    const result = await response.json();
+                    if (result.success && result.data.length > 0) {
+                        // Show only first 5 documents
+                        const documents = result.data.slice(0, 5);
+                        
+                        listElement.innerHTML = `
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <thead>
+                                    <tr style="background: var(--gray-50); border-bottom: 2px solid var(--border);">
+                                        <th style="padding: 1rem; text-align: left; font-size: 0.875rem; font-weight: 600; color: var(--gray-700);">Customer</th>
+                                        <th style="padding: 1rem; text-align: left; font-size: 0.875rem; font-weight: 600; color: var(--gray-700);">Document Type</th>
+                                        <th style="padding: 1rem; text-align: left; font-size: 0.875rem; font-weight: 600; color: var(--gray-700);">Upload Date</th>
+                                        <th style="padding: 1rem; text-align: center; font-size: 0.875rem; font-weight: 600; color: var(--gray-700);">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${documents.map(doc => `
+                                        <tr style="border-bottom: 1px solid var(--border);">
+                                            <td style="padding: 1rem;">
+                                                <div style="font-weight: 600; color: var(--gray-900);">${doc.customerName || 'N/A'}</div>
+                                                <div style="font-size: 0.875rem; color: var(--gray-500);">${doc.customerEmail || ''}</div>
+                                            </td>
+                                            <td style="padding: 1rem; color: var(--gray-700);">${formatDocumentType(doc.documentType)}</td>
+                                            <td style="padding: 1rem; color: var(--gray-600); font-size: 0.875rem;">${new Date(doc.uploadedAt).toLocaleDateString()}</td>
+                                            <td style="padding: 1rem; text-align: center;">
+                                                <span style="display: inline-block; padding: 0.25rem 0.75rem; background: #fef3c7; color: #92400e; border-radius: 9999px; font-size: 0.75rem; font-weight: 600;">
+                                                    PENDING
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        `;
                     } else {
-                        activityElement.innerHTML = `
-                            <div class="activity-item">
-                                <div class="activity-icon low">
-                                    <i class="fas fa-check-circle"></i>
-                                </div>
-                                <div class="activity-content">
-                                    <h4>All Systems Normal</h4>
-                                    <p>No critical alerts at this time</p>
-                                </div>
+                        listElement.innerHTML = `
+                            <div style="padding: 3rem; text-align: center;">
+                                <i class="fas fa-check-circle" style="font-size: 3rem; color: var(--success); margin-bottom: 1rem;"></i>
+                                <h4 style="color: var(--gray-700); margin-bottom: 0.5rem;">No Pending Documents</h4>
+                                <p style="color: var(--gray-500); font-size: 0.875rem;">All KYC documents have been reviewed</p>
                             </div>
                         `;
                     }
                 }
             } catch (error) {
-                console.error('Failed to load executive activity:', error);
-                activityElement.innerHTML = `
-                    <div class="activity-item">
-                        <div class="activity-icon high">
-                            <i class="fas fa-exclamation-triangle"></i>
-                        </div>
-                        <div class="activity-content">
-                            <h4>Failed to load alerts</h4>
-                            <p>Please refresh to try again</p>
-                        </div>
+                console.error('Failed to load pending documents:', error);
+                listElement.innerHTML = `
+                    <div style="padding: 3rem; text-align: center;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: var(--danger); margin-bottom: 1rem;"></i>
+                        <h4 style="color: var(--gray-700); margin-bottom: 0.5rem;">Failed to load documents</h4>
+                        <p style="color: var(--gray-500); font-size: 0.875rem;">Please refresh the page to try again</p>
                     </div>
                 `;
             }
         }
 
-        // Get icon for executive activity type
-        function getExecutiveActivityIcon(type) {
-            const icons = {
-                'system_alert': 'server',
-                'security_alert': 'shield-alt',
-                'compliance_alert': 'balance-scale',
-                'performance_alert': 'chart-line',
-                'staff_alert': 'users',
-                'customer_alert': 'user-friends',
-                'default': 'bell'
+        // Format document type for display
+        function formatDocumentType(type) {
+            const types = {
+                'NATIONAL_ID': 'National ID',
+                'PASSPORT': 'Passport',
+                'DRIVING_LICENSE': 'Driving License',
+                'UTILITY_BILL': 'Utility Bill',
+                'BANK_STATEMENT': 'Bank Statement',
+                'OTHER': 'Other Document'
             };
-            return icons[type] || icons['default'];
-        }
-
-        // Executive action functions (placeholders)
-        function viewAlerts() {
-            alert('Executive alerts dashboard would open here');
-        }
-
-        function systemHealth() {
-            alert('System health monitoring dashboard would open here');
+            return types[type] || type;
         }
 
         // Logout function
@@ -1022,8 +856,8 @@
             }
         }
 
-        // Auto-refresh executive data every 2 minutes
-        setInterval(loadExecutiveData, 2 * 60 * 1000);
+        // Auto-refresh KYC data every 2 minutes
+        setInterval(loadKYCDashboardData, 2 * 60 * 1000);
     </script>
 </body>
 </html>

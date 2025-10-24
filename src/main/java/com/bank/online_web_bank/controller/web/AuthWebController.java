@@ -62,6 +62,40 @@ public class AuthWebController {
     }
     
     /**
+     * Customer login page
+     * GET /auth/customer-login
+     */
+    @GetMapping("/auth/customer-login")
+    public String customerLogin(@RequestParam(value = "error", required = false) String error,
+                                @RequestParam(value = "message", required = false) String message,
+                                @RequestParam(value = "logout", required = false) String logout,
+                                Model model) {
+        model.addAttribute("pageTitle", "Customer Login - Sri Lanka Banking");
+        
+        if (error != null) {
+            model.addAttribute("error", "Invalid email or password");
+        }
+        if (message != null) {
+            model.addAttribute("message", message);
+        }
+        if (logout != null) {
+            model.addAttribute("message", "You have been logged out successfully");
+        }
+        
+        return "auth/customer-login";
+    }
+    
+    /**
+     * OTP Verification page
+     * GET /auth/verify-otp
+     */
+    @GetMapping("/auth/verify-otp")
+    public String verifyOtp(Model model) {
+        model.addAttribute("pageTitle", "Verify OTP - Sri Lanka Banking");
+        return "auth/verify-otp";
+    }
+    
+    /**
      * Registration page
      * GET /register
      */

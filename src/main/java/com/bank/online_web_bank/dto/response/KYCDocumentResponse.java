@@ -13,9 +13,9 @@ import com.bank.online_web_bank.enums.DocumentType;
 import java.time.LocalDateTime;
 
 @Data
-@Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class KYCDocumentResponse {
     

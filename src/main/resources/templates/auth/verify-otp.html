@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify OTP - Online Banking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f3460 0%, #1e5f8c 50%, #4a90e2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('/images/banking/Background.jpg') no-repeat center center;
+            background-size: cover;
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        .verify-container {
+            position: relative;
+            z-index: 1;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 50px 40px;
+            box-shadow: 0 20px 60px rgba(15, 52, 96, 0.3);
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .lock-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 30px;
+            background: linear-gradient(135deg, #0f3460, #1e5f8c);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(15, 52, 96, 0.3);
+        }
+
+        h1 {
+            color: #0f3460;
+            font-size: 28px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .email-display {
+            background: linear-gradient(135deg, rgba(15, 52, 96, 0.1), rgba(30, 95, 140, 0.1));
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            color: #0f3460;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .otp-inputs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .otp-input {
+            width: 55px;
+            height: 60px;
+            font-size: 24px;
+            text-align: center;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-weight: 600;
+            color: #0f3460;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .otp-input:focus {
+            outline: none;
+            border-color: #1e5f8c;
+            box-shadow: 0 0 0 4px rgba(30, 95, 140, 0.1);
+            transform: scale(1.05);
+        }
+
+        .timer {
+            margin-bottom: 25px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .timer.warning {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        .timer i {
+            margin-right: 5px;
+        }
+
+        .verify-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #0f3460, #1e5f8c);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .verify-btn:hover {
+            background: linear-gradient(135deg, #1e5f8c, #4a90e2);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(15, 52, 96, 0.3);
+        }
+
+        .verify-btn:disabled {
+            background: linear-gradient(135deg, #ccc, #999);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .resend-section {
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .resend-text {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .resend-btn {
+            background: none;
+            border: 2px solid #1e5f8c;
+            color: #1e5f8c;
+            padding: 10px 25px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .resend-btn:hover:not(:disabled) {
+            background: #1e5f8c;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .resend-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .error-message {
+            background: linear-gradient(135deg, rgba(231, 76, 60, 0.1), rgba(192, 57, 43, 0.1));
+            color: #c0392b;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .error-message.show {
+            display: block;
+            animation: shake 0.5s ease;
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, rgba(46, 204, 113, 0.1), rgba(39, 174, 96, 0.1));
+            color: #27ae60;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+            border-left: 4px solid #2ecc71;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .back-to-login {
+            margin-top: 20px;
+        }
+
+        .back-to-login a {
+            color: #1e5f8c;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .back-to-login a:hover {
+            color: #0f3460;
+            text-decoration: underline;
+        }
+
+        .security-tips {
+            margin-top: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(74, 144, 226, 0.05), rgba(30, 95, 140, 0.05));
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .security-tips h3 {
+            color: #0f3460;
+            font-size: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .security-tips ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .security-tips li {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .security-tips li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .verify-btn.loading .btn-text {
+            display: none;
+        }
+
+        .verify-btn.loading .loading-spinner {
+            display: block;
+        }
+
+        @media (max-width: 576px) {
+            .verify-container {
+                padding: 40px 25px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .otp-input {
+                width: 45px;
+                height: 50px;
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="verify-container">
+        <div class="lock-icon">
+            <i class="fas fa-shield-alt"></i>
+        </div>
+
+        <h1>Verify Your Identity</h1>
+        <p class="subtitle">We've sent a 6-digit verification code to your registered email address. Please enter it below to complete your login.</p>
+
+        <div class="email-display" id="emailDisplay">
+            <i class="fas fa-envelope"></i> <span id="userEmail"></span>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+        <div class="success-message" id="successMessage"></div>
+
+        <div class="otp-inputs">
+            <input type="text" class="otp-input" maxlength="1" pattern="\d" id="otp1" autocomplete="off">
+            <input type="text" class="otp-input" maxlength="1" pattern="\d" id="otp2" autocomplete="off">
+            <input type="text" class="otp-input" maxlength="1" pattern="\d" id="otp3" autocomplete="off">
+            <input type="text" class="otp-input" maxlength="1" pattern="\d" id="otp4" autocomplete="off">
+            <input type="text" class="otp-input" maxlength="1" pattern="\d" id="otp5" autocomplete="off">
+            <input type="text" class="otp-input" maxlength="1" pattern="\d" id="otp6" autocomplete="off">
+        </div>
+
+        <div class="timer" id="timer">
+            <i class="fas fa-clock"></i> Code expires in <span id="countdown">10:00</span>
+        </div>
+
+        <button class="verify-btn" id="verifyBtn">
+            <span class="btn-text">Verify & Continue</span>
+            <div class="loading-spinner"></div>
+        </button>
+
+        <div class="resend-section">
+            <p class="resend-text">Didn't receive the code?</p>
+            <button class="resend-btn" id="resendBtn">
+                <i class="fas fa-redo"></i> Resend Code
+            </button>
+        </div>
+
+        <div class="back-to-login">
+            <a href="/auth/customer-login">
+                <i class="fas fa-arrow-left"></i> Back to Login
+            </a>
+        </div>
+
+        <div class="security-tips">
+            <h3><i class="fas fa-info-circle"></i> Security Tips</h3>
+            <ul>
+                <li>Never share your OTP with anyone</li>
+                <li>Our staff will never ask for your OTP</li>
+                <li>Code is valid for 10 minutes only</li>
+                <li>Maximum 5 verification attempts allowed</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Get email and password from sessionStorage (set by customer-login.html)
+        const userEmail = sessionStorage.getItem('otpEmail');
+        const userPassword = sessionStorage.getItem('otpPassword');
+
+        if (!userEmail || !userPassword) {
+            window.location.href = '/auth/customer-login';
+        }
+
+        // Display email
+        document.getElementById('userEmail').textContent = userEmail;
+
+        // OTP Input Auto-focus and Auto-submit
+        const otpInputs = document.querySelectorAll('.otp-input');
+        
+        otpInputs.forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                const value = e.target.value;
+                
+                // Only allow digits
+                if (!/^\d$/.test(value)) {
+                    e.target.value = '';
+                    return;
+                }
+
+                // Move to next input
+                if (value && index < otpInputs.length - 1) {
+                    otpInputs[index + 1].focus();
+                }
+
+                // Auto-submit when all 6 digits are entered
+                if (index === otpInputs.length - 1 && value) {
+                    const otp = Array.from(otpInputs).map(input => input.value).join('');
+                    if (otp.length === 6) {
+                        setTimeout(() => verifyOtp(), 300);
+                    }
+                }
+            });
+
+            input.addEventListener('keydown', (e) => {
+                // Move to previous input on backspace
+                if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                    otpInputs[index - 1].focus();
+                }
+            });
+
+            input.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const pastedData = e.clipboardData.getData('text').replace(/\D/g, '');
+                
+                if (pastedData.length === 6) {
+                    otpInputs.forEach((input, i) => {
+                        input.value = pastedData[i] || '';
+                    });
+                    otpInputs[5].focus();
+                    setTimeout(() => verifyOtp(), 300);
+                }
+            });
+        });
+
+        // Focus first input on load
+        otpInputs[0].focus();
+
+        // Timer Countdown (10 minutes)
+        let timeRemaining = 600; // 10 minutes in seconds
+        const timerElement = document.getElementById('timer');
+        const countdownElement = document.getElementById('countdown');
+
+        const timerInterval = setInterval(() => {
+            timeRemaining--;
+
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            countdownElement.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+            if (timeRemaining <= 60) {
+                timerElement.classList.add('warning');
+            }
+
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                showError('OTP has expired. Please request a new code.');
+                document.getElementById('verifyBtn').disabled = true;
+            }
+        }, 1000);
+
+        // Verify OTP
+        async function verifyOtp() {
+            const otp = Array.from(otpInputs).map(input => input.value).join('');
+
+            if (otp.length !== 6) {
+                showError('Please enter all 6 digits');
+                return;
+            }
+
+            const verifyBtn = document.getElementById('verifyBtn');
+            verifyBtn.classList.add('loading');
+            verifyBtn.disabled = true;
+            hideMessages();
+
+            try {
+                const response = await fetch('/api/auth/customer/verify-otp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: userEmail,
+                        otpCode: otp,
+                        password: userPassword
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showSuccess('Verification successful! Redirecting...');
+                    clearInterval(timerInterval);
+                    
+                    // Clear sensitive data
+                    sessionStorage.removeItem('otpEmail');
+                    sessionStorage.removeItem('otpPassword');
+                    
+                    // Redirect to customer dashboard
+                    setTimeout(() => {
+                        window.location.href = data.redirectUrl || '/customer/dashboard';
+                    }, 1500);
+                } else {
+                    showError(data.message || 'Invalid OTP. Please try again.');
+                    clearOtpInputs();
+                    verifyBtn.classList.remove('loading');
+                    verifyBtn.disabled = false;
+                }
+            } catch (error) {
+                showError('Network error. Please try again.');
+                verifyBtn.classList.remove('loading');
+                verifyBtn.disabled = false;
+            }
+        }
+
+        // Resend OTP
+        document.getElementById('resendBtn').addEventListener('click', async function() {
+            const resendBtn = this;
+            resendBtn.disabled = true;
+            resendBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+            hideMessages();
+
+            try {
+                const response = await fetch('/api/auth/customer/resend-otp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: userEmail
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showSuccess('New OTP sent to your email!');
+                    
+                    // Reset timer
+                    clearInterval(timerInterval);
+                    timeRemaining = 600;
+                    timerElement.classList.remove('warning');
+                    countdownElement.textContent = '10:00';
+                    
+                    // Restart countdown
+                    const newInterval = setInterval(() => {
+                        timeRemaining--;
+                        const minutes = Math.floor(timeRemaining / 60);
+                        const seconds = timeRemaining % 60;
+                        countdownElement.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+                        if (timeRemaining <= 60) {
+                            timerElement.classList.add('warning');
+                        }
+
+                        if (timeRemaining <= 0) {
+                            clearInterval(newInterval);
+                        }
+                    }, 1000);
+
+                    clearOtpInputs();
+                    document.getElementById('verifyBtn').disabled = false;
+                    
+                    setTimeout(() => {
+                        resendBtn.disabled = false;
+                        resendBtn.innerHTML = '<i class="fas fa-redo"></i> Resend Code';
+                    }, 30000); // 30 second cooldown
+                } else {
+                    showError(data.message || 'Failed to resend OTP');
+                    resendBtn.disabled = false;
+                    resendBtn.innerHTML = '<i class="fas fa-redo"></i> Resend Code';
+                }
+            } catch (error) {
+                showError('Network error. Please try again.');
+                resendBtn.disabled = false;
+                resendBtn.innerHTML = '<i class="fas fa-redo"></i> Resend Code';
+            }
+        });
+
+        // Verify button click handler
+        document.getElementById('verifyBtn').addEventListener('click', verifyOtp);
+
+        // Helper Functions
+        function showError(message) {
+            const errorMsg = document.getElementById('errorMessage');
+            errorMsg.textContent = message;
+            errorMsg.classList.add('show');
+        }
+
+        function showSuccess(message) {
+            const successMsg = document.getElementById('successMessage');
+            successMsg.textContent = message;
+            successMsg.classList.add('show');
+        }
+
+        function hideMessages() {
+            document.getElementById('errorMessage').classList.remove('show');
+            document.getElementById('successMessage').classList.remove('show');
+        }
+
+        function clearOtpInputs() {
+            otpInputs.forEach(input => {
+                input.value = '';
+            });
+            otpInputs[0].focus();
+        }
+
+        // Clear session data on page unload (if user navigates away)
+        window.addEventListener('beforeunload', () => {
+            if (window.location.pathname !== '/customer/dashboard') {
+                sessionStorage.removeItem('otpEmail');
+                sessionStorage.removeItem('otpPassword');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -41,14 +41,14 @@ public class CustomerSettingsController {
             
             CustomerSettingsResponse settings = customerSettingsService.getCustomerSettings(userId);
             
-            return ResponseEntity.ok(
-                ApiResponse.<CustomerSettingsResponse>builder()
+            return ResponseEntity.ok()
+                .cacheControl(org.springframework.http.CacheControl.noCache())
+                .body(ApiResponse.<CustomerSettingsResponse>builder()
                     .success(true)
                     .message("Customer settings retrieved successfully")
                     .data(settings)
                     .path(httpRequest.getRequestURI())
-                    .build()
-            );
+                    .build());
             
         } catch (Exception e) {
             log.error("Get customer settings failed: {}", e.getMessage());

@@ -179,8 +179,10 @@ public class SupportTicketMapper {
         SupportTicketResponse response = toResponse(ticket);
         
         if (response != null) {
-            // Remove sensitive staff information
-            response.setInternalNotes(null);
+            // Keep internalNotes so customers can see support staff replies
+            // response.setInternalNotes(null); // Don't remove - customers need to see replies
+            
+            // Remove other sensitive staff information
             response.setAssignedToEmail(null);
             response.setEscalatedToId(null);
             response.setEscalatedToName(null);

@@ -683,17 +683,17 @@
                     </h3>
                 </div>
                 <div class="actions-grid">
-                    <a href="#" class="action-btn" onclick="openTransactionModal('deposit')">
+                    <a href="/cashier/deposit" class="action-btn">
                         <i class="fas fa-plus-circle"></i>
                         <span>Cash Deposit</span>
                     </a>
-                    <a href="#" class="action-btn" onclick="openTransactionModal('withdrawal')">
+                    <a href="/cashier/withdraw" class="action-btn">
                         <i class="fas fa-minus-circle"></i>
                         <span>Cash Withdrawal</span>
                     </a>
-                    <a href="#" class="action-btn" onclick="openTransactionModal('transfer')">
+                    <a href="/cashier/transfer" class="action-btn">
                         <i class="fas fa-exchange-alt"></i>
-                        <span>Fund Transfer</span>
+                        <span>Account Transfer</span>
                     </a>
                     <a href="/cashier/customers/new" class="action-btn">
                         <i class="fas fa-user-plus"></i>
@@ -1262,27 +1262,32 @@
                                         style="background: var(--warning); color: white; border: none; padding: 0.5rem 1rem; border-radius: var(--radius); cursor: pointer; font-size: 0.8rem;">
                                     <i class="fas fa-snowflake"></i> Freeze
                                 </button>
-                                <button class="btn-sm btn-secondary" onclick="updateAccountStatus('${account.accountId}', 'DEACTIVATE')" 
+                                <button class="btn-sm btn-secondary" onclick="updateAccountStatus('${account.accountId}', 'INACTIVE')" 
                                         style="background: var(--gray-600); color: white; border: none; padding: 0.5rem 1rem; border-radius: var(--radius); cursor: pointer; font-size: 0.8rem;">
-                                    <i class="fas fa-pause"></i> Deactivate
+                                    <i class="fas fa-ban"></i> Deactivate
+                                </button>
+                                <button class="btn-sm btn-dark" onclick="updateAccountStatus('${account.accountId}', 'CLOSE')" 
+                                        style="background: #374151; color: white; border: none; padding: 0.5rem 1rem; border-radius: var(--radius); cursor: pointer; font-size: 0.8rem;">
+                                    <i class="fas fa-lock"></i> Close
                                 </button>
                             ` : ''}
-                            ${account.status === 'FROZEN' || account.status === 'INACTIVE' ? `
+                            ${account.status === 'FROZEN' || account.status === 'INACTIVE' || account.status === 'CLOSED' ? `
                                 <button class="btn-sm btn-success" onclick="updateAccountStatus('${account.accountId}', 'ACTIVATE')" 
                                         style="background: var(--success); color: white; border: none; padding: 0.5rem 1rem; border-radius: var(--radius); cursor: pointer; font-size: 0.8rem;">
-                                    <i class="fas fa-play"></i> Activate
+                                    <i class="fas fa-check-circle"></i> Activate
                                 </button>
                             ` : ''}
-                            ${parseFloat(account.balance || 0) === 0 ? `
+                            ${(account.status === 'INACTIVE' || account.status === 'CLOSED') && parseFloat(account.balance || 0) === 0 ? `
                                 <button class="btn-sm btn-danger" onclick="updateAccountStatus('${account.accountId}', 'DELETE')" 
                                         style="background: var(--danger); color: white; border: none; padding: 0.5rem 1rem; border-radius: var(--radius); cursor: pointer; font-size: 0.8rem;">
                                     <i class="fas fa-trash"></i> Delete
                                 </button>
-                            ` : `
+                            ` : ''}
+                            ${parseFloat(account.balance || 0) !== 0 && (account.status === 'INACTIVE' || account.status === 'CLOSED') ? `
                                 <span style="font-size: 0.75rem; color: var(--gray-500); text-align: center; padding: 0.5rem;">
-                                    Delete only if balance = 0
+                                    <i class="fas fa-info-circle"></i> Close account and clear balance to delete
                                 </span>
-                            `}
+                            ` : ''}
                         </div>
                     </div>
                 </div>
@@ -1300,33 +1305,81 @@
         async function updateAccountStatus(accountId, action) {
             const actionNames = {
                 'FREEZE': 'freeze',
-                'DEACTIVATE': 'deactivate', 
+                'FROZEN': 'freeze',
+                'DEACTIVATE': 'deactivate',
+                'INACTIVE': 'deactivate',
                 'DELETE': 'delete',
-                'ACTIVATE': 'activate'
+                'ACTIVATE': 'activate',
+                'ACTIVE': 'activate',
+                'CLOSE': 'close',
+                'CLOSED': 'close'
             };
             
+            const statusMapping = {
+                'FREEZE': 'FROZEN',
+                'FROZEN': 'FROZEN',
+                'DEACTIVATE': 'INACTIVE',
+                'INACTIVE': 'INACTIVE',
+                'ACTIVATE': 'ACTIVE',
+                'ACTIVE': 'ACTIVE',
+                'CLOSE': 'CLOSED',
+                'CLOSED': 'CLOSED'
+            };
+            
+            // Special handling for DELETE
+            if (action === 'DELETE') {
+                if (!confirm(`WARNING: This will permanently delete the account. Are you sure?`)) {
+                    return;
+                }
+                if (!confirm(`This is your final confirmation. Delete account permanently?`)) {
+                    return;
+                }
+                
+                try {
+                    const response = await fetch(`/api/cashier/accounts/${accountId}`, {
+                        method: 'DELETE',
+                        credentials: 'include'
+                    });
+
+                    const result = await response.json();
+                    if (result.success) {
+                        alert('Account deleted successfully!');
+                        searchAccounts();
+                    } else {
+                        alert('Error: ' + (result.errorDetails || result.message || 'Failed to delete account'));
+                    }
+                } catch (error) {
+                    console.error('Account deletion failed:', error);
+                    alert('An error occurred while deleting the account: ' + error.message);
+                }
+                return;
+            }
+            
+            // For status updates
             if (!confirm(`Are you sure you want to ${actionNames[action]} this account?`)) {
                 return;
             }
 
             try {
-                const response = await fetch(`/api/cashier/accounts/${accountId}/status?action=${action}`, {
+                const newStatus = statusMapping[action];
+                const response = await fetch(`/api/cashier/accounts/${accountId}/status`, {
                     method: 'PUT',
-                    credentials: 'include'
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        status: newStatus,
+                        reason: `Account ${actionNames[action]}d by cashier from dashboard`
+                    })
                 });
 
-                if (response.ok) {
-                    const result = await response.json();
-                    if (result.success) {
-                        alert(`Account ${actionNames[action]}d successfully!`);
-                        // Refresh the account list
-                        searchAccounts();
-                    } else {
-                        alert('Error: ' + (result.message || 'Failed to update account'));
-                    }
+                const result = await response.json();
+                if (result.success) {
+                    alert(`Account ${actionNames[action]}d successfully!`);
+                    searchAccounts();
                 } else {
-                    const errorData = await response.json().catch(() => ({}));
-                    alert('Failed to update account: ' + (errorData.message || `HTTP ${response.status}`));
+                    alert('Error: ' + (result.errorDetails || result.message || 'Failed to update account'));
                 }
 
             } catch (error) {

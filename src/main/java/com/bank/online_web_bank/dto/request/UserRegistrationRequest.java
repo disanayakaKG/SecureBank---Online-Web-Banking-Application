@@ -27,7 +27,6 @@ public class UserRegistrationRequest {
     @Size(max = 100, message = "Email cannot exceed 100 characters")
     private String email;
     
-    @NotBlank(message = "Password is required")
     @Size(min = 8, max = 100, message = "Password must be between 8 and 100 characters")
     private String password;
     
@@ -43,6 +42,7 @@ public class UserRegistrationRequest {
     
     private UserRole role;
     private Boolean twoFactorEnabled;
+    private com.bank.online_web_bank.enums.UserStatus status;
     
     // Business validation methods
     public String getNormalizedPhoneNumber() {

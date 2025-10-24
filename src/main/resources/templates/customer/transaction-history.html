@@ -13,6 +13,65 @@
     <link th:href="@{/css/banking/main.css}" rel="stylesheet">
     <link th:href="@{/css/banking/transactions.css}" rel="stylesheet">
     <link th:href="@{/css/components/tables.css}" rel="stylesheet">
+    <style>
+        body {
+            background-image: 
+                linear-gradient(135deg, 
+                    rgba(15, 52, 96, 0.95) 0%, 
+                    rgba(10, 37, 64, 0.92) 50%,
+                    rgba(22, 33, 62, 0.95) 100%
+                ),
+                url('/images/banking/Background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+        }
+
+        .navbar.bg-primary {
+            background: linear-gradient(135deg, #0f3460 0%, #1e5f8c 50%, #4a90e2 100%) !important;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0f3460 0%, #1e5f8c 50%, #4a90e2 100%);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #0a2540 0%, #16213e 50%, #1e5f8c 100%);
+            box-shadow: 0 10px 25px rgba(15, 52, 96, 0.3);
+        }
+
+        .btn-outline-primary {
+            color: #0f3460;
+            border-color: #4a90e2;
+        }
+
+        .btn-outline-primary:hover {
+            background: linear-gradient(135deg, #0f3460 0%, #1e5f8c 50%, #4a90e2 100%);
+            border-color: #4a90e2;
+        }
+
+        .text-primary {
+            color: #4a90e2 !important;
+        }
+
+        .badge.bg-success {
+            background: linear-gradient(135deg, #10b981, #059669) !important;
+        }
+
+        .badge.bg-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+        }
+    </style>
 </head>
 <body>
     <!-- Navigation -->
@@ -55,62 +114,6 @@
                         <button class="btn btn-primary" onclick="refreshTransactions()">
                             <i class="fas fa-sync-alt me-1"></i>Refresh
                         </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Transaction Statistics -->
-        <div class="row mb-4">
-            <div class="col-md-3">
-                <div class="card bg-primary text-white">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center">
-                            <i class="fas fa-list fa-2x me-3"></i>
-                            <div>
-                                <div class="h4 mb-0" id="totalTransactions">0</div>
-                                <div class="small">Total Transactions</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="card bg-success text-white">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center">
-                            <i class="fas fa-arrow-down fa-2x me-3"></i>
-                            <div>
-                                <div class="h4 mb-0" id="totalReceived">₨0.00</div>
-                                <div class="small">Total Received</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="card bg-info text-white">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center">
-                            <i class="fas fa-arrow-up fa-2x me-3"></i>
-                            <div>
-                                <div class="h4 mb-0" id="totalSent">₨0.00</div>
-                                <div class="small">Total Sent</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="card bg-warning text-white">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center">
-                            <i class="fas fa-calendar-month fa-2x me-3"></i>
-                            <div>
-                                <div class="h4 mb-0" id="monthlyTransactions">0</div>
-                                <div class="small">This Month</div>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -334,7 +337,6 @@
         // Initialize page
         document.addEventListener('DOMContentLoaded', function() {
             loadUserAccounts();
-            loadTransactionStatistics();
             loadTransactions();
             setupEventListeners();
             changeView('table'); // Set default view
@@ -364,27 +366,6 @@
                 option.textContent = `${account.accountNumber} - ${account.accountType}`;
                 select.appendChild(option);
             });
-        }
-
-        // Load transaction statistics
-        async function loadTransactionStatistics() {
-            try {
-                const response = await fetch('/api/customer/transactions/statistics');
-                if (response.ok) {
-                    const stats = await response.json();
-                    updateStatistics(stats);
-                }
-            } catch (error) {
-                console.error('Error loading transaction statistics:', error);
-            }
-        }
-
-        // Update statistics display
-        function updateStatistics(stats) {
-            document.getElementById('totalTransactions').textContent = stats.totalTransactions || 0;
-            document.getElementById('totalReceived').textContent = `₨${(stats.totalReceived || 0).toFixed(2)}`;
-            document.getElementById('totalSent').textContent = `₨${(stats.totalSent || 0).toFixed(2)}`;
-            document.getElementById('monthlyTransactions').textContent = stats.monthlyTransactions || 0;
         }
 
         // Load transactions with current filters
@@ -453,6 +434,17 @@
                 const statusClass = getStatusClass(transaction.status);
                 const typeIcon = getTypeIcon(transaction.transactionType);
                 
+                // Determine if money is going out (debit) or coming in (credit)
+                let isDebit = false;
+                if (transaction.transactionType === 'WITHDRAWAL') {
+                    isDebit = true; // Money going out
+                } else if (transaction.transactionType === 'DEPOSIT') {
+                    isDebit = false; // Money coming in
+                } else if (transaction.transactionType === 'TRANSFER' || transaction.transactionType === 'PAYMENT') {
+                    // If fromAccountId exists, money is going OUT
+                    isDebit = transaction.fromAccountId != null;
+                }
+                
                 html += `
                     <tr onclick="showTransactionDetail('${transaction.transactionId}')" style="cursor: pointer;">
                         <td>
@@ -477,8 +469,8 @@
                             ${transaction.toAccountNumber || '-'}
                         </td>
                         <td>
-                            <span class="fw-bold ${transaction.transactionType === 'DEPOSIT' ? 'text-success' : transaction.transactionType === 'WITHDRAWAL' ? 'text-danger' : ''}">
-                                ₨${transaction.amount.toFixed(2)}
+                            <span class="fw-bold ${isDebit ? 'text-danger' : 'text-success'}">
+                                ${isDebit ? '-' : '+'}₨${transaction.amount.toFixed(2)}
                             </span>
                         </td>
                         <td>
@@ -514,6 +506,16 @@
                 const statusClass = getStatusClass(transaction.status);
                 const typeIcon = getTypeIcon(transaction.transactionType);
                 
+                // Determine if money is going out (debit) or coming in (credit)
+                let isDebit = false;
+                if (transaction.transactionType === 'WITHDRAWAL') {
+                    isDebit = true;
+                } else if (transaction.transactionType === 'DEPOSIT') {
+                    isDebit = false;
+                } else if (transaction.transactionType === 'TRANSFER' || transaction.transactionType === 'PAYMENT') {
+                    isDebit = transaction.fromAccountId != null;
+                }
+                
                 html += `
                     <div class="col-md-6 col-lg-4 mb-3">
                         <div class="card h-100 transaction-card" onclick="showTransactionDetail('${transaction.transactionId}')" style="cursor: pointer;">
@@ -532,7 +534,9 @@
                                 </div>
                                 
                                 <div class="mb-2">
-                                    <div class="fw-bold text-primary">₨${transaction.amount.toFixed(2)}</div>
+                                    <div class="fw-bold ${isDebit ? 'text-danger' : 'text-success'}">
+                                        ${isDebit ? '-' : '+'}₨${transaction.amount.toFixed(2)}
+                                    </div>
                                     <small class="text-muted">${transaction.transactionReference}</small>
                                 </div>
                                 
@@ -782,7 +786,6 @@
 
         function refreshTransactions() {
             loadTransactions();
-            loadTransactionStatistics();
         }
 
         function clearFilters() {

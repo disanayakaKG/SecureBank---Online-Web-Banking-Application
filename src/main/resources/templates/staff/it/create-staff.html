@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Staff User - Sri Lanka Banking</title>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary: #570000;
+            --secondary: #8e7171;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #dc2626;
+            --info: #06b6d4;
+            --white: #ffffff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+            --radius-lg: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--gray-50);
+            color: var(--gray-800);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            padding: 1rem 0;
+            box-shadow: var(--shadow-lg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .role-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--white);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Navigation */
+        .nav-container {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 1rem 1.5rem;
+            border: none;
+            background: none;
+            color: var(--gray-600);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .nav-tab:hover {
+            color: var(--primary);
+            background: var(--gray-50);
+            text-decoration: none;
+        }
+
+        .nav-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: var(--gray-50);
+        }
+
+        /* Container */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Breadcrumb */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            font-size: 0.875rem;
+        }
+
+        .breadcrumb a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .breadcrumb span {
+            color: var(--gray-500);
+        }
+
+        /* Form Container */
+        .form-container {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+        }
+
+        .form-header {
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-subtitle {
+            color: var(--gray-500);
+            font-size: 0.875rem;
+        }
+
+        /* Form Groups */
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: var(--gray-700);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .required {
+            color: var(--danger);
+        }
+
+        .form-input,
+        .form-select {
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-input.error,
+        .form-select.error {
+            border-color: var(--danger);
+        }
+
+        .form-help {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            margin-top: 0.25rem;
+        }
+
+        .form-error {
+            font-size: 0.75rem;
+            color: var(--danger);
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .form-input.error ~ .form-error,
+        .form-select.error ~ .form-error {
+            display: block;
+        }
+
+        /* Password Strength */
+        .password-strength {
+            margin-top: 0.5rem;
+        }
+
+        .strength-bar {
+            height: 4px;
+            background: var(--gray-200);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s ease;
+        }
+
+        .strength-weak { background: var(--danger); width: 33%; }
+        .strength-medium { background: var(--warning); width: 66%; }
+        .strength-strong { background: var(--success); width: 100%; }
+
+        .strength-text {
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: var(--radius);
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-box-title {
+            font-weight: 600;
+            color: #1e40af;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-box ul {
+            margin: 0;
+            padding-left: 1.25rem;
+            color: #1e40af;
+        }
+
+        .info-box li {
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+        }
+
+        .btn-primary:disabled {
+            background: var(--gray-300);
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--gray-200);
+            color: var(--gray-700);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-300);
+        }
+
+        /* Alert */
+        .alert {
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .alert-success {
+            background: #ecfdf5;
+            color: #059669;
+            border: 1px solid #a7f3d0;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-group {
+                flex-direction: column-reverse;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <span>Sri Lanka Banking - Admin</span>
+            </div>
+            <div class="user-menu">
+                <div class="user-info">
+                    <i class="fas fa-user-shield" style="font-size: 1.5rem;"></i>
+                    <div>
+                        <div style="font-weight: 600;">Admin User</div>
+                        <span class="role-badge">IT Personnel</span>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <div class="nav-container">
+        <div class="nav-content">
+            <div class="nav-tabs">
+                <a href="/staff/it/dashboard" class="nav-tab">
+                    <i class="fas fa-chart-pie"></i> Dashboard
+                </a>
+                <a href="/staff/it/users" class="nav-tab active">
+                    <i class="fas fa-users-cog"></i> User Management
+                </a>
+                <a href="/staff/it/limit-requests" class="nav-tab">
+                    <i class="fas fa-hand-holding-usd"></i> Limit Requests
+                </a>
+                <a href="/staff/it/system" class="nav-tab">
+                    <i class="fas fa-server"></i> System Monitor
+                </a>
+                <a href="/staff/it/logs" class="nav-tab">
+                    <i class="fas fa-file-alt"></i> System Logs
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="/staff/it/dashboard"><i class="fas fa-home"></i> Dashboard</a>
+            <span>/</span>
+            <a href="/staff/it/users">User Management</a>
+            <span>/</span>
+            <span>Create Staff</span>
+        </div>
+
+        <!-- Alert Container -->
+        <div id="alertContainer"></div>
+
+        <!-- Form Container -->
+        <div class="form-container">
+            <div class="form-header">
+                <h1 class="form-title">
+                    <i class="fas fa-user-plus"></i>
+                    Create New Staff User
+                </h1>
+                <p class="form-subtitle">Add a new staff member to the system</p>
+            </div>
+
+            <!-- Info Box -->
+            <div class="info-box">
+                <div class="info-box-title">
+                    <i class="fas fa-info-circle"></i>
+                    Important Information
+                </div>
+                <ul>
+                    <li>All fields marked with <span style="color: var(--danger);">*</span> are required</li>
+                    <li>Password must be at least 8 characters long</li>
+                    <li>Email must be unique in the system</li>
+                    <li>User will receive login credentials via email</li>
+                </ul>
+            </div>
+
+            <form id="createStaffForm">
+                <!-- Personal Information -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">First Name <span class="required">*</span></label>
+                        <input type="text" id="firstName" class="form-input" required>
+                        <span class="form-error">First name is required</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Last Name <span class="required">*</span></label>
+                        <input type="text" id="lastName" class="form-input" required>
+                        <span class="form-error">Last name is required</span>
+                    </div>
+                </div>
+
+                <!-- Contact Information -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Email Address <span class="required">*</span></label>
+                        <input type="email" id="email" class="form-input" required>
+                        <span class="form-help">⚠️ Must be unique! Use format: name@bank.lk or name.lastname@bank.lk</span>
+                        <span class="form-error" id="emailError">Valid email is required</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" id="phoneNumber" class="form-input" placeholder="+94712345678">
+                        <span class="form-help">Optional: 10-15 digits, e.g., +94712345678</span>
+                    </div>
+                </div>
+
+                <!-- Identification -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">NIC/Passport Number <span class="required">*</span></label>
+                        <input type="text" id="nicPassport" class="form-input" required placeholder="123456789V or 200012345678">
+                        <span class="form-help">⚠️ Must be unique! Old NIC: 9 digits + V/X, New NIC: 12 digits</span>
+                        <span class="form-error" id="nicError">Valid NIC or Passport is required</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Address</label>
+                        <input type="text" id="address" class="form-input" placeholder="Street address">
+                        <span class="form-help">Optional</span>
+                    </div>
+                </div>
+
+                <!-- Role Information -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Role <span class="required">*</span></label>
+                        <select id="role" class="form-select" required>
+                            <option value="">Select a role</option>
+                            <option value="CASHIER">Cashier</option>
+                            <option value="LOAN_MANAGER">Loan Manager</option>
+                            <option value="BANK_MANAGER">Bank Manager</option>
+                            <option value="CUSTOMER_SUPPORT">Customer Support</option>
+                            <option value="IT_PERSONNEL">IT Personnel</option>
+                        </select>
+                        <span class="form-help">Select the staff member's role in the system</span>
+                        <span class="form-error">Role selection is required</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Status <span class="required">*</span></label>
+                        <select id="status" class="form-select" required>
+                            <option value="ACTIVE" selected>Active</option>
+                            <option value="PENDING">Pending</option>
+                            <option value="INACTIVE">Inactive</option>
+                        </select>
+                        <span class="form-help">User account status</span>
+                    </div>
+                </div>
+
+                <!-- Password Information -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Password <span class="required">*</span></label>
+                        <input type="password" id="password" class="form-input" minlength="8" required oninput="checkPasswordStrength()">
+                        <div class="password-strength">
+                            <div class="strength-bar">
+                                <div id="strengthFill" class="strength-fill"></div>
+                            </div>
+                            <div id="strengthText" class="strength-text"></div>
+                        </div>
+                        <span class="form-error">Password must be at least 8 characters</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Confirm Password <span class="required">*</span></label>
+                        <input type="password" id="confirmPassword" class="form-input" minlength="8" required oninput="checkPasswordMatch()">
+                        <span class="form-help">Re-enter the password</span>
+                        <span class="form-error">Passwords do not match</span>
+                    </div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="btn-group">
+                    <button type="button" class="btn btn-secondary" onclick="window.location.href='/staff/it/users'">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        <i class="fas fa-user-plus"></i> Create Staff User
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Logout
+        async function logout() {
+            try {
+                await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+                window.location.href = '/staff/login?logout=true';
+            } catch (error) {
+                console.error('Logout failed:', error);
+                window.location.href = '/staff/login?logout=true';
+            }
+        }
+
+        // Password Strength Checker
+        function checkPasswordStrength() {
+            const password = document.getElementById('password').value;
+            const strengthFill = document.getElementById('strengthFill');
+            const strengthText = document.getElementById('strengthText');
+
+            if (!password) {
+                strengthFill.className = 'strength-fill';
+                strengthText.textContent = '';
+                return;
+            }
+
+            let strength = 0;
+            
+            // Length
+            if (password.length >= 8) strength++;
+            if (password.length >= 12) strength++;
+            
+            // Contains number
+            if (/\d/.test(password)) strength++;
+            
+            // Contains lowercase and uppercase
+            if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
+            
+            // Contains special character
+            if (/[!@#$%^&*(),.?":{}|<>]/.test(password)) strength++;
+
+            if (strength <= 2) {
+                strengthFill.className = 'strength-fill strength-weak';
+                strengthText.textContent = 'Weak password';
+                strengthText.style.color = 'var(--danger)';
+            } else if (strength <= 3) {
+                strengthFill.className = 'strength-fill strength-medium';
+                strengthText.textContent = 'Medium password';
+                strengthText.style.color = 'var(--warning)';
+            } else {
+                strengthFill.className = 'strength-fill strength-strong';
+                strengthText.textContent = 'Strong password';
+                strengthText.style.color = 'var(--success)';
+            }
+        }
+
+        // Password Match Checker
+        function checkPasswordMatch() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const confirmInput = document.getElementById('confirmPassword');
+
+            if (confirmPassword && password !== confirmPassword) {
+                confirmInput.classList.add('error');
+            } else {
+                confirmInput.classList.remove('error');
+            }
+        }
+
+        // Form Submission
+        document.getElementById('createStaffForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // Clear previous errors
+            document.querySelectorAll('.form-input, .form-select').forEach(el => {
+                el.classList.remove('error');
+            });
+
+            // Get form values
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phoneNumber = document.getElementById('phoneNumber').value.trim();
+            const nicPassport = document.getElementById('nicPassport').value.trim();
+            const address = document.getElementById('address').value.trim();
+            const role = document.getElementById('role').value;
+            const status = document.getElementById('status').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            // Validation
+            let hasError = false;
+
+            if (!firstName || firstName.length < 2) {
+                document.getElementById('firstName').classList.add('error');
+                hasError = true;
+            }
+
+            if (!lastName || lastName.length < 2) {
+                document.getElementById('lastName').classList.add('error');
+                hasError = true;
+            }
+
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                document.getElementById('email').classList.add('error');
+                hasError = true;
+            }
+
+            if (!nicPassport || nicPassport.length < 9) {
+                document.getElementById('nicPassport').classList.add('error');
+                hasError = true;
+            }
+
+            if (!role) {
+                document.getElementById('role').classList.add('error');
+                hasError = true;
+            }
+
+            if (!password || password.length < 8) {
+                document.getElementById('password').classList.add('error');
+                hasError = true;
+            }
+
+            if (password !== confirmPassword) {
+                document.getElementById('confirmPassword').classList.add('error');
+                hasError = true;
+                showAlert('Passwords do not match', 'error');
+                return;
+            }
+
+            if (hasError) {
+                showAlert('Please fill in all required fields correctly', 'error');
+                return;
+            }
+
+            // Prepare data matching UserRegistrationRequest DTO
+            const userData = {
+                firstName,
+                lastName,
+                email,
+                phoneNumber: phoneNumber || null,
+                nicPassport,
+                address: address || null,
+                role,
+                password,
+                twoFactorEnabled: false
+            };
+
+            // Submit
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+
+            try {
+                const response = await fetch('/api/admin/users/staff', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(userData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('Staff user created successfully!', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/staff/it/users';
+                    }, 1500);
+                } else {
+                    // Show specific error message
+                    const errorMsg = result.message || result.errorDetails || 'Failed to create user';
+                    
+                    // Highlight specific fields based on error
+                    if (errorMsg.toLowerCase().includes('email')) {
+                        document.getElementById('email').classList.add('error');
+                        document.getElementById('emailError').textContent = errorMsg;
+                    } else if (errorMsg.toLowerCase().includes('nic') || errorMsg.toLowerCase().includes('passport')) {
+                        document.getElementById('nicPassport').classList.add('error');
+                        document.getElementById('nicError').textContent = errorMsg;
+                    }
+                    
+                    showAlert(errorMsg, 'error');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-user-plus"></i> Create Staff User';
+                }
+            } catch (error) {
+                console.error('Error creating user:', error);
+                showAlert('An error occurred. Please try again.', 'error');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-user-plus"></i> Create Staff User';
+            }
+        });
+
+        // Alert function
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                <span>${message}</span>
+            `;
+            alertContainer.appendChild(alert);
+
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

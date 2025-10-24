@@ -135,6 +135,16 @@ public class KYCDocumentServiceImpl implements KYCDocumentService {
     }
     
     @Override
+    public KYCDocument updateDocument(KYCDocument document) {
+        try {
+            return kycDocumentRepository.save(document);
+        } catch (Exception e) {
+            log.error("Error updating document: {}", e.getMessage());
+            throw new ValidationException("Failed to update document: " + e.getMessage());
+        }
+    }
+    
+    @Override
     public void deleteDocument(Long documentId, String reason, User deletedBy) {
         try {
             KYCDocument document = getDocumentById(documentId);
@@ -144,16 +154,26 @@ public class KYCDocumentServiceImpl implements KYCDocumentService {
                 throw new ValidationException("No permission to delete this document");
             }
             
-            // Soft delete - mark as deleted
-            document.setStatus(DocumentStatus.DELETED);
-            document.setRejectionReason(reason);
-            document.setUpdatedAt(LocalDateTime.now());
+            // Delete physical file from disk
+            try {
+                Path uploadPath = Paths.get(uploadDir);
+                Path filePath = uploadPath.resolve(document.getFileId() + "_" + document.getFileName());
+                if (Files.exists(filePath)) {
+                    Files.delete(filePath);
+                    log.info("Physical file deleted: {}", filePath);
+                }
+            } catch (Exception fileEx) {
+                log.warn("Failed to delete physical file: {}", fileEx.getMessage());
+            }
             
-            kycDocumentRepository.save(document);
-            
-            // Log audit
+            // Log audit before deletion
             auditLogService.createAuditLog(deletedBy, "KYC_DOCUMENT_DELETED", 
                 "Document deleted: " + documentId + " - Reason: " + reason, null);
+            
+            // Hard delete - permanently remove from database
+            kycDocumentRepository.delete(document);
+            
+            log.info("KYC document hard deleted: {} by user: {}", documentId, deletedBy.getEmail());
             
         } catch (Exception e) {
             log.error("Error deleting document: {}", e.getMessage());
@@ -563,12 +583,18 @@ public class KYCDocumentServiceImpl implements KYCDocumentService {
     public List<String> getAllowedFileTypes(DocumentType documentType) {
         switch (documentType) {
             case PROFILE_PHOTO:
+            case SIGNATURE:
                 return Arrays.asList("image/jpeg", "image/png", "image/gif");
             case NIC:
             case PASSPORT:
+            case DRIVING_LICENSE:
             case PROOF_OF_ADDRESS:
             case BANK_STATEMENT:
             case SALARY_CERTIFICATE:
+            case EMPLOYMENT_LETTER:
+            case BUSINESS_REGISTRATION:
+            case TAX_RETURN:
+            case OTHER:
                 return Arrays.asList("application/pdf", "image/jpeg", "image/png");
             default:
                 return Arrays.asList("application/pdf", "image/jpeg", "image/png", "image/gif");

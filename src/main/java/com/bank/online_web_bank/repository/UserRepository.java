@@ -19,9 +19,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
        Optional<User> findByEmail(String email);
        Optional<User> findByNicPassport(String nicPassport);
        
-       // Existence check methods
-       boolean existsByEmail(String email);
-       boolean existsByNicPassport(String nicPassport);
+       // Existence check methods (excluding soft-deleted users)
+       @Query("SELECT CASE WHEN COUNT(u) > 0 THEN true ELSE false END FROM User u WHERE u.email = :email AND u.isSoftDeleted = false")
+       boolean existsByEmail(@Param("email") String email);
+       
+       @Query("SELECT CASE WHEN COUNT(u) > 0 THEN true ELSE false END FROM User u WHERE u.nicPassport = :nicPassport AND u.isSoftDeleted = false")
+       boolean existsByNicPassport(@Param("nicPassport") String nicPassport);
        
        // Role-based queries
        List<User> findByRole(UserRole role);

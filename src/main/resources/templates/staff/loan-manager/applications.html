@@ -876,11 +876,11 @@
 
         async function approveApplicationAPI(loanId) {
             try {
-                const response = await fetch(`/api/loan/applications/${loanId}/approve`, {
+                // Backend expects 'comments' as query parameter, not JSON body
+                const comments = encodeURIComponent('Approved');
+                const response = await fetch(`/api/loan/applications/${loanId}/approve?comments=${comments}`, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    }
+                    credentials: 'include'
                 });
                 
                 const result = await response.json();
@@ -888,22 +888,20 @@
                     showSuccess('Application approved successfully');
                     loadApplications(currentPage);
                 } else {
-                    showError('Failed to approve application: ' + result.message);
+                    showError('Failed to approve application: ' + (result.message || result.errorDetails || 'Unknown error'));
                 }
             } catch (error) {
                 console.error('Error approving application:', error);
-                showError('Error approving application');
+                showError('Error approving application: ' + (error.message || 'An unexpected error occurred'));
             }
         }
 
         async function rejectApplicationAPI(loanId, reason) {
             try {
-                const response = await fetch(`/api/loan/applications/${loanId}/reject`, {
+                // Send rejection reason as query parameter
+                const response = await fetch(`/api/loan/applications/${loanId}/reject?rejectionReason=${encodeURIComponent(reason)}`, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ reason: reason })
+                    credentials: 'include'
                 });
                 
                 const result = await response.json();
@@ -911,11 +909,11 @@
                     showSuccess('Application rejected successfully');
                     loadApplications(currentPage);
                 } else {
-                    showError('Failed to reject application: ' + result.message);
+                    showError('Failed to reject application: ' + (result.message || result.errorDetails || 'Unknown error'));
                 }
             } catch (error) {
                 console.error('Error rejecting application:', error);
-                showError('Error rejecting application');
+                showError('Error rejecting application: ' + (error.message || 'An unexpected error occurred'));
             }
         }
 

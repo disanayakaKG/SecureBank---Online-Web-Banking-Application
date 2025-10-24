@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Transfer - Cashier Portal</title>
+    <link rel="stylesheet" href="/css/banking/main.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --border-color: #e5e7eb;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: var(--dark);
+            font-size: 24px;
+        }
+
+        .btn-back {
+            background: var(--dark);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .btn-back:hover {
+            background: #374151;
+            transform: translateY(-2px);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: var(--dark);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .account-info {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .account-info.from {
+            border-left-color: var(--danger-color);
+        }
+
+        .account-info.to {
+            border-left-color: var(--success-color);
+        }
+
+        .account-info h3 {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .account-detail {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .account-detail strong {
+            color: var(--dark);
+        }
+
+        .account-detail span {
+            color: #6b7280;
+        }
+
+        .balance-display {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid var(--success-color);
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .transfer-summary {
+            background: linear-gradient(135deg, var(--primary-color), #6366f1);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .transfer-summary h3 {
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .search-results {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .account-card {
+            background: var(--light);
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .account-card:hover {
+            background: #e5e7eb;
+            border-color: var(--primary-color);
+        }
+
+        .account-card.selected {
+            border-color: var(--primary-color);
+            background: #dbeafe;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #6b7280;
+        }
+
+        .spinner {
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>💸 Account Transfer</h1>
+            <a href="/cashier/dashboard" class="btn-back">← Back to Dashboard</a>
+        </div>
+
+        <!-- Alert Messages -->
+        <div id="successAlert" class="alert alert-success"></div>
+        <div id="errorAlert" class="alert alert-error"></div>
+
+        <div class="main-content">
+            <!-- From Account Section -->
+            <div class="card">
+                <h2>From Account (Sender)</h2>
+                
+                <div class="form-group">
+                    <label for="fromAccountSearch">Search Account Number</label>
+                    <input type="text" 
+                           id="fromAccountSearch" 
+                           placeholder="Enter account number"
+                           autocomplete="off">
+                </div>
+
+                <button type="button" class="btn btn-primary" onclick="searchFromAccount()">
+                    🔍 Search Account
+                </button>
+
+                <div id="fromAccountInfo" class="hidden" style="margin-top: 20px;">
+                    <div class="account-info from">
+                        <h3>Selected Account</h3>
+                        <div class="account-detail">
+                            <strong>Account Number:</strong>
+                            <span id="fromAccountNumber">-</span>
+                        </div>
+                        <div class="account-detail">
+                            <strong>Account Holder:</strong>
+                            <span id="fromAccountHolder">-</span>
+                        </div>
+                        <div class="account-detail">
+                            <strong>Account Type:</strong>
+                            <span id="fromAccountType">-</span>
+                        </div>
+                        <div class="account-detail">
+                            <strong>Status:</strong>
+                            <span id="fromAccountStatus">-</span>
+                        </div>
+                        <div class="account-detail" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #d1d5db;">
+                            <strong>Available Balance:</strong>
+                            <span class="balance-display" id="fromAccountBalance">Rs. 0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- To Account Section -->
+            <div class="card">
+                <h2>To Account (Receiver)</h2>
+                
+                <div class="form-group">
+                    <label for="toAccountSearch">Search Account Number</label>
+                    <input type="text" 
+                           id="toAccountSearch" 
+                           placeholder="Enter account number"
+                           autocomplete="off">
+                </div>
+
+                <button type="button" class="btn btn-primary" onclick="searchToAccount()">
+                    🔍 Search Account
+                </button>
+
+                <div id="toAccountInfo" class="hidden" style="margin-top: 20px;">
+                    <div class="account-info to">
+                        <h3>Selected Account</h3>
+                        <div class="account-detail">
+                            <strong>Account Number:</strong>
+                            <span id="toAccountNumber">-</span>
+                        </div>
+                        <div class="account-detail">
+                            <strong>Account Holder:</strong>
+                            <span id="toAccountHolder">-</span>
+                        </div>
+                        <div class="account-detail">
+                            <strong>Account Type:</strong>
+                            <span id="toAccountType">-</span>
+                        </div>
+                        <div class="account-detail">
+                            <strong>Status:</strong>
+                            <span id="toAccountStatus">-</span>
+                        </div>
+                        <div class="account-detail" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #d1d5db;">
+                            <strong>Current Balance:</strong>
+                            <span class="balance-display" id="toAccountBalance">Rs. 0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transfer Form -->
+        <div class="card" style="margin-top: 20px;" id="transferSection" class="hidden">
+            <h2>Transfer Details</h2>
+            
+            <div class="form-group">
+                <label for="transferAmount">Transfer Amount (Rs.) *</label>
+                <input type="number" 
+                       id="transferAmount" 
+                       placeholder="0.00"
+                       min="1"
+                       step="0.01"
+                       oninput="updateTransferSummary()">
+            </div>
+
+            <div class="form-group">
+                <label for="transferDescription">Description (Optional)</label>
+                <textarea id="transferDescription" 
+                          rows="3" 
+                          placeholder="Enter transfer description or reference"></textarea>
+            </div>
+
+            <div class="transfer-summary" id="transferSummary" style="display: none;">
+                <h3>📋 Transfer Summary</h3>
+                <div class="summary-row">
+                    <span>From Account:</span>
+                    <span id="summaryFromAccount">-</span>
+                </div>
+                <div class="summary-row">
+                    <span>To Account:</span>
+                    <span id="summaryToAccount">-</span>
+                </div>
+                <div class="summary-row">
+                    <span>Transfer Amount:</span>
+                    <span id="summaryAmount">Rs. 0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Total Amount:</span>
+                    <span id="summaryTotal">Rs. 0.00</span>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button type="button" class="btn btn-primary" onclick="clearForm()">
+                    🔄 Clear Form
+                </button>
+                <button type="button" class="btn btn-success" onclick="processTransfer()">
+                    ✓ Process Transfer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let fromAccount = null;
+        let toAccount = null;
+
+        function showAlert(message, type) {
+            const alertId = type === 'success' ? 'successAlert' : 'errorAlert';
+            const alertElement = document.getElementById(alertId);
+            alertElement.textContent = message;
+            alertElement.style.display = 'block';
+            
+            setTimeout(() => {
+                alertElement.style.display = 'none';
+            }, 5000);
+        }
+
+        async function searchFromAccount() {
+            const accountNumber = document.getElementById('fromAccountSearch').value.trim();
+            
+            if (!accountNumber) {
+                showAlert('Please enter an account number', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/account/account-number/${accountNumber}`, {
+                    credentials: 'include'
+                });
+
+                const result = await response.json();
+
+                if (result.success && result.data) {
+                    fromAccount = result.data;
+                    displayFromAccount(result.data);
+                    checkIfCanShowTransferForm();
+                } else {
+                    showAlert(result.message || 'Account not found', 'error');
+                    document.getElementById('fromAccountInfo').classList.add('hidden');
+                }
+            } catch (error) {
+                showAlert('Error searching for account: ' + error.message, 'error');
+                console.error('Error:', error);
+            }
+        }
+
+        async function searchToAccount() {
+            const accountNumber = document.getElementById('toAccountSearch').value.trim();
+            
+            if (!accountNumber) {
+                showAlert('Please enter an account number', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/account/account-number/${accountNumber}`, {
+                    credentials: 'include'
+                });
+
+                const result = await response.json();
+
+                if (result.success && result.data) {
+                    toAccount = result.data;
+                    displayToAccount(result.data);
+                    checkIfCanShowTransferForm();
+                } else {
+                    showAlert(result.message || 'Account not found', 'error');
+                    document.getElementById('toAccountInfo').classList.add('hidden');
+                }
+            } catch (error) {
+                showAlert('Error searching for account: ' + error.message, 'error');
+                console.error('Error:', error);
+            }
+        }
+
+        function displayFromAccount(account) {
+            document.getElementById('fromAccountNumber').textContent = account.accountNumber;
+            document.getElementById('fromAccountHolder').textContent = account.accountHolder || 'N/A';
+            document.getElementById('fromAccountType').textContent = account.accountType;
+            document.getElementById('fromAccountStatus').textContent = account.status;
+            document.getElementById('fromAccountBalance').textContent = 'Rs. ' + parseFloat(account.balance).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            
+            document.getElementById('fromAccountInfo').classList.remove('hidden');
+        }
+
+        function displayToAccount(account) {
+            document.getElementById('toAccountNumber').textContent = account.accountNumber;
+            document.getElementById('toAccountHolder').textContent = account.accountHolder || 'N/A';
+            document.getElementById('toAccountType').textContent = account.accountType;
+            document.getElementById('toAccountStatus').textContent = account.status;
+            document.getElementById('toAccountBalance').textContent = 'Rs. ' + parseFloat(account.balance).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            
+            document.getElementById('toAccountInfo').classList.remove('hidden');
+        }
+
+        function checkIfCanShowTransferForm() {
+            if (fromAccount && toAccount) {
+                document.getElementById('transferSection').classList.remove('hidden');
+                updateTransferSummary();
+            }
+        }
+
+        function updateTransferSummary() {
+            const amount = parseFloat(document.getElementById('transferAmount').value) || 0;
+            
+            if (amount > 0 && fromAccount && toAccount) {
+                document.getElementById('transferSummary').style.display = 'block';
+                document.getElementById('summaryFromAccount').textContent = fromAccount.accountNumber;
+                document.getElementById('summaryToAccount').textContent = toAccount.accountNumber;
+                document.getElementById('summaryAmount').textContent = 'Rs. ' + amount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                document.getElementById('summaryTotal').textContent = 'Rs. ' + amount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            } else {
+                document.getElementById('transferSummary').style.display = 'none';
+            }
+        }
+
+        async function processTransfer() {
+            const amount = parseFloat(document.getElementById('transferAmount').value);
+            const description = document.getElementById('transferDescription').value.trim();
+
+            // Validation
+            if (!fromAccount || !toAccount) {
+                showAlert('Please select both sender and receiver accounts', 'error');
+                return;
+            }
+
+            if (!amount || amount <= 0) {
+                showAlert('Please enter a valid transfer amount', 'error');
+                return;
+            }
+
+            if (amount > parseFloat(fromAccount.balance)) {
+                showAlert('Insufficient balance in sender account', 'error');
+                return;
+            }
+
+            if (fromAccount.accountId === toAccount.accountId) {
+                showAlert('Cannot transfer to the same account', 'error');
+                return;
+            }
+
+            if (fromAccount.status !== 'ACTIVE') {
+                showAlert('Sender account is not active', 'error');
+                return;
+            }
+
+            if (toAccount.status !== 'ACTIVE') {
+                showAlert('Receiver account is not active', 'error');
+                return;
+            }
+
+            if (!confirm(`Confirm transfer of Rs. ${amount.toLocaleString('en-US', {minimumFractionDigits: 2})} from ${fromAccount.accountNumber} to ${toAccount.accountNumber}?`)) {
+                return;
+            }
+
+            try {
+                const formData = new URLSearchParams();
+                formData.append('fromAccountId', fromAccount.accountId);
+                formData.append('toAccountId', toAccount.accountId);
+                formData.append('amount', amount);
+                if (description) {
+                    formData.append('description', description);
+                }
+
+                const response = await fetch('/api/cashier/transfer', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: formData,
+                    credentials: 'include'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(`✓ Transfer successful! Transaction ID: ${result.data.transactionReference}`, 'success');
+                    
+                    // Update balances
+                    fromAccount.balance = result.data.fromAccountBalance;
+                    toAccount.balance = result.data.toAccountBalance;
+                    displayFromAccount(fromAccount);
+                    displayToAccount(toAccount);
+                    
+                    // Clear transfer form
+                    document.getElementById('transferAmount').value = '';
+                    document.getElementById('transferDescription').value = '';
+                    document.getElementById('transferSummary').style.display = 'none';
+                } else {
+                    showAlert('Transfer failed: ' + (result.errorDetails || result.message), 'error');
+                }
+            } catch (error) {
+                showAlert('Error processing transfer: ' + error.message, 'error');
+                console.error('Error:', error);
+            }
+        }
+
+        function clearForm() {
+            fromAccount = null;
+            toAccount = null;
+            
+            document.getElementById('fromAccountSearch').value = '';
+            document.getElementById('toAccountSearch').value = '';
+            document.getElementById('transferAmount').value = '';
+            document.getElementById('transferDescription').value = '';
+            
+            document.getElementById('fromAccountInfo').classList.add('hidden');
+            document.getElementById('toAccountInfo').classList.add('hidden');
+            document.getElementById('transferSection').classList.add('hidden');
+            document.getElementById('transferSummary').style.display = 'none';
+            
+            showAlert('Form cleared', 'success');
+        }
+
+        // Allow Enter key to trigger search
+        document.getElementById('fromAccountSearch').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchFromAccount();
+            }
+        });
+
+        document.getElementById('toAccountSearch').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchToAccount();
+            }
+        });
+    </script>
+</body>
+</html>

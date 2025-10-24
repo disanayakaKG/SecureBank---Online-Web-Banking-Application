@@ -13,6 +13,7 @@ import com.bank.online_web_bank.exception.custom.InsufficientBalanceException;
 import com.bank.online_web_bank.exception.custom.ValidationException;
 import com.bank.online_web_bank.mapper.AccountMapper;
 import com.bank.online_web_bank.repository.AccountRepository;
+import com.bank.online_web_bank.repository.TransactionRepository;
 import com.bank.online_web_bank.repository.UserRepository;
 import com.bank.online_web_bank.service.AccountService;
 
@@ -39,6 +40,9 @@ public class AccountServiceImpl implements AccountService {
     
     @Autowired
     private UserRepository userRepository;
+    
+    @Autowired
+    private TransactionRepository transactionRepository;
     
     // Note: AuditLogService commented out until implemented
     // @Autowired
@@ -133,6 +137,77 @@ public class AccountServiceImpl implements AccountService {
         // auditLogService.logAccountStatusChanged(updatedAccount, oldStatus, status, reason, updatedBy);
         
         return AccountMapper.toResponse(updatedAccount);
+    }
+    
+    @Override
+    @Transactional
+    public void hardDeleteAccount(Long accountId, User deletedBy) {
+        log.info("Hard deleting account ID: {} by user: {}", accountId, deletedBy.getEmail());
+        
+        // Get the account first
+        Account account = getAccountEntityById(accountId);
+        
+        // Permission check
+        if (!canUserChangeAccountStatus(account, deletedBy)) {
+            throw new ValidationException("Insufficient permissions to delete account");
+        }
+        
+        // Business rule: Account balance must be zero
+        if (account.getBalance().compareTo(BigDecimal.ZERO) != 0) {
+            throw new ValidationException(
+                "Cannot delete account with non-zero balance. Current balance: " + 
+                account.getBalance()
+            );
+        }
+        
+        // Business rule: Only delete INACTIVE or CLOSED accounts (recommended)
+        // If you want to allow deletion of any account status, remove this check
+        if (account.getStatus() != AccountStatus.INACTIVE && 
+            account.getStatus() != AccountStatus.CLOSED) {
+            throw new ValidationException(
+                "Can only delete INACTIVE or CLOSED accounts. Current status: " + 
+                account.getStatus()
+            );
+        }
+        
+        String accountNumber = account.getAccountNumber();
+        
+        // CASCADE DELETE: Remove all related transactions first to avoid foreign key constraint violations
+        // Find all transactions where this account is involved (as sender or receiver)
+        List<com.bank.online_web_bank.entity.Transaction> fromTransactions = 
+            transactionRepository.findByFromAccountOrderByCreatedAtDesc(account);
+        List<com.bank.online_web_bank.entity.Transaction> toTransactions = 
+            transactionRepository.findByToAccountOrderByCreatedAtDesc(account);
+        
+        int totalTransactions = fromTransactions.size() + toTransactions.size();
+        
+        if (totalTransactions > 0) {
+            log.warn("Deleting {} related transactions for account {}", totalTransactions, accountNumber);
+            
+            // Delete all transactions where this account is the sender
+            if (!fromTransactions.isEmpty()) {
+                transactionRepository.deleteAll(fromTransactions);
+                log.info("Deleted {} transactions where account {} was sender", fromTransactions.size(), accountNumber);
+            }
+            
+            // Delete all transactions where this account is the receiver
+            if (!toTransactions.isEmpty()) {
+                transactionRepository.deleteAll(toTransactions);
+                log.info("Deleted {} transactions where account {} was receiver", toTransactions.size(), accountNumber);
+            }
+            
+            transactionRepository.flush(); // Ensure transaction deletions are committed first
+        }
+        
+        // Log audit before deletion (commented out until AuditLogService is created)
+        // auditLogService.logAccountDeleted(account, deletedBy);
+        
+        // HARD DELETE - permanently remove account from database
+        accountRepository.delete(account);
+        accountRepository.flush(); // Ensure deletion is committed
+        
+        log.info("Account {} (ID: {}) and {} related transactions have been permanently deleted from database by {}", 
+                 accountNumber, accountId, totalTransactions, deletedBy.getEmail());
     }
     
     // ========== ACCOUNT RETRIEVAL ==========
@@ -521,23 +596,59 @@ public class AccountServiceImpl implements AccountService {
     }
     
     private boolean canUserChangeAccountStatus(Account account, User user) {
-        // Only managers and IT personnel can change account status
-        return user.getRole() == UserRole.BANK_MANAGER ||
+        // Cashiers, managers and IT personnel can change account status
+        return user.getRole() == UserRole.CASHIER ||
+               user.getRole() == UserRole.BANK_MANAGER ||
                user.getRole() == UserRole.IT_PERSONNEL;
     }
     
     private void validateStatusTransition(AccountStatus currentStatus, AccountStatus newStatus) {
+        // Prevent transition to the same status
+        if (currentStatus == newStatus) {
+            throw new ValidationException("Account is already in " + currentStatus + " status");
+        }
+        
         // Define valid status transitions
         if (currentStatus == AccountStatus.ACTIVE) {
-            if (newStatus != AccountStatus.SUSPENDED && newStatus != AccountStatus.CLOSED) {
+            // From ACTIVE, can go to FROZEN, INACTIVE, SUSPENDED, or CLOSED
+            if (newStatus != AccountStatus.FROZEN && 
+                newStatus != AccountStatus.INACTIVE && 
+                newStatus != AccountStatus.SUSPENDED && 
+                newStatus != AccountStatus.CLOSED) {
                 throw new ValidationException("Invalid status transition from ACTIVE to " + newStatus);
             }
+        } else if (currentStatus == AccountStatus.FROZEN) {
+            // From FROZEN, can go back to ACTIVE, change to INACTIVE/SUSPENDED, or be CLOSED
+            if (newStatus != AccountStatus.ACTIVE && 
+                newStatus != AccountStatus.INACTIVE && 
+                newStatus != AccountStatus.SUSPENDED && 
+                newStatus != AccountStatus.CLOSED) {
+                throw new ValidationException("Invalid status transition from FROZEN to " + newStatus);
+            }
+        } else if (currentStatus == AccountStatus.INACTIVE) {
+            // From INACTIVE, can go back to ACTIVE, change to FROZEN/SUSPENDED, or be CLOSED
+            if (newStatus != AccountStatus.ACTIVE && 
+                newStatus != AccountStatus.FROZEN && 
+                newStatus != AccountStatus.SUSPENDED && 
+                newStatus != AccountStatus.CLOSED) {
+                throw new ValidationException("Invalid status transition from INACTIVE to " + newStatus);
+            }
         } else if (currentStatus == AccountStatus.SUSPENDED) {
-            if (newStatus != AccountStatus.ACTIVE && newStatus != AccountStatus.CLOSED) {
+            // From SUSPENDED, can go back to ACTIVE, change to FROZEN/INACTIVE, or be CLOSED
+            if (newStatus != AccountStatus.ACTIVE && 
+                newStatus != AccountStatus.FROZEN && 
+                newStatus != AccountStatus.INACTIVE && 
+                newStatus != AccountStatus.CLOSED) {
                 throw new ValidationException("Invalid status transition from SUSPENDED to " + newStatus);
             }
         } else if (currentStatus == AccountStatus.CLOSED) {
-            throw new ValidationException("Cannot change status of closed account");
+            // From CLOSED, can only be reopened to ACTIVE (with proper authorization)
+            // This allows account reactivation but only through proper channels
+            if (newStatus != AccountStatus.ACTIVE) {
+                throw new ValidationException("Closed accounts can only be reopened to ACTIVE status");
+            }
+            // Note: Additional business logic validation (like checking balance, approval requirements)
+            // should be handled in the calling method before reaching this validation
         }
     }
     

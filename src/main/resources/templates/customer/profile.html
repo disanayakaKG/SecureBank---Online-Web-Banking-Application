@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Sri Lanka Banking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #0f3460; --secondary: #1e5f8c; --accent: #4a90e2; --accent-light: #5ca9fb; --success: #10b981; --white: #ffffff; --gray-50: #f9fafb; --gray-600: #4b5563; --gray-800: #1f2937; --border: #e2e8f0; --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1); --radius: 8px; --radius-lg: 12px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-image: linear-gradient(135deg, rgba(15, 52, 96, 0.95) 0%, rgba(10, 37, 64, 0.92) 50%, rgba(22, 33, 62, 0.95) 100%), url('/images/banking/Background.jpg'); background-size: cover; background-position: center; background-attachment: fixed; background-repeat: no-repeat; color: var(--gray-800); min-height: 100vh; }
+        .header { background: linear-gradient(135deg, #0f3460 0%, #1e5f8c 50%, #4a90e2 100%); color: var(--white); padding: 1rem 0; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
+        .header-content { max-width: 1200px; margin: 0 auto; padding: 0 1rem; display: flex; justify-content: space-between; align-items: center; }
+        .logo { display: flex; align-items: center; gap: 0.75rem; font-size: 1.5rem; font-weight: 700; }
+        .logout-btn { background: rgba(255, 255, 255, 0.2); color: var(--white); border: none; padding: 0.5rem 1rem; border-radius: var(--radius); cursor: pointer; }
+        .breadcrumb { max-width: 1200px; margin: 0 auto; padding: 1rem; display: flex; gap: 0.5rem; color: rgba(255, 255, 255, 0.8); }
+        .breadcrumb a { color: rgba(255, 255, 255, 0.9); text-decoration: none; }
+        .container { max-width: 900px; margin: 0 auto; padding: 2rem 1rem; }
+        .page-header { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); padding: 2rem; border-radius: var(--radius-lg); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.2); margin-bottom: 2rem; text-align: center; }
+        .profile-avatar { width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, #0f3460 0%, #1e5f8c 50%, #4a90e2 100%); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 3rem; margin: 0 auto 1rem; box-shadow: 0 8px 20px rgba(15, 52, 96, 0.3); }
+        .card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-radius: var(--radius-lg); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.2); padding: 2rem; margin-bottom: 1.5rem; }
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+        .info-item { padding: 1rem; background: rgba(249, 250, 251, 0.6); border-radius: var(--radius); border: 1px solid rgba(255, 255, 255, 0.3); }
+        .info-label { font-size: 0.875rem; color: var(--gray-600); margin-bottom: 0.25rem; }
+        .info-value { font-size: 1rem; font-weight: 600; }
+        .btn { padding: 0.75rem 1.5rem; border-radius: var(--radius); font-weight: 600; cursor: pointer; border: none; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.3s ease; }
+        .btn-primary { background: linear-gradient(135deg, #0f3460 0%, #1e5f8c 50%, #4a90e2 100%); color: var(--white); }
+        .btn-primary:hover { background: linear-gradient(135deg, #0a2540 0%, #16213e 50%, #1e5f8c 100%); transform: translateY(-2px); box-shadow: 0 10px 25px rgba(15, 52, 96, 0.3); }
+        .btn-group { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo"><i class="fas fa-university"></i><span>Sri Lanka Banking</span></div>
+            <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </header>
+
+    <nav class="breadcrumb">
+        <a href="/customer/dashboard"><i class="fas fa-home"></i> Dashboard</a>
+        <i class="fas fa-chevron-right"></i>
+        <span>Profile</span>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <div class="profile-avatar"><i class="fas fa-user"></i></div>
+            <h1 style="font-size: 1.875rem; font-weight: 700; margin-bottom: 0.5rem;" id="profileName">Loading...</h1>
+            <p style="color: var(--gray-600);" id="profileEmail"></p>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 1.5rem;">Personal Information</h3>
+            <div class="info-grid" id="profileInfo">
+                <div class="info-item"><div class="info-label">Full Name</div><div class="info-value" id="fullName">-</div></div>
+                <div class="info-item"><div class="info-label">Email</div><div class="info-value" id="email">-</div></div>
+                <div class="info-item"><div class="info-label">Phone</div><div class="info-value" id="phone">-</div></div>
+                <div class="info-item"><div class="info-label">Date of Birth</div><div class="info-value" id="dob">-</div></div>
+                <div class="info-item"><div class="info-label">Address</div><div class="info-value" id="address">-</div></div>
+                <div class="info-item"><div class="info-label">Customer Since</div><div class="info-value" id="memberSince">-</div></div>
+            </div>
+            <div class="btn-group">
+                <a href="/customer/kyc" class="btn btn-primary"><i class="fas fa-file-upload"></i> Manage KYC Documents</a>
+                <a href="/customer/settings" class="btn btn-primary"><i class="fas fa-cog"></i> Account Settings</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', loadProfile);
+
+        async function loadProfile() {
+            try {
+                const response = await fetch('/api/customer/profile', { credentials: 'include' });
+                const result = await response.json();
+                if (result.success) {
+                    const user = result.data;
+                    document.getElementById('profileName').textContent = `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Customer';
+                    document.getElementById('profileEmail').textContent = user.email || '';
+                    document.getElementById('fullName').textContent = `${user.firstName || ''} ${user.lastName || ''}`.trim() || '-';
+                    document.getElementById('email').textContent = user.email || '-';
+                    document.getElementById('phone').textContent = user.phoneNumber || '-';
+                    document.getElementById('dob').textContent = user.dateOfBirth ? new Date(user.dateOfBirth).toLocaleDateString() : '-';
+                    document.getElementById('address').textContent = user.address || '-';
+                    document.getElementById('memberSince').textContent = user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '-';
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        }
+
+        async function logout() { await fetch('/api/auth/logout', { method: 'POST' }); window.location.href = '/login'; }
+    </script>
+</body>
+</html>

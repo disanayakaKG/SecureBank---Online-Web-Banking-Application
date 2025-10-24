@@ -12,8 +12,9 @@
     
     <style>
         :root {
-            --sl-primary: #003366;
-            --sl-secondary: #004080;
+            --sl-primary: #0f3460;
+            --sl-secondary: #1e5f8c;
+            --sl-accent: #4a90e2;
             --sl-gold: #FFD700;
             --sl-light-gray: #f8f9fa;
             --sl-dark-gray: #6c757d;
@@ -23,12 +24,23 @@
         }
 
         body {
-            background-color: var(--sl-light-gray);
+            background-image: 
+                linear-gradient(135deg, 
+                    rgba(15, 52, 96, 0.95) 0%, 
+                    rgba(10, 37, 64, 0.92) 50%,
+                    rgba(22, 33, 62, 0.95) 100%
+                ),
+                url('/images/banking/Background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
         }
 
         .navbar {
-            background: linear-gradient(135deg, var(--sl-primary) 0%, var(--sl-secondary) 100%);
+            background: linear-gradient(135deg, #0f3460 0%, #1e5f8c 50%, #4a90e2 100%);
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
         }
 
@@ -38,11 +50,13 @@
         }
 
         .page-header {
-            background: white;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
             border-radius: 10px;
             padding: 25px;
             margin-bottom: 25px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
         .page-title {
@@ -56,11 +70,12 @@
         }
 
         .stat-card {
-            background: white;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
             border-radius: 10px;
             padding: 20px;
             text-align: center;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
             border-left: 4px solid;
         }
 
@@ -94,10 +109,12 @@
         }
 
         .beneficiaries-card {
-            background: white;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
             border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
             overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
         .card-header {
@@ -312,33 +329,37 @@
         }
 
         .btn-primary {
-            background: var(--sl-primary);
-            border-color: var(--sl-primary);
+            background: linear-gradient(135deg, #0f3460 0%, #1e5f8c 50%, #4a90e2 100%);
+            border: none;
         }
 
         .btn-primary:hover {
-            background: var(--sl-secondary);
-            border-color: var(--sl-secondary);
+            background: linear-gradient(135deg, #0a2540 0%, #16213e 50%, #1e5f8c 100%);
+            box-shadow: 0 10px 25px rgba(15, 52, 96, 0.3);
         }
 
         .filters-section {
-            background: white;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
             border-radius: 10px;
             padding: 20px;
             margin-bottom: 25px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
         .quick-actions {
-            background: white;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
             border-radius: 10px;
             padding: 20px;
             margin-bottom: 25px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
         .action-btn {
-            background: var(--sl-primary);
+            background: linear-gradient(135deg, #0f3460 0%, #1e5f8c 50%, #4a90e2 100%);
             color: white;
             border: none;
             padding: 12px 20px;

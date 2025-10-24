@@ -82,7 +82,7 @@ public class NotificationServiceImpl implements NotificationService {
                 "Time: %s\n\n" +
                 "Please try again or contact support.\n\n" +
                 "Best regards,\n" +
-                "ABC Banking Team",
+                "Sri Lanka Bank Team",
                 user.getFirstName(),
                 transactionReference,
                 reason,
@@ -203,7 +203,7 @@ public class NotificationServiceImpl implements NotificationService {
                 "Time: %s\n\n" +
                 "If this wasn't you, please contact support immediately.\n\n" +
                 "Best regards,\n" +
-                "ABC Security Team",
+                "Sri Lanka Bank Security Team",
                 user.getFirstName(),
                 status,
                 LocalDateTime.now().format(DATE_FORMAT)
@@ -231,7 +231,7 @@ public class NotificationServiceImpl implements NotificationService {
                 "Status: Under Review\n\n" +
                 "We will notify you once verification is complete.\n\n" +
                 "Best regards,\n" +
-                "ABC KYC Team",
+                "Sri Lanka Bank KYC Team",
                 user.getFirstName(),
                 documentType,
                 LocalDateTime.now().format(DATE_FORMAT)
@@ -258,7 +258,7 @@ public class NotificationServiceImpl implements NotificationService {
                 "Verified: %s\n\n" +
                 "%s\n\n" +
                 "Best regards,\n" +
-                "ABC KYC Team",
+                "Sri Lanka Bank KYC Team",
                 user.getFirstName(),
                 documentType,
                 status,
@@ -306,7 +306,7 @@ public class NotificationServiceImpl implements NotificationService {
             "Status: Open\n\n" +
             "Our support team will get back to you shortly.\n\n" +
             "Best regards,\n" +
-            "ABC Support Team",
+            "Sri Lanka Bank Support Team",
             customer.getFirstName(),
             ticketNumber
         );
@@ -325,7 +325,7 @@ public class NotificationServiceImpl implements NotificationService {
             "Resolution: %s\n\n" +
             "Thank you for your patience.\n\n" +
             "Best regards,\n" +
-            "ABC Support Team",
+            "Sri Lanka Bank Support Team",
             customer.getFirstName(),
             ticketNumber,
             resolution
@@ -344,7 +344,7 @@ public class NotificationServiceImpl implements NotificationService {
             "Ticket Number: %s\n" +
             "Updated By: %s\n\n" +
             "Best regards,\n" +
-            "ABC Support Team",
+            "Sri Lanka Bank Support Team",
             customer.getFirstName(),
             ticketNumber,
             displayName
@@ -363,7 +363,7 @@ public class NotificationServiceImpl implements NotificationService {
             "Ticket Number: %s\n\n" +
             "Our senior support team will review it shortly.\n\n" +
             "Best regards,\n" +
-            "ABC Support Team",
+            "Sri Lanka Bank Support Team",
             customer.getFirstName(),
             ticketNumber
         );

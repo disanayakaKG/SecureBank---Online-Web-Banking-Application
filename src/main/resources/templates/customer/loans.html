@@ -12,10 +12,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
     <style>
-        /* CSS Variables */
+        /* CSS Variables - Navy Blue Theme */
         :root {
-            --primary: #1e40af;
-            --secondary: #3b82f6;
+            --primary: #0f3460;
+            --secondary: #1e5f8c;
+            --accent: #4a90e2;
+            --accent-light: #5ca9fb;
             --success: #10b981;
             --warning: #f59e0b;
             --danger: #ef4444;
@@ -46,14 +48,25 @@
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--gray-50);
+            background-image: 
+                linear-gradient(135deg, 
+                    rgba(15, 52, 96, 0.95) 0%, 
+                    rgba(10, 37, 64, 0.92) 50%,
+                    rgba(22, 33, 62, 0.95) 100%
+                ),
+                url('/images/banking/Background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
             color: var(--gray-800);
             line-height: 1.6;
+            min-height: 100vh;
         }
 
         /* Header */
         .header {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            background: linear-gradient(135deg, #0f3460 0%, #1e5f8c 50%, #4a90e2 100%);
             color: var(--white);
             padding: 1rem 0;
             box-shadow: var(--shadow-lg);
@@ -135,10 +148,12 @@
 
         /* Page Header */
         .page-header {
-            background: var(--white);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
             padding: 2rem;
             border-radius: var(--radius-lg);
-            box-shadow: var(--shadow);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
             margin-bottom: 2rem;
             display: flex;
             justify-content: space-between;
@@ -160,14 +175,14 @@
         }
 
         .apply-btn {
-            background: var(--primary);
+            background: linear-gradient(135deg, #0f3460 0%, #1e5f8c 50%, #4a90e2 100%);
             color: var(--white);
             border: none;
             padding: 0.75rem 1.5rem;
             border-radius: var(--radius);
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: all 0.3s ease;
             display: flex;
             align-items: center;
             gap: 0.5rem;
@@ -175,16 +190,19 @@
         }
 
         .apply-btn:hover {
-            background: var(--secondary);
-            transform: translateY(-1px);
+            background: linear-gradient(135deg, #0a2540 0%, #16213e 50%, #1e5f8c 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(15, 52, 96, 0.3);
         }
 
         /* Filter Tabs */
         .filter-tabs {
-            background: var(--white);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
             padding: 1.5rem;
             border-radius: var(--radius-lg);
-            box-shadow: var(--shadow);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
             margin-bottom: 2rem;
         }
 
@@ -206,7 +224,7 @@
         }
 
         .tab.active {
-            background: var(--primary);
+            background: linear-gradient(135deg, #0f3460 0%, #1e5f8c 50%, #4a90e2 100%);
             color: var(--white);
         }
 
@@ -216,9 +234,11 @@
 
         /* Loan Products Section */
         .loan-products {
-            background: var(--white);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
             border-radius: var(--radius-lg);
-            box-shadow: var(--shadow);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
             margin-bottom: 2rem;
         }
 
@@ -247,16 +267,20 @@
         }
 
         .product-card {
-            border: 2px solid var(--border);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: var(--radius);
             padding: 1.5rem;
-            transition: all 0.2s ease;
+            transition: all 0.3s ease;
             cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
         }
 
         .product-card:hover {
-            border-color: var(--primary);
-            transform: translateY(-2px);
+            border-color: #4a90e2;
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(15, 52, 96, 0.2);
         }
 
         .product-header {
@@ -313,25 +337,29 @@
 
         .apply-product-btn {
             width: 100%;
-            background: var(--primary);
+            background: linear-gradient(135deg, #0f3460 0%, #1e5f8c 50%, #4a90e2 100%);
             color: var(--white);
             border: none;
             padding: 0.75rem;
             border-radius: var(--radius);
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: all 0.3s ease;
         }
 
         .apply-product-btn:hover {
-            background: var(--secondary);
+            background: linear-gradient(135deg, #0a2540 0%, #16213e 50%, #1e5f8c 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(15, 52, 96, 0.3);
         }
 
         /* My Loans Section */
         .my-loans {
-            background: var(--white);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
             border-radius: var(--radius-lg);
-            box-shadow: var(--shadow);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
         .loans-list {
@@ -339,15 +367,18 @@
         }
 
         .loan-card {
-            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.3);
             border-radius: var(--radius);
             padding: 1.5rem;
             margin-bottom: 1rem;
-            transition: all 0.2s ease;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         }
 
         .loan-card:hover {
-            box-shadow: var(--shadow);
+            box-shadow: 0 8px 20px rgba(15, 52, 96, 0.15);
+            transform: translateY(-2px);
         }
 
         .loan-header {
@@ -376,14 +407,49 @@
             color: var(--success);
         }
 
+        .loan-status.approved {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
         .loan-status.pending {
             background: #fffbeb;
             color: var(--warning);
         }
 
+        .loan-status.under_review {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .loan-status.on_hold {
+            background: #f3f4f6;
+            color: var(--gray-600);
+        }
+
         .loan-status.rejected {
             background: #fef2f2;
             color: var(--danger);
+        }
+
+        .loan-status.cancelled {
+            background: #f3f4f6;
+            color: var(--gray-600);
+        }
+
+        .loan-status.completed {
+            background: #ecfdf5;
+            color: var(--success);
+        }
+
+        .loan-status.closed {
+            background: #e0e7ff;
+            color: var(--primary);
+        }
+
+        .loan-status.defaulted {
+            background: #fef2f2;
+            color: #991b1b;
         }
 
         .loan-details {
@@ -423,7 +489,7 @@
             border-radius: var(--radius);
             font-size: 0.8rem;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: all 0.3s ease;
             text-decoration: none;
             display: flex;
             align-items: center;
@@ -431,7 +497,7 @@
         }
 
         .action-btn.primary {
-            background: var(--primary);
+            background: linear-gradient(135deg, #0f3460 0%, #1e5f8c 50%, #4a90e2 100%);
             color: var(--white);
         }
 
@@ -442,10 +508,12 @@
 
         .action-btn:hover {
             background: var(--gray-200);
+            transform: translateY(-1px);
         }
 
         .action-btn.primary:hover {
-            background: var(--secondary);
+            background: linear-gradient(135deg, #0a2540 0%, #16213e 50%, #1e5f8c 100%);
+            box-shadow: 0 6px 15px rgba(15, 52, 96, 0.25);
         }
 
         .action-btn.danger:hover {
@@ -801,8 +869,30 @@
             
             if (status !== 'all') {
                 filteredLoans = allLoans.filter(loan => {
-                    if (status === 'completed') return loan.status === 'COMPLETED' || loan.status === 'PAID_OFF';
-                    return loan.status.toLowerCase() === status.toLowerCase();
+                    const loanStatus = loan.status ? loan.status.toUpperCase() : '';
+                    const filterStatus = status.toUpperCase();
+                    
+                    // Handle pending loans (PENDING, UNDER_REVIEW, ON_HOLD)
+                    if (filterStatus === 'PENDING') {
+                        return loanStatus === 'PENDING' || loanStatus === 'UNDER_REVIEW' || loanStatus === 'ON_HOLD';
+                    }
+                    
+                    // Handle active loans (APPROVED, ACTIVE)
+                    if (filterStatus === 'ACTIVE') {
+                        return loanStatus === 'APPROVED' || loanStatus === 'ACTIVE';
+                    }
+                    
+                    // Handle completed loans (COMPLETED, CLOSED)
+                    if (filterStatus === 'COMPLETED') {
+                        return loanStatus === 'COMPLETED' || loanStatus === 'CLOSED';
+                    }
+                    
+                    // Handle rejected loans (REJECTED, CANCELLED, DEFAULTED)
+                    if (filterStatus === 'REJECTED') {
+                        return loanStatus === 'REJECTED' || loanStatus === 'CANCELLED' || loanStatus === 'DEFAULTED';
+                    }
+                    
+                    return loanStatus === filterStatus;
                 });
             }
             

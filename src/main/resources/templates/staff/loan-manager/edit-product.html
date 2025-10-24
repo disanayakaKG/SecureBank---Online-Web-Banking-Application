@@ -801,7 +801,9 @@
                     return;
                 }
 
-                const response = await fetch(`/api/loan/products/${productId}`);
+                const response = await fetch(`/api/loan/products/${productId}`, {
+                    credentials: 'include'
+                });
                 const result = await response.json();
 
                 if (result.success) {
@@ -856,9 +858,7 @@
 
             // Build update data object with only backend-expected fields
             const productData = {
-                productCode: form.productCode.value,
                 productName: form.name.value,  // HTML field is 'name', backend expects 'productName'
-                loanType: form.loanType.value,
                 description: form.description.value,
                 interestRate: parseFloat(form.interestRate.value),
                 minAmount: parseFloat(form.minAmount.value),
@@ -867,6 +867,7 @@
                 maxTenureMonths: parseInt(form.maxTerm.value),
                 processingFee: form.processingFee.value ? parseFloat(form.processingFee.value) : 0,
                 isActive: form.active.checked
+                // Note: productCode and loanType are not editable per backend DTO
             };
 
             // Validate ranges
@@ -889,6 +890,7 @@
                     headers: {
                         'Content-Type': 'application/json',
                     },
+                    credentials: 'include',
                     body: JSON.stringify(productData)
                 });
 
@@ -901,7 +903,8 @@
                     statusBadge.textContent = productData.active ? 'Active' : 'Inactive';
                     statusBadge.className = `product-status ${productData.active ? 'active' : 'inactive'}`;
                 } else {
-                    showAlert(result.message || 'Failed to update loan product', 'error');
+                    const errMsg = result.message || result.errorDetails || 'Failed to update loan product';
+                    showAlert(errMsg, 'error');
                 }
             } catch (error) {
                 console.error('Error updating product:', error);
@@ -922,7 +925,8 @@
                 setLoadingState(true);
 
                 const response = await fetch(`/api/loan/products/${productId}`, {
-                    method: 'DELETE'
+                    method: 'DELETE',
+                    credentials: 'include'
                 });
 
                 const result = await response.json();
@@ -933,7 +937,8 @@
                         window.location.href = '/staff/loan-manager/products';
                     }, 2000);
                 } else {
-                    showAlert(result.message || 'Failed to delete loan product', 'error');
+                    const errMsg = result.message || result.errorDetails || 'Failed to delete loan product';
+                    showAlert(errMsg, 'error');
                 }
             } catch (error) {
                 console.error('Error deleting product:', error);

@@ -49,28 +49,6 @@ public class CustomerWebController {
         return "customer/account-details";
     }
     
-    // ========== TRANSACTION MANAGEMENT ==========
-    
-    /**
-     * Transaction History
-     * GET /customer/transactions
-     */
-    @GetMapping("/transactions")
-    public String transactions(Model model) {
-        model.addAttribute("pageTitle", "Transaction History - Sri Lanka Banking");
-        return "customer/transactions";
-    }
-    
-    /**
-     * Money Transfer
-     * GET /customer/transfer
-     */
-    @GetMapping("/transfer")
-    public String transfer(Model model) {
-        model.addAttribute("pageTitle", "Money Transfer - Sri Lanka Banking");
-        return "customer/transfer";
-    }
-    
     // ========== BENEFICIARY MANAGEMENT ==========
     
     /**
@@ -182,15 +160,5 @@ public class CustomerWebController {
     public String transactionHistory(Model model) {
         model.addAttribute("pageTitle", "Transaction History - Sri Lanka Banking");
         return "customer/transaction-history";
-    }
-    
-    /**
-     * Customer Account Settings Page
-     * GET /customer/account-settings
-     */
-    @GetMapping("/account-settings")
-    public String accountSettings(Model model) {
-        model.addAttribute("pageTitle", "Account Settings - Sri Lanka Banking");
-        return "customer/account-settings";
     }
 }

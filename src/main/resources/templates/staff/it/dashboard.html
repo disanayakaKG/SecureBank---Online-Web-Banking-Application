@@ -752,16 +752,19 @@
     <div class="nav-container">
         <div class="nav-content">
             <div class="nav-tabs">
-                <a href="/it/dashboard" class="nav-tab active">
-                    <i class="fas fa-chart-pie"></i> Admin Dashboard
+                <a href="/staff/it/dashboard" class="nav-tab active">
+                    <i class="fas fa-chart-pie"></i> Dashboard
                 </a>
-                <a href="/it/users" class="nav-tab">
-                    <i class="fas fa-users-cog"></i> Staff Management
+                <a href="/staff/it/users" class="nav-tab">
+                    <i class="fas fa-users-cog"></i> User Management
                 </a>
-                <a href="/it/system" class="nav-tab">
+                <a href="/staff/it/limit-requests" class="nav-tab">
+                    <i class="fas fa-hand-holding-usd"></i> Limit Requests
+                </a>
+                <a href="/staff/it/system" class="nav-tab">
                     <i class="fas fa-server"></i> System Monitor
                 </a>
-                <a href="/it/logs" class="nav-tab">
+                <a href="/staff/it/logs" class="nav-tab">
                     <i class="fas fa-file-alt"></i> System Logs
                 </a>
             </div>
@@ -836,7 +839,7 @@
                         <i class="fas fa-users-cog"></i>
                         Staff Management
                     </h3>
-                    <button class="add-btn" onclick="openStaffModal()">
+                    <button class="add-btn" onclick="window.location.href='/staff/it/create-staff'">
                         <i class="fas fa-plus"></i> Add Staff
                     </button>
                 </div>
@@ -1073,17 +1076,17 @@
             const staffListElement = document.getElementById('staffList');
             
             try {
-                const response = await fetch('/api/staff', {
+                const response = await fetch('/api/admin/users?page=0&size=50', {
                     credentials: 'include'
                 });
 
-                if (response.ok) {
-                    const staffData = await response.json();
-                    if (staffData.success && staffData.data.length > 0) {
-                        // Filter for staff roles only (exclude CUSTOMER)
-                        const staffMembers = staffData.data.filter(user => 
-                            user.role !== 'CUSTOMER'
-                        );
+                const staffData = await response.json();
+                
+                if (staffData.success && staffData.data.length > 0) {
+                    // Filter for staff roles only (exclude CUSTOMER)
+                    const staffMembers = staffData.data.filter(user => 
+                        user.role !== 'CUSTOMER'
+                    );
                         
                         if (staffMembers.length > 0) {
                             staffListElement.innerHTML = staffMembers.map(staff => `
@@ -1132,7 +1135,6 @@
                             </div>
                         `;
                     }
-                }
             } catch (error) {
                 console.error('Failed to load staff list:', error);
                 staffListElement.innerHTML = `
@@ -1227,7 +1229,9 @@
                 phoneNumber: document.getElementById('staffPhone').value,
                 nicPassport: document.getElementById('staffNicPassport').value,
                 address: document.getElementById('staffAddress').value,
-                role: document.getElementById('staffRole').value
+                role: document.getElementById('staffRole').value,
+                status: 'ACTIVE', // Default status for staff
+                twoFactorEnabled: false
             };
 
             const passwordValue = document.getElementById('staffPassword').value;
@@ -1245,7 +1249,7 @@
             }
 
             try {
-                const url = isEditMode ? `/api/staff/${currentStaffId}` : '/api/staff';
+                const url = isEditMode ? `/api/admin/users/${currentStaffId}` : '/api/admin/users/staff';
                 const method = isEditMode ? 'PUT' : 'POST';
 
                 const response = await fetch(url, {
@@ -1257,23 +1261,19 @@
                     body: JSON.stringify(formData)
                 });
 
-                if (response.ok) {
-                    const result = await response.json();
-                    if (result.success) {
-                        alert(isEditMode ? 'Staff updated successfully!' : 'Staff created successfully!');
-                        closeStaffModal();
-                        loadStaffList();
-                        loadAdminStats();
-                    } else {
-                        alert('Error: ' + (result.message || 'Failed to save staff'));
-                    }
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert(isEditMode ? 'Staff updated successfully!' : 'Staff created successfully!');
+                    closeStaffModal();
+                    loadStaffList();
+                    loadAdminStats();
                 } else {
-                    const errorText = await response.text();
-                    alert('Failed to save staff: ' + errorText);
+                    alert('Error: ' + (result.message || result.errorDetails || 'Failed to save staff'));
                 }
             } catch (error) {
                 console.error('Error saving staff:', error);
-                alert('An error occurred while saving staff');
+                alert('An error occurred while saving staff. Please try again.');
             }
         }
 
@@ -1290,26 +1290,23 @@
         async function deleteStaff(staffId, staffName) {
             if (confirm(`Are you sure you want to delete ${staffName}? This action cannot be undone.`)) {
                 try {
-                    const response = await fetch(`/api/staff/${staffId}`, {
+                    const response = await fetch(`/api/admin/users/${staffId}?hardDelete=false`, {
                         method: 'DELETE',
                         credentials: 'include'
                     });
 
-                    if (response.ok) {
-                        const result = await response.json();
-                        if (result.success) {
-                            alert('Staff deleted successfully!');
-                            loadStaffList();
-                            loadAdminStats();
-                        } else {
-                            alert('Error: ' + (result.message || 'Failed to delete staff'));
-                        }
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        alert('Staff deleted successfully!');
+                        loadStaffList();
+                        loadAdminStats();
                     } else {
-                        alert('Failed to delete staff. Please try again.');
+                        alert('Error: ' + (result.message || result.errorDetails || 'Failed to delete staff'));
                     }
                 } catch (error) {
                     console.error('Error deleting staff:', error);
-                    alert('An error occurred while deleting staff');
+                    alert('An error occurred while deleting staff. Please try again.');
                 }
             }
         }

@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cash Withdrawal - Sri Lanka Banking</title>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #059669;
+            --secondary: #10b981;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --white: #ffffff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-800: #1f2937;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--gray-50);
+            color: var(--gray-800);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+            color: var(--white);
+            padding: 1.5rem 0;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .back-btn {
+            color: var(--white);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius);
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--gray-100);
+        }
+
+        .card-header h2 {
+            font-size: 1.5rem;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        /* Account Search */
+        .search-box {
+            margin-bottom: 2rem;
+        }
+
+        .search-box label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--gray-800);
+        }
+
+        .search-input-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .search-input-group input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--gray-100);
+            border-radius: var(--radius);
+            font-size: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: #047857;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        /* Account Info */
+        .account-info {
+            background: var(--gray-50);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            margin-bottom: 2rem;
+            display: none;
+        }
+
+        .account-info.active {
+            display: block;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .info-label {
+            font-size: 0.875rem;
+            color: var(--gray-800);
+            font-weight: 500;
+        }
+
+        .info-value {
+            font-size: 1.125rem;
+            color: var(--gray-800);
+            font-weight: 600;
+        }
+
+        /* Withdrawal Form */
+        .withdraw-form {
+            display: none;
+        }
+
+        .withdraw-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--gray-800);
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--gray-100);
+            border-radius: var(--radius);
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .warning-box {
+            background: #fef3c7;
+            border: 1px solid var(--warning);
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .warning-box i {
+            color: var(--warning);
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .alert.active {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid var(--gray-100);
+            border-top: 3px solid var(--danger);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading {
+            display: none;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .loading.active {
+            display: flex;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <h1><i class="fas fa-money-bill-wave"></i> Cash Withdrawal</h1>
+            <a href="/staff/cashier/dashboard" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Alerts -->
+        <div id="alertSuccess" class="alert alert-success"></div>
+        <div id="alertError" class="alert alert-danger"></div>
+        <div id="alertInfo" class="alert alert-info"></div>
+
+        <!-- Account Search Card -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-search"></i> Search Account</h2>
+            </div>
+
+            <div class="search-box">
+                <label for="accountNumber">Account Number</label>
+                <div class="search-input-group">
+                    <input type="text" id="accountNumber" placeholder="Enter account number" />
+                    <button class="btn btn-primary" onclick="searchAccount()">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading -->
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+            </div>
+
+            <!-- Account Info -->
+            <div id="accountInfo" class="account-info">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Account Number</span>
+                        <span class="info-value" id="displayAccountNumber">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Account Holder</span>
+                        <span class="info-value" id="displayAccountHolder">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Account Type</span>
+                        <span class="info-value" id="displayAccountType">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Current Balance</span>
+                        <span class="info-value" id="displayBalance">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Status</span>
+                        <span class="info-value" id="displayStatus">-</span>
+                    </div>
+                </div>
+                
+                <!-- Account Management Actions -->
+                <div id="accountActions" class="account-actions" style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--gray-100); display: none;">
+                    <h3 style="margin-bottom: 1rem; font-size: 1rem; color: var(--gray-700);">Account Management</h3>
+                    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                        <button id="btnDeactivate" class="btn" style="background: var(--warning); color: white;" onclick="updateAccountStatus('INACTIVE')">
+                            <i class="fas fa-ban"></i> Deactivate Account
+                        </button>
+                        <button id="btnActivate" class="btn" style="background: var(--success); color: white; display: none;" onclick="updateAccountStatus('ACTIVE')">
+                            <i class="fas fa-check-circle"></i> Activate Account
+                        </button>
+                        <button id="btnClose" class="btn" style="background: var(--gray-600); color: white;" onclick="updateAccountStatus('CLOSED')">
+                            <i class="fas fa-lock"></i> Close Account
+                        </button>
+                        <button id="btnDelete" class="btn" style="background: var(--danger); color: white; display: none;" onclick="deleteAccount()">
+                            <i class="fas fa-trash"></i> Delete Account
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Withdrawal Form Card -->
+        <div class="card withdraw-form" id="withdrawForm">
+            <div class="card-header">
+                <h2><i class="fas fa-minus-circle"></i> Withdrawal Details</h2>
+            </div>
+
+            <div class="warning-box">
+                <i class="fas fa-exclamation-triangle fa-2x"></i>
+                <div>
+                    <strong>Important:</strong> Please verify customer identity before processing withdrawal.
+                    Ensure withdrawal amount does not exceed available balance.
+                </div>
+            </div>
+
+            <form onsubmit="processWithdrawal(event)">
+                <div class="form-group">
+                    <label for="amount">Withdrawal Amount (LKR) *</label>
+                    <input type="number" id="amount" step="0.01" min="1" required placeholder="0.00" />
+                    <small id="balanceWarning" style="color: var(--danger); display: none;"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description (Optional)</label>
+                    <textarea id="description" placeholder="Enter withdrawal notes or reference..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-check-circle"></i> Process Withdrawal
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentAccountId = null;
+        let currentAccountData = null;
+
+        function showAlert(type, message) {
+            const alertIds = {
+                success: 'alertSuccess',
+                error: 'alertError',
+                info: 'alertInfo'
+            };
+
+            // Hide all alerts
+            Object.values(alertIds).forEach(id => {
+                document.getElementById(id).classList.remove('active');
+            });
+
+            // Show the specified alert
+            if (alertIds[type]) {
+                const alertElement = document.getElementById(alertIds[type]);
+                alertElement.textContent = message;
+                alertElement.classList.add('active');
+
+                // Auto-hide after 5 seconds
+                setTimeout(() => {
+                    alertElement.classList.remove('active');
+                }, 5000);
+            }
+        }
+
+        async function searchAccount() {
+            const accountNumber = document.getElementById('accountNumber').value.trim();
+
+            if (!accountNumber) {
+                showAlert('error', 'Please enter an account number');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('accountInfo').classList.remove('active');
+            document.getElementById('withdrawForm').classList.remove('active');
+
+            try {
+                const response = await fetch(`/api/account/account-number/${accountNumber}`, {
+                    credentials: 'include'
+                });
+
+                const result = await response.json();
+
+                if (result.success && result.data) {
+                    currentAccountData = result.data;
+                    currentAccountId = result.data.accountId;
+
+                    // Display account info
+                    document.getElementById('displayAccountNumber').textContent = result.data.accountNumber;
+                    document.getElementById('displayAccountHolder').textContent = result.data.customerName || 'N/A';
+                    document.getElementById('displayAccountType').textContent = result.data.accountType;
+                    document.getElementById('displayBalance').textContent = `LKR ${parseFloat(result.data.balance).toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+                    document.getElementById('displayStatus').textContent = result.data.status;
+
+                    // Show account actions
+                    document.getElementById('accountActions').style.display = 'block';
+                    
+                    // Configure action buttons based on account status
+                    const btnDeactivate = document.getElementById('btnDeactivate');
+                    const btnActivate = document.getElementById('btnActivate');
+                    const btnClose = document.getElementById('btnClose');
+                    const btnDelete = document.getElementById('btnDelete');
+                    
+                    if (result.data.status === 'ACTIVE') {
+                        btnDeactivate.style.display = 'inline-block';
+                        btnActivate.style.display = 'none';
+                        btnClose.style.display = 'inline-block';
+                        btnDelete.style.display = 'none';
+                        document.getElementById('withdrawForm').classList.add('active');
+                        showAlert('success', 'Account found! You can now process the withdrawal.');
+                    } else if (result.data.status === 'INACTIVE' || result.data.status === 'CLOSED') {
+                        btnDeactivate.style.display = 'none';
+                        btnActivate.style.display = 'inline-block';
+                        btnClose.style.display = 'none';
+                        btnDelete.style.display = 'inline-block';
+                        document.getElementById('withdrawForm').classList.remove('active');
+                        showAlert('info', `Account is ${result.data.status}. You can activate it or delete it permanently.`);
+                    } else {
+                        btnDeactivate.style.display = 'none';
+                        btnActivate.style.display = 'inline-block';
+                        btnClose.style.display = 'none';
+                        btnDelete.style.display = 'none';
+                        document.getElementById('withdrawForm').classList.remove('active');
+                        showAlert('error', `Account is ${result.data.status}. Contact administrator.`);
+                    }
+
+                    document.getElementById('accountInfo').classList.add('active');
+                } else {
+                    showAlert('error', result.message || 'Account not found');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('error', 'Failed to search account. Please try again.');
+            } finally {
+                document.getElementById('loading').classList.remove('active');
+            }
+        }
+
+        // Check balance when amount is entered
+        document.getElementById('amount')?.addEventListener('input', function() {
+            const amount = parseFloat(this.value);
+            const balance = currentAccountData ? parseFloat(currentAccountData.balance) : 0;
+            const warning = document.getElementById('balanceWarning');
+
+            if (amount > balance) {
+                warning.textContent = `⚠️ Withdrawal amount exceeds available balance (LKR ${balance.toLocaleString('en-US', {minimumFractionDigits: 2})})`;
+                warning.style.display = 'block';
+            } else {
+                warning.style.display = 'none';
+            }
+        });
+
+        async function processWithdrawal(event) {
+            event.preventDefault();
+
+            if (!currentAccountId) {
+                showAlert('error', 'Please search and select an account first');
+                return;
+            }
+
+            const amount = document.getElementById('amount').value;
+            const description = document.getElementById('description').value || 'Cash withdrawal';
+
+            if (!amount || parseFloat(amount) <= 0) {
+                showAlert('error', 'Please enter a valid amount');
+                return;
+            }
+
+            // Check balance
+            if (parseFloat(amount) > parseFloat(currentAccountData.balance)) {
+                showAlert('error', 'Insufficient balance for this withdrawal');
+                return;
+            }
+
+            // Confirm withdrawal
+            if (!confirm(`Confirm withdrawal of LKR ${parseFloat(amount).toLocaleString('en-US', {minimumFractionDigits: 2})}?`)) {
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').classList.add('active');
+
+            try {
+                const response = await fetch(`/api/cashier/withdraw?accountId=${currentAccountId}&amount=${amount}&description=${encodeURIComponent(description)}`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('success', `Withdrawal successful! Transaction ID: ${result.data.transactionId}`);
+                    
+                    // Update balance display
+                    const newBalance = parseFloat(currentAccountData.balance) - parseFloat(amount);
+                    document.getElementById('displayBalance').textContent = `LKR ${newBalance.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+                    currentAccountData.balance = newBalance;
+
+                    // Reset form
+                    document.getElementById('amount').value = '';
+                    document.getElementById('description').value = '';
+                    document.getElementById('balanceWarning').style.display = 'none';
+
+                    // Optionally redirect after 2 seconds
+                    setTimeout(() => {
+                        if (confirm('Withdrawal completed successfully! Process another withdrawal?')) {
+                            document.getElementById('accountNumber').value = '';
+                            document.getElementById('accountInfo').classList.remove('active');
+                            document.getElementById('withdrawForm').classList.remove('active');
+                            currentAccountId = null;
+                            currentAccountData = null;
+                        }
+                    }, 2000);
+                } else {
+                    showAlert('error', result.errorDetails || result.message || 'Withdrawal failed');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('error', 'Failed to process withdrawal. Please try again.');
+            } finally {
+                document.getElementById('loading').classList.remove('active');
+            }
+        }
+
+        // Allow Enter key to search
+        document.getElementById('accountNumber').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchAccount();
+            }
+        });
+
+        // Account Management Functions
+        async function updateAccountStatus(newStatus) {
+            if (!currentAccountId) {
+                showAlert('error', 'No account selected');
+                return;
+            }
+
+            const statusMessages = {
+                'ACTIVE': 'activate',
+                'INACTIVE': 'deactivate',
+                'CLOSED': 'close'
+            };
+
+            const action = statusMessages[newStatus];
+            if (!confirm(`Are you sure you want to ${action} this account?`)) {
+                return;
+            }
+
+            document.getElementById('loading').classList.add('active');
+
+            try {
+                const response = await fetch(`/api/cashier/accounts/${currentAccountId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        status: newStatus,
+                        reason: `Account ${action}d by cashier`
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('success', `Account ${action}d successfully!`);
+                    // Refresh account info
+                    searchAccount();
+                } else {
+                    showAlert('error', result.errorDetails || result.message || `Failed to ${action} account`);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('error', `Failed to ${action} account. Please try again.`);
+            } finally {
+                document.getElementById('loading').classList.remove('active');
+            }
+        }
+
+        async function deleteAccount() {
+            if (!currentAccountId) {
+                showAlert('error', 'No account selected');
+                return;
+            }
+
+            if (currentAccountData.status === 'ACTIVE') {
+                showAlert('error', 'Cannot delete an ACTIVE account. Please close it first.');
+                return;
+            }
+
+            if (parseFloat(currentAccountData.balance) !== 0) {
+                showAlert('error', 'Cannot delete account with non-zero balance. Current balance: LKR ' + 
+                    parseFloat(currentAccountData.balance).toLocaleString('en-US', {minimumFractionDigits: 2}));
+                return;
+            }
+
+            if (!confirm('WARNING: This will permanently delete the account and cannot be undone. Are you absolutely sure?')) {
+                return;
+            }
+
+            if (!confirm('This is your final confirmation. Delete account permanently?')) {
+                return;
+            }
+
+            document.getElementById('loading').classList.add('active');
+
+            try {
+                const response = await fetch(`/api/cashier/accounts/${currentAccountId}`, {
+                    method: 'DELETE',
+                    credentials: 'include'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('success', 'Account deleted successfully!');
+                    // Clear form after 2 seconds
+                    setTimeout(() => {
+                        document.getElementById('accountNumber').value = '';
+                        document.getElementById('accountInfo').classList.remove('active');
+                        document.getElementById('accountActions').style.display = 'none';
+                        document.getElementById('withdrawForm').classList.remove('active');
+                        currentAccountId = null;
+                        currentAccountData = null;
+                    }, 2000);
+                } else {
+                    showAlert('error', result.errorDetails || result.message || 'Failed to delete account');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('error', 'Failed to delete account. Please try again.');
+            } finally {
+                document.getElementById('loading').classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>

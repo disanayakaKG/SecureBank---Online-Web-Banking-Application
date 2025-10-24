@@ -663,7 +663,9 @@
                 document.getElementById('productsGrid').style.display = 'none';
                 document.getElementById('emptyState').style.display = 'none';
 
-                const response = await fetch('/api/loan/products');
+                const response = await fetch('/api/loan/products', {
+                    credentials: 'include'
+                });
                 const result = await response.json();
                 
                 if (result.success) {
@@ -808,6 +810,7 @@
                         headers: {
                             'Content-Type': 'application/json',
                         },
+                        credentials: 'include',
                         body: JSON.stringify({
                             isActive: true
                         })
@@ -834,6 +837,7 @@
                         headers: {
                             'Content-Type': 'application/json',
                         },
+                        credentials: 'include',
                         body: JSON.stringify({
                             isActive: false
                         })
@@ -865,7 +869,8 @@
             if (confirm('⚠️ WARNING: This will PERMANENTLY DELETE the loan product from the database. This action cannot be undone.\n\nAre you absolutely sure you want to proceed?')) {
                 try {
                     const response = await fetch(`/api/loan/products/${productId}`, {
-                        method: 'DELETE'
+                        method: 'DELETE',
+                        credentials: 'include'
                     });
 
                     if (response.ok) {

@@ -5,11 +5,13 @@ import com.bank.online_web_bank.dto.request.UserRegistrationRequest;
 import com.bank.online_web_bank.dto.response.ApiResponse;
 import com.bank.online_web_bank.dto.response.UserResponse;
 import com.bank.online_web_bank.dto.response.AccountResponse;
+import com.bank.online_web_bank.entity.Account;
 import com.bank.online_web_bank.entity.User;
 import com.bank.online_web_bank.enums.UserRole;
 import com.bank.online_web_bank.enums.UserStatus;
 import com.bank.online_web_bank.service.UserService;
 import com.bank.online_web_bank.service.AccountService;
+import com.bank.online_web_bank.service.TransactionService;
 import com.bank.online_web_bank.service.AuditLogService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -350,49 +352,6 @@ public class CashierApiController {
                 ApiResponse.<List<AccountResponse>>builder()
                     .success(false)
                     .message("Failed to retrieve accounts")
-                    .errorDetails(e.getMessage())
-                    .path(httpRequest.getRequestURI())
-                    .build()
-            );
-        }
-    }
-
-    /**
-     * Step 5.2: Update Account Status (Freeze/Deactivate/Delete)
-     * PUT /api/cashier/accounts/{accountId}/status
-     */
-    @PutMapping("/accounts/{accountId}/status")
-    public ResponseEntity<ApiResponse<AccountResponse>> updateAccountStatus(
-            @PathVariable Long accountId,
-            @RequestParam String action, // FREEZE, DEACTIVATE, DELETE
-            HttpServletRequest httpRequest,
-            HttpSession session) {
-        try {
-            Long cashierId = validateCashierSession(session);
-            User cashier = userService.getUserEntityById(cashierId);
-            
-            AccountResponse updatedAccount = accountService.updateAccountStatus(accountId, action, cashier);
-            
-            // Log the action
-            auditLogService.createAuditLog(cashier, "ACCOUNT_STATUS_UPDATE",
-                "Account " + accountId + " status updated to: " + action,
-                httpRequest.getRemoteAddr());
-            
-            return ResponseEntity.ok(
-                ApiResponse.<AccountResponse>builder()
-                    .success(true)
-                    .message("Account status updated successfully")
-                    .data(updatedAccount)
-                    .path(httpRequest.getRequestURI())
-                    .build()
-            );
-            
-        } catch (Exception e) {
-            log.error("Account status update failed: {}", e.getMessage());
-            return ResponseEntity.badRequest().body(
-                ApiResponse.<AccountResponse>builder()
-                    .success(false)
-                    .message("Failed to update account status")
                     .errorDetails(e.getMessage())
                     .path(httpRequest.getRequestURI())
                     .build()
@@ -871,4 +830,288 @@ public class CashierApiController {
             throw new RuntimeException("Failed to reject transaction: " + e.getMessage());
         }
     }
+    
+    // ========== CASH DEPOSIT & WITHDRAWAL ==========
+    
+    /**
+     * Process Cash Deposit
+     * POST /api/cashier/deposit
+     */
+    @PostMapping("/deposit")
+    public ResponseEntity<ApiResponse<com.bank.online_web_bank.dto.response.TransactionResponse>> processCashDeposit(
+            @RequestParam Long accountId,
+            @RequestParam BigDecimal amount,
+            @RequestParam(required = false) String description,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            validateCashierSession(session);
+            Long staffId = (Long) session.getAttribute("userId");
+            User staff = userService.getUserEntityById(staffId);
+            
+            log.info("Processing cash deposit: Account={}, Amount={}, Staff={}", 
+                    accountId, amount, staffId);
+            
+            com.bank.online_web_bank.dto.response.TransactionResponse transaction = 
+                transactionService.processCashDeposit(accountId, amount, 
+                    description != null ? description : "Cash deposit", staff);
+            
+            return ResponseEntity.ok(
+                ApiResponse.<com.bank.online_web_bank.dto.response.TransactionResponse>builder()
+                    .success(true)
+                    .message("Cash deposit processed successfully")
+                    .data(transaction)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("Cash deposit failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<com.bank.online_web_bank.dto.response.TransactionResponse>builder()
+                    .success(false)
+                    .message("Cash deposit failed")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+    
+    /**
+     * Process Cash Withdrawal
+     * POST /api/cashier/withdraw
+     */
+    @PostMapping("/withdraw")
+    public ResponseEntity<ApiResponse<com.bank.online_web_bank.dto.response.TransactionResponse>> processCashWithdrawal(
+            @RequestParam Long accountId,
+            @RequestParam BigDecimal amount,
+            @RequestParam(required = false) String description,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            validateCashierSession(session);
+            Long staffId = (Long) session.getAttribute("userId");
+            User staff = userService.getUserEntityById(staffId);
+            
+            log.info("Processing cash withdrawal: Account={}, Amount={}, Staff={}", 
+                    accountId, amount, staffId);
+            
+            com.bank.online_web_bank.dto.response.TransactionResponse transaction = 
+                transactionService.processCashWithdrawal(accountId, amount, 
+                    description != null ? description : "Cash withdrawal", staff);
+            
+            return ResponseEntity.ok(
+                ApiResponse.<com.bank.online_web_bank.dto.response.TransactionResponse>builder()
+                    .success(true)
+                    .message("Cash withdrawal processed successfully")
+                    .data(transaction)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("Cash withdrawal failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<com.bank.online_web_bank.dto.response.TransactionResponse>builder()
+                    .success(false)
+                    .message("Cash withdrawal failed")
+                                        .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+    
+        /**
+     * Process Account Transfer
+     * POST /api/cashier/transfer
+     */
+    @PostMapping("/transfer")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> processTransfer(
+            @RequestParam Long fromAccountId,
+            @RequestParam Long toAccountId,
+            @RequestParam BigDecimal amount,
+            @RequestParam(required = false) String description,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            validateCashierSession(session);
+            Long staffId = (Long) session.getAttribute("userId");
+            User staff = userService.getUserEntityById(staffId);
+            
+            log.info("Processing transfer: From={}, To={}, Amount={}, Staff={}", 
+                    fromAccountId, toAccountId, amount, staffId);
+            
+            // Get account entities
+            Account fromAccount = accountService.getAccountEntityById(fromAccountId);
+            Account toAccount = accountService.getAccountEntityById(toAccountId);
+            
+            // Process the transfer
+            com.bank.online_web_bank.dto.response.TransactionResponse transaction = 
+                transactionService.createTransfer(
+                    fromAccount,
+                    toAccount, 
+                    amount,
+                    description != null ? description : "Account transfer by cashier",
+                    staff
+                );
+            
+            // Get updated account balances
+            AccountResponse fromAccountResponse = accountService.getAccountById(fromAccountId);
+            AccountResponse toAccountResponse = accountService.getAccountById(toAccountId);
+            
+            Map<String, Object> responseData = new HashMap<>();
+            responseData.put("transactionId", transaction.getTransactionId());
+            responseData.put("transactionReference", transaction.getTransactionReference());
+            responseData.put("amount", transaction.getAmount());
+            responseData.put("fromAccountNumber", fromAccountResponse.getAccountNumber());
+            responseData.put("toAccountNumber", toAccountResponse.getAccountNumber());
+            responseData.put("fromAccountBalance", fromAccountResponse.getBalance());
+            responseData.put("toAccountBalance", toAccountResponse.getBalance());
+            responseData.put("status", transaction.getStatus());
+            responseData.put("timestamp", transaction.getCreatedAt());
+            
+            return ResponseEntity.ok(
+                ApiResponse.<Map<String, Object>>builder()
+                    .success(true)
+                    .message("Transfer completed successfully")
+                    .data(responseData)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("Transfer failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<Map<String, Object>>builder()
+                    .success(false)
+                    .message("Transfer failed")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+    
+    // ========== ACCOUNT STATUS MANAGEMENT ==========
+    
+    /**
+     * Update Account Status
+     * PUT /api/cashier/accounts/{accountId}/status
+     */
+    @PutMapping("/accounts/{accountId}/status")
+    public ResponseEntity<ApiResponse<AccountResponse>> updateAccountStatus(
+            @PathVariable Long accountId,
+            @RequestBody Map<String, String> request,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            validateCashierSession(session);
+            Long staffId = (Long) session.getAttribute("userId");
+            User staff = userService.getUserEntityById(staffId);
+            
+            String statusStr = request.get("status");
+            String reason = request.get("reason");
+            
+            if (statusStr == null || statusStr.trim().isEmpty()) {
+                return ResponseEntity.badRequest().body(
+                    ApiResponse.<AccountResponse>builder()
+                        .success(false)
+                        .message("Status is required")
+                        .path(httpRequest.getRequestURI())
+                        .build()
+                );
+            }
+            
+            com.bank.online_web_bank.enums.AccountStatus status = 
+                com.bank.online_web_bank.enums.AccountStatus.valueOf(statusStr);
+            
+            log.info("Updating account status: AccountId={}, NewStatus={}, Staff={}", 
+                    accountId, status, staffId);
+            
+            AccountResponse updatedAccount = accountService.updateAccountStatus(
+                accountId, status, staff, reason != null ? reason : "Status updated by cashier");
+            
+            return ResponseEntity.ok(
+                ApiResponse.<AccountResponse>builder()
+                    .success(true)
+                    .message("Account status updated successfully")
+                    .data(updatedAccount)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (IllegalArgumentException e) {
+            log.error("Invalid status value: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<AccountResponse>builder()
+                    .success(false)
+                    .message("Invalid account status")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        } catch (Exception e) {
+            log.error("Account status update failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<AccountResponse>builder()
+                    .success(false)
+                    .message("Account status update failed")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+    
+    /**
+     * Delete Account
+     * DELETE /api/cashier/accounts/{accountId}
+     * Only allows deletion of CLOSED or INACTIVE accounts with zero balance
+     */
+    @DeleteMapping("/accounts/{accountId}")
+    public ResponseEntity<ApiResponse<String>> deleteAccount(
+            @PathVariable Long accountId,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            validateCashierSession(session);
+            Long staffId = (Long) session.getAttribute("userId");
+            User staff = userService.getUserEntityById(staffId);
+            
+            // Get account to get account number for response
+            AccountResponse account = accountService.getAccountById(accountId);
+            String accountNumber = account.getAccountNumber();
+            
+            log.warn("Attempting to delete account: AccountId={}, AccountNumber={}, Staff={}", 
+                    accountId, accountNumber, staffId);
+            
+            // HARD DELETE - permanently remove from database
+            // All validation is handled in the service layer
+            accountService.hardDeleteAccount(accountId, staff);
+            
+            return ResponseEntity.ok(
+                ApiResponse.<String>builder()
+                    .success(true)
+                    .message("Account permanently deleted from database")
+                    .data("Account " + accountNumber + " has been permanently removed")
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("Account deletion failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<String>builder()
+                    .success(false)
+                    .message("Account deletion failed")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
 }
+
+

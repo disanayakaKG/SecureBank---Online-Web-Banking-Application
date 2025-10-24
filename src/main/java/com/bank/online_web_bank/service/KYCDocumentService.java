@@ -24,6 +24,8 @@ public interface KYCDocumentService {
 
     KYCDocument replaceDocument(Long documentId, MultipartFile newFile, User updatedBy);
     
+    KYCDocument updateDocument(KYCDocument document);
+    
     void deleteDocument(Long documentId, String reason, User deletedBy);
     
     byte[] downloadDocument(Long documentId, User requestedBy);

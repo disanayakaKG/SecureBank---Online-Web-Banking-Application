@@ -718,7 +718,7 @@
         // Load user profile
         async function loadUserProfile() {
             try {
-                const response = await fetch('/api/auth/profile');
+                const response = await fetch('/api/auth/profile', { credentials: 'include' });
                 const result = await response.json();
                 
                 if (result.success) {
@@ -819,6 +819,7 @@
                     headers: {
                         'Content-Type': 'application/json',
                     },
+                    credentials: 'include',
                     body: JSON.stringify(productData)
                 });
 
@@ -830,7 +831,9 @@
                         window.location.href = '/staff/loan-manager/products';
                     }, 2000);
                 } else {
-                    showAlert(result.message || 'Failed to create loan product', 'error');
+                    // Show detailed backend error when available
+                    const errMsg = result.message || result.errorDetails || 'Failed to create loan product';
+                    showAlert(errMsg, 'error');
                 }
             } catch (error) {
                 console.error('Error creating product:', error);

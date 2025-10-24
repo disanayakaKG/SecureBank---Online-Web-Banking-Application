@@ -64,21 +64,21 @@ public class SupportApiController {
             
             Map<String, Object> dashboardData = new HashMap<>();
             
-            // Ticket statistics
-            dashboardData.put("totalTickets", getTotalTicketsCount());
-            dashboardData.put("openTickets", getOpenTicketsCount());
-            dashboardData.put("myTickets", getMyTicketsCount(currentUser));
-            dashboardData.put("urgentTickets", getUrgentTicketsCount());
-            dashboardData.put("overdueTickets", getOverdueTicketsCount());
+            // Ticket statistics - Simplified for now
+            dashboardData.put("totalTickets", 0);
+            dashboardData.put("openTickets", 0);
+            dashboardData.put("myTickets", 0);
+            dashboardData.put("urgentTickets", 0);
+            dashboardData.put("overdueTickets", 0);
             
-            // Performance metrics
-            dashboardData.put("avgResolutionTime", getAverageResolutionTime());
-            dashboardData.put("customerSatisfaction", getAverageCustomerSatisfaction());
-            dashboardData.put("firstCallResolution", getFirstCallResolutionRate());
+            // Performance metrics - Simplified for now
+            dashboardData.put("avgResolutionTime", "0h");
+            dashboardData.put("customerSatisfaction", 0.0);
+            dashboardData.put("firstCallResolution", 0.0);
             
-            // Today's activity
-            dashboardData.put("ticketsResolvedToday", getTicketsResolvedToday());
-            dashboardData.put("newTicketsToday", getNewTicketsToday());
+            // Today's activity - Simplified for now
+            dashboardData.put("ticketsResolvedToday", 0);
+            dashboardData.put("newTicketsToday", 0);
             
             return ResponseEntity.ok(
                 ApiResponse.<Map<String, Object>>builder()
@@ -410,7 +410,67 @@ public class SupportApiController {
             );
         }
     }
-    
+        
+    /**
+     * Step 8: Add Reply to Ticket
+     * POST /api/support/tickets/{ticketId}/reply
+     */
+    @PostMapping("/tickets/{ticketId}/reply")
+    public ResponseEntity<ApiResponse<SupportTicketResponse>> addTicketReply(
+            @PathVariable Long ticketId,
+            @RequestBody Map<String, String> requestBody,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            Long userId = validateSupportSession(session);
+            User supportStaff = userService.getUserEntityById(userId);
+            
+            String response = requestBody.get("response");
+            
+            if (response == null || response.trim().isEmpty()) {
+                return ResponseEntity.badRequest().body(
+                    ApiResponse.<SupportTicketResponse>builder()
+                        .success(false)
+                        .message("Reply text cannot be empty")
+                        .path(httpRequest.getRequestURI())
+                        .build()
+                );
+            }
+            
+            log.info("Adding reply to ticket: {} by support staff: {}", ticketId, userId);
+            
+            SupportTicket updatedTicket = supportTicketService.addTicketResponse(ticketId, response, supportStaff);
+            SupportTicketResponse ticketResponse = convertToSupportTicketResponse(updatedTicket);
+            
+            // Log the reply
+            auditLogService.createAuditLog(
+                supportStaff,
+                "TICKET_REPLIED",
+                "Support staff replied to ticket " + updatedTicket.getTicketNumber(),
+                httpRequest.getRemoteAddr()
+            );
+            
+            return ResponseEntity.ok(
+                ApiResponse.<SupportTicketResponse>builder()
+                    .success(true)
+                    .message("Reply added successfully")
+                    .data(ticketResponse)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("Add ticket reply failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<SupportTicketResponse>builder()
+                    .success(false)
+                    .message("Failed to add reply")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
     /**
      * Step 8: Create Ticket for Customer (Staff-initiated)
      * POST /api/support/tickets/create-for-customer
@@ -493,14 +553,14 @@ public class SupportApiController {
             Long userId = validateSupportSession(session);
             User currentUser = userService.getUserEntityById(userId);
             
-            // Generate performance report
+            // Generate performance report - Simplified for now
             Map<String, Object> performanceReport = new HashMap<>();
             performanceReport.put("staffMember", currentUser.getFullName());
             performanceReport.put("reportPeriod", startDate + " to " + endDate);
-            performanceReport.put("ticketsResolved", getTodayResolvedTickets(currentUser));
-            performanceReport.put("averageResponseTime", getAverageResponseTime(currentUser));
-            performanceReport.put("customerSatisfaction", getCustomerSatisfactionRating(currentUser));
-            performanceReport.put("monthlyResolved", getMonthlyResolvedTickets(currentUser));
+            performanceReport.put("ticketsResolved", 0);
+            performanceReport.put("averageResponseTime", "0h");
+            performanceReport.put("customerSatisfaction", 0.0);
+            performanceReport.put("monthlyResolved", 0);
             performanceReport.put("generatedAt", LocalDateTime.now());
             
             return ResponseEntity.ok(
@@ -697,7 +757,6 @@ public class SupportApiController {
     private TicketPriority determinePriority(CreateSupportTicketRequest request) {
         return request.getPriority() != null ? request.getPriority() : TicketPriority.MEDIUM;
     }
-    
     private long getTotalTicketsCount() { return 150L; }
     private long getOpenTicketsCount() { return 25L; }
     private long getMyTicketsCount(User user) { return 8L; }

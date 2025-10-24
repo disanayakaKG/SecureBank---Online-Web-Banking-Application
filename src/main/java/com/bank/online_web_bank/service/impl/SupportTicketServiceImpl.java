@@ -158,6 +158,36 @@ public class SupportTicketServiceImpl implements SupportTicketService {
         }
     }
     
+    // Overload method to support updating ticket type as well
+    public SupportTicket updateTicket(Long ticketId, String subject, String description, 
+                                     TicketPriority priority, TicketType type, User updatedBy) {
+        try {
+            SupportTicket ticket = getTicketById(ticketId);
+            
+            if (!canModifyTicket(ticketId, updatedBy)) {
+                throw new SupportTicketException("No permission to update this ticket");
+            }
+            
+            if (subject != null) ticket.setSubject(subject);
+            if (description != null) ticket.setDescription(description);
+            if (priority != null) {
+                ticket.setPriority(priority);
+                ticket.setSlaDueDate(calculateSLADueDate(priority));
+            }
+            if (type != null) ticket.setType(type);
+            
+            SupportTicket updatedTicket = supportTicketRepository.save(ticket);
+            
+            auditLogService.createAuditLog(updatedBy, "SUPPORT_TICKET_UPDATED", 
+                "Support ticket updated: " + ticket.getTicketNumber(), null);
+            
+            return updatedTicket;
+            
+        } catch (Exception e) {
+            throw new SupportTicketException("Failed to update support ticket", e);
+        }
+    }
+    
     @Override
     public SupportTicket closeTicket(Long ticketId, String resolution, User closedBy) {
         try {
@@ -436,9 +466,15 @@ public class SupportTicketServiceImpl implements SupportTicketService {
             ticketResponses.computeIfAbsent(ticketId, k -> new ArrayList<>())
                           .add(respondedBy.getFullName() + ": " + response);
             
-            // Update internal notes
-            ticket.setInternalNotes(ticket.getInternalNotes() + "\nResponse by " + 
-                                  respondedBy.getFullName() + ": " + response);
+            // Update internal notes - handle null case properly
+            String currentNotes = ticket.getInternalNotes();
+            String newResponse = "\nResponse by " + respondedBy.getFullName() + ": " + response;
+            
+            if (currentNotes == null || currentNotes.trim().isEmpty()) {
+                ticket.setInternalNotes(newResponse.substring(1)); // Remove leading newline for first response
+            } else {
+                ticket.setInternalNotes(currentNotes + newResponse);
+            }
             
             // Record first response if this is from staff
             if (respondedBy.isStaff() && ticket.getFirstResponseAt() == null) {
@@ -762,6 +798,25 @@ public class SupportTicketServiceImpl implements SupportTicketService {
         } catch (Exception e) {
             log.error("Error retrieving all tickets: {}", e.getMessage());
             throw new SupportTicketException("Failed to retrieve support tickets", e);
+        }
+    }
+    
+    @Override
+    @Transactional
+    public void deleteTicket(Long ticketId) {
+        try {
+            SupportTicket ticket = getTicketById(ticketId);
+            
+            log.info("Deleting support ticket: {} (ID: {})", ticket.getTicketNumber(), ticketId);
+            
+            // Delete the ticket
+            supportTicketRepository.delete(ticket);
+            
+            log.info("Support ticket deleted successfully: {}", ticket.getTicketNumber());
+            
+        } catch (Exception e) {
+            log.error("Error deleting ticket {}: {}", ticketId, e.getMessage());
+            throw new SupportTicketException("Failed to delete support ticket", e);
         }
     }
 }

@@ -16,10 +16,14 @@ import com.bank.online_web_bank.dto.response.LoanResponse;
 import com.bank.online_web_bank.dto.response.LoanProductResponse;
 import com.bank.online_web_bank.entity.User;
 import com.bank.online_web_bank.entity.Account;
+import com.bank.online_web_bank.entity.Transaction;
+import com.bank.online_web_bank.entity.KYCDocument;
 import com.bank.online_web_bank.enums.DocumentType;
+import com.bank.online_web_bank.enums.DocumentStatus;
 import com.bank.online_web_bank.enums.UserRole;
 import com.bank.online_web_bank.enums.LoanType;
 import com.bank.online_web_bank.enums.LoanStatus;
+import com.bank.online_web_bank.exception.custom.ValidationException;
 import com.bank.online_web_bank.service.UserService;
 import com.bank.online_web_bank.service.AccountService;
 import com.bank.online_web_bank.service.TransactionService;
@@ -28,13 +32,16 @@ import com.bank.online_web_bank.service.LoanProductService;
 import com.bank.online_web_bank.service.KYCDocumentService;
 import com.bank.online_web_bank.service.SupportTicketService;
 import com.bank.online_web_bank.service.BeneficiaryService;
+import com.bank.online_web_bank.repository.TransactionRepository;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.HashMap;
+import java.util.List;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -77,6 +84,9 @@ public class CustomerApiController {
     
     @Autowired
     private BeneficiaryService beneficiaryService;
+    
+    @Autowired
+    private TransactionRepository transactionRepository;
     
     // ========== PROFILE MANAGEMENT ==========
     
@@ -146,6 +156,76 @@ public class CustomerApiController {
                 ApiResponse.<UserResponse>builder()
                     .success(false)
                     .message("Profile update failed")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+    
+    /**
+     * Change Customer Password
+     * PUT /api/customer/change-password
+     * Customers can ONLY change their own password
+     */
+    @PutMapping("/change-password")
+    public ResponseEntity<ApiResponse<String>> changePassword(
+            @Valid @RequestBody com.bank.online_web_bank.dto.request.ChangePasswordRequest request,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            Long userId = validateCustomerSession(session);
+            
+            log.info("Password change attempt for customer: {}", userId);
+            
+            // Validate passwords match
+            if (!request.passwordsMatch()) {
+                return ResponseEntity.badRequest().body(
+                    ApiResponse.<String>builder()
+                        .success(false)
+                        .message("New passwords do not match")
+                        .path(httpRequest.getRequestURI())
+                        .build()
+                );
+            }
+            
+            // Change password
+            boolean success = userService.changePassword(userId, request);
+            
+            if (success) {
+                return ResponseEntity.ok(
+                    ApiResponse.<String>builder()
+                        .success(true)
+                        .message("Password changed successfully")
+                        .data("Password updated")
+                        .path(httpRequest.getRequestURI())
+                        .build()
+                );
+            } else {
+                return ResponseEntity.badRequest().body(
+                    ApiResponse.<String>builder()
+                        .success(false)
+                        .message("Current password is incorrect")
+                        .path(httpRequest.getRequestURI())
+                        .build()
+                );
+            }
+            
+        } catch (ValidationException e) {
+            log.error("Password change validation failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<String>builder()
+                    .success(false)
+                    .message(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        } catch (Exception e) {
+            log.error("Password change failed: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
+                ApiResponse.<String>builder()
+                    .success(false)
+                    .message("Password change failed")
                     .errorDetails(e.getMessage())
                     .path(httpRequest.getRequestURI())
                     .build()
@@ -402,13 +482,49 @@ public class CustomerApiController {
             HttpServletRequest httpRequest,
             HttpSession session) {
         try {
-            validateCustomerSession(session);
+            Long userId = validateCustomerSession(session);
+            User currentUser = userService.getUserEntityById(userId);
             
-            // Get basic transaction statistics
+            // Get user's transactions using repository
+            List<Transaction> userTransactions = transactionRepository.findByUserOrderByCreatedAtDesc(currentUser);
+            
+            // Calculate statistics
+            BigDecimal totalReceived = BigDecimal.ZERO;
+            BigDecimal totalSent = BigDecimal.ZERO;
+            int totalTransactions = 0;
+            int monthlyTransactions = 0;
+            
+            LocalDateTime startOfMonth = LocalDateTime.now().withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
+            
+            for (Transaction transaction : userTransactions) {
+                if (transaction.getStatus() == com.bank.online_web_bank.enums.TransactionStatus.COMPLETED) {
+                    totalTransactions++;
+                    
+                    // Check if transaction is from this month
+                    if (transaction.getCreatedAt() != null && transaction.getCreatedAt().isAfter(startOfMonth)) {
+                        monthlyTransactions++;
+                    }
+                    
+                    // Calculate received (money coming into user's accounts)
+                    if (transaction.getToAccount() != null && 
+                        transaction.getToAccount().getUser().getUserId().equals(userId)) {
+                        totalReceived = totalReceived.add(transaction.getAmount());
+                    }
+                    
+                    // Calculate sent (money going out from user's accounts)
+                    if (transaction.getFromAccount() != null && 
+                        transaction.getFromAccount().getUser().getUserId().equals(userId)) {
+                        totalSent = totalSent.add(transaction.getTotalAmount() != null ? 
+                            transaction.getTotalAmount() : transaction.getAmount());
+                    }
+                }
+            }
+            
             Map<String, Object> stats = new HashMap<>();
-            stats.put("totalTransactions", transactionService.countTransactionsByStatus(com.bank.online_web_bank.enums.TransactionStatus.COMPLETED));
-            stats.put("pendingTransactions", transactionService.countTransactionsByStatus(com.bank.online_web_bank.enums.TransactionStatus.PENDING));
-            stats.put("requiresApproval", transactionService.countTransactionsByStatus(com.bank.online_web_bank.enums.TransactionStatus.REQUIRES_APPROVAL));
+            stats.put("totalTransactions", totalTransactions);
+            stats.put("totalReceived", totalReceived);
+            stats.put("totalSent", totalSent);
+            stats.put("monthlyTransactions", monthlyTransactions);
             
             return ResponseEntity.ok(
                 ApiResponse.<Map<String, Object>>builder()
@@ -1639,6 +1755,121 @@ public class CustomerApiController {
         }
     }
     
+    /**
+     * Update KYC Document
+     * PUT /api/customer/kyc/documents/{documentId}
+     */
+    @PutMapping("/kyc/documents/{documentId}")
+    public ResponseEntity<ApiResponse<KYCDocumentResponse>> updateKYCDocument(
+            @PathVariable Long documentId,
+            @RequestParam(value = "file", required = false) MultipartFile file,
+            @RequestParam(value = "documentType", required = false) String documentType,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            Long userId = validateCustomerSession(session);
+            User currentUser = userService.getUserEntityById(userId);
+            
+            log.info("KYC document update by customer: {} documentId: {}", userId, documentId);
+            
+            // Get existing document
+            KYCDocument existingDocument = kycDocumentService.getDocumentById(documentId);
+            
+            // Verify ownership
+            if (!existingDocument.getUser().getUserId().equals(userId)) {
+                throw new ValidationException("You don't have permission to update this document");
+            }
+            
+            KYCDocument updatedDocument;
+            
+            // Replace file if provided
+            if (file != null && !file.isEmpty()) {
+                updatedDocument = kycDocumentService.replaceDocument(documentId, file, currentUser);
+            } else {
+                updatedDocument = existingDocument;
+            }
+            
+            // Update document type if provided
+            if (documentType != null && !documentType.isEmpty()) {
+                updatedDocument.setDocumentType(DocumentType.valueOf(documentType.toUpperCase()));
+                updatedDocument.setStatus(DocumentStatus.PENDING); // Reset to pending when type changes
+                updatedDocument.setUpdatedAt(java.time.LocalDateTime.now());
+                // Save the changes
+                updatedDocument = kycDocumentService.updateDocument(updatedDocument);
+            }
+            
+            // Convert to response DTO
+            KYCDocumentResponse documentResponse = com.bank.online_web_bank.mapper.KYCDocumentMapper.toResponse(updatedDocument);
+            
+            return ResponseEntity.ok(
+                ApiResponse.<KYCDocumentResponse>builder()
+                    .success(true)
+                    .message("KYC document updated successfully")
+                    .data(documentResponse)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("KYC document update failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<KYCDocumentResponse>builder()
+                    .success(false)
+                    .message("KYC document update failed")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+    
+    /**
+     * Delete KYC Document
+     * DELETE /api/customer/kyc/documents/{documentId}
+     */
+    @DeleteMapping("/kyc/documents/{documentId}")
+    public ResponseEntity<ApiResponse<Void>> deleteKYCDocument(
+            @PathVariable Long documentId,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            Long userId = validateCustomerSession(session);
+            User currentUser = userService.getUserEntityById(userId);
+            
+            log.info("KYC document deletion by customer: {} documentId: {}", userId, documentId);
+            
+            // Get existing document
+            KYCDocument existingDocument = kycDocumentService.getDocumentById(documentId);
+            
+            // Verify ownership
+            if (!existingDocument.getUser().getUserId().equals(userId)) {
+                throw new ValidationException("You don't have permission to delete this document");
+            }
+            
+            // Delete document
+            kycDocumentService.deleteDocument(documentId, "Deleted by customer", currentUser);
+            
+            return ResponseEntity.ok(
+                ApiResponse.<Void>builder()
+                    .success(true)
+                    .message("KYC document deleted successfully")
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("KYC document deletion failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<Void>builder()
+                    .success(false)
+                    .message("KYC document deletion failed")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+    
     // ========== SUPPORT OPERATIONS ==========
     
     /**
@@ -1778,6 +2009,146 @@ public class CustomerApiController {
                 ApiResponse.<SupportTicketResponse>builder()
                     .success(false)
                     .message("Failed to retrieve support ticket details")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+    
+    /**
+     * Update Support Ticket (Customer can only edit OPEN tickets)
+     * PUT /api/customer/support/tickets/{ticketId}
+     */
+    @PutMapping("/support/tickets/{ticketId}")
+    public ResponseEntity<ApiResponse<SupportTicketResponse>> updateSupportTicket(
+            @PathVariable Long ticketId,
+            @Valid @RequestBody CreateSupportTicketRequest request,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            Long userId = validateCustomerSession(session);
+            
+            com.bank.online_web_bank.entity.SupportTicket ticket = supportTicketService.getTicketById(ticketId);
+            
+            // Verify ticket ownership
+            if (!ticket.getCustomer().getUserId().equals(userId)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+                    ApiResponse.<SupportTicketResponse>builder()
+                        .success(false)
+                        .message("Access denied")
+                        .errorDetails("You can only update your own support tickets")
+                        .path(httpRequest.getRequestURI())
+                        .build()
+                );
+            }
+            
+            // Only allow editing OPEN tickets
+            if (ticket.getStatus() != com.bank.online_web_bank.enums.TicketStatus.OPEN) {
+                return ResponseEntity.badRequest().body(
+                    ApiResponse.<SupportTicketResponse>builder()
+                        .success(false)
+                        .message("Cannot edit ticket")
+                        .errorDetails("Only OPEN tickets can be edited. Current status: " + ticket.getStatus())
+                        .path(httpRequest.getRequestURI())
+                        .build()
+                );
+            }
+            
+            log.info("Customer {} updating ticket {}", userId, ticketId);
+            
+            // Use the service's update method with type support
+            User customer = ticket.getCustomer();
+            com.bank.online_web_bank.entity.SupportTicket updatedTicket = supportTicketService.updateTicket(
+                ticketId,
+                request.getSubject(),
+                request.getDescription(),
+                request.getPriority(),
+                request.getTicketType(),
+                customer
+            );
+            
+            SupportTicketResponse ticketResponse = com.bank.online_web_bank.mapper.SupportTicketMapper.toCustomerResponse(updatedTicket);
+            
+            return ResponseEntity.ok(
+                ApiResponse.<SupportTicketResponse>builder()
+                    .success(true)
+                    .message("Support ticket updated successfully")
+                    .data(ticketResponse)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("Update support ticket failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<SupportTicketResponse>builder()
+                    .success(false)
+                    .message("Failed to update support ticket")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+    
+    /**
+     * Delete Support Ticket (Customer can only delete OPEN tickets)
+     * DELETE /api/customer/support/tickets/{ticketId}
+     */
+    @DeleteMapping("/support/tickets/{ticketId}")
+    public ResponseEntity<ApiResponse<String>> deleteSupportTicket(
+            @PathVariable Long ticketId,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            Long userId = validateCustomerSession(session);
+            
+            com.bank.online_web_bank.entity.SupportTicket ticket = supportTicketService.getTicketById(ticketId);
+            
+            // Verify ticket ownership
+            if (!ticket.getCustomer().getUserId().equals(userId)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+                    ApiResponse.<String>builder()
+                        .success(false)
+                        .message("Access denied")
+                        .errorDetails("You can only delete your own support tickets")
+                        .path(httpRequest.getRequestURI())
+                        .build()
+                );
+            }
+            
+            // Only allow deleting OPEN tickets
+            if (ticket.getStatus() != com.bank.online_web_bank.enums.TicketStatus.OPEN) {
+                return ResponseEntity.badRequest().body(
+                    ApiResponse.<String>builder()
+                        .success(false)
+                        .message("Cannot delete ticket")
+                        .errorDetails("Only OPEN tickets can be deleted. Current status: " + ticket.getStatus())
+                        .path(httpRequest.getRequestURI())
+                        .build()
+                );
+            }
+            
+            log.info("Customer {} deleting ticket {}", userId, ticketId);
+            
+            supportTicketService.deleteTicket(ticketId);
+            
+            return ResponseEntity.ok(
+                ApiResponse.<String>builder()
+                    .success(true)
+                    .message("Support ticket deleted successfully")
+                    .data("Ticket " + ticket.getTicketNumber() + " has been deleted")
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("Delete support ticket failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<String>builder()
+                    .success(false)
+                    .message("Failed to delete support ticket")
                     .errorDetails(e.getMessage())
                     .path(httpRequest.getRequestURI())
                     .build()

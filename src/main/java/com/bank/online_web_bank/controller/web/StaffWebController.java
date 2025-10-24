@@ -75,6 +75,36 @@ public class StaffWebController {
         return "staff/cashier/high-value-transactions";
     }
     
+    /**
+     * Cash Deposit Page
+     * GET /cashier/deposit
+     */
+    @GetMapping("/cashier/deposit")
+    public String cashDeposit(Model model) {
+        model.addAttribute("pageTitle", "Cash Deposit - Sri Lanka Banking");
+        return "staff/cashier/deposit";
+    }
+    
+    /**
+     * Cash Withdrawal Page
+     * GET /cashier/withdraw
+     */
+    @GetMapping("/cashier/withdraw")
+    public String cashWithdraw(Model model) {
+        model.addAttribute("pageTitle", "Cash Withdrawal - Sri Lanka Banking");
+        return "staff/cashier/withdraw";
+    }
+    
+    /**
+     * Account Transfer Page
+     * GET /cashier/transfer
+     */
+    @GetMapping("/cashier/transfer")
+    public String accountTransfer(Model model) {
+        model.addAttribute("pageTitle", "Account Transfer - Sri Lanka Banking");
+        return "staff/cashier/transfer";
+    }
+    
     // ========== LOAN OFFICER PAGES ==========
     
     /**
@@ -126,6 +156,17 @@ public class StaffWebController {
     public String loanProducts(Model model) {
         model.addAttribute("pageTitle", "Loan Products - Sri Lanka Banking");
         return "staff/loan-officer/products";
+    }
+    
+    /**
+     * Edit Loan Product (Loan Manager)
+     * GET /loan-manager/products/{productId}/edit
+     */
+    @GetMapping("/loan-manager/products/{productId}/edit")
+    public String editLoanProduct(@PathVariable Long productId, Model model) {
+        model.addAttribute("pageTitle", "Edit Loan Product - Sri Lanka Banking");
+        model.addAttribute("productId", productId);
+        return "staff/loan-manager/edit-product";
     }
     
     // ========== MANAGER PAGES ==========
@@ -200,6 +241,16 @@ public class StaffWebController {
     public String bankManagerLimitApprovals(Model model) {
         model.addAttribute("pageTitle", "Customer Limit Approvals - Sri Lanka Banking");
         return "staff/bank-manager/limit-approvals";
+    }
+    
+    /**
+     * Bank Manager KYC Document Approvals
+     * GET /bank-manager/kyc-approvals
+     */
+    @GetMapping("/bank-manager/kyc-approvals")
+    public String bankManagerKYCApprovals(Model model) {
+        model.addAttribute("pageTitle", "KYC Document Approvals - Sri Lanka Banking");
+        return "staff/bank-manager/kyc-approvals";
     }
     
     /**
@@ -335,5 +386,57 @@ public class StaffWebController {
     public String securityManagement(Model model) {
         model.addAttribute("pageTitle", "Security Management - Sri Lanka Banking");
         return "staff/admin/security";
+    }
+    
+    // ========== IT ADMIN PAGES ==========
+    
+    /**
+     * IT Admin Dashboard
+     * GET /staff/it/dashboard
+     */
+    @GetMapping("/staff/it/dashboard")
+    public String itAdminDashboard(Model model) {
+        model.addAttribute("pageTitle", "IT Admin Dashboard - Sri Lanka Banking");
+        return "staff/it/dashboard";
+    }
+    
+    /**
+     * IT User Management
+     * GET /staff/it/users
+     */
+    @GetMapping("/staff/it/users")
+    public String itUserManagement(Model model) {
+        model.addAttribute("pageTitle", "User Management - Sri Lanka Banking");
+        return "staff/it/users";
+    }
+    
+    /**
+     * IT Create Staff
+     * GET /staff/it/create-staff
+     */
+    @GetMapping("/staff/it/create-staff")
+    public String itCreateStaff(Model model) {
+        model.addAttribute("pageTitle", "Create Staff - Sri Lanka Banking");
+        return "staff/it/create-staff";
+    }
+    
+    /**
+     * IT System Monitor
+     * GET /staff/it/system
+     */
+    @GetMapping("/staff/it/system")
+    public String itSystemMonitor(Model model) {
+        model.addAttribute("pageTitle", "System Monitor - Sri Lanka Banking");
+        return "staff/it/system";
+    }
+    
+    /**
+     * IT System Logs
+     * GET /staff/it/logs
+     */
+    @GetMapping("/staff/it/logs")
+    public String itSystemLogs(Model model) {
+        model.addAttribute("pageTitle", "System Logs - Sri Lanka Banking");
+        return "staff/it/logs";
     }
 }

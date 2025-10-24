@@ -31,7 +31,8 @@ public class CreateSupportTicketRequest {
     private String description;
     
     // Optional contact preferences
-    @Size(max = 20, message = "Contact phone cannot exceed 20 characters")
+    @Pattern(regexp = "^[\\+]?[0-9\\s\\-\\(\\)]{7,20}$|^$", message = "Invalid phone number format")
+    @Size(max = 25, message = "Contact phone cannot exceed 25 characters")
     private String contactPhone;
     
     @Size(max = 20, message = "Preferred contact method cannot exceed 20 characters")

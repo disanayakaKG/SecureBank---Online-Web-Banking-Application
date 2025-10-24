@@ -356,6 +356,11 @@
             color: var(--warning);
         }
 
+        .status-badge.underreview {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
         .status-badge.approved {
             background: #ecfdf5;
             color: var(--success);
@@ -803,7 +808,7 @@
         // Load loan manager statistics
         async function loadStats() {
             try {
-                const response = await fetch('/api/loan-manager/dashboard-stats', {
+                const response = await fetch('/api/loan/dashboard', {
                     credentials: 'include'
                 });
 
@@ -812,10 +817,10 @@
                     if (statsData.success) {
                         const stats = statsData.data;
                         document.getElementById('pendingApplications').textContent = stats.pendingApplications || 0;
-                        document.getElementById('approvedLoans').textContent = stats.approvedLoans || 0;
+                        document.getElementById('approvedLoans').textContent = stats.underReview || 0;
                         document.getElementById('activeLoans').textContent = stats.activeLoans || 0;
                         document.getElementById('totalDisbursed').textContent = 
-                            `Rs. ${(stats.totalDisbursed || 0).toLocaleString('en-US')}`;
+                            `Rs. ${(stats.defaultedLoans || 0).toLocaleString('en-US')}`;
                     }
                 }
             } catch (error) {
@@ -823,70 +828,107 @@
             }
         }
 
-        // Load loan applications
+        // Load loan applications (show only PENDING and UNDER_REVIEW for recent applications)
         async function loadApplications() {
             const applicationsElement = document.getElementById('applicationsList');
             
             try {
-                const response = await fetch(`/api/loan-manager/applications?status=${currentFilter}`, {
+                // Use the correct API endpoint
+                const response = await fetch(`/api/loan/applications`, {
                     credentials: 'include'
                 });
 
                 if (response.ok) {
                     const applicationsData = await response.json();
                     if (applicationsData.success && applicationsData.data.length > 0) {
-                        applicationsElement.innerHTML = applicationsData.data.map(app => `
-                            <div class="application-item">
-                                <div class="application-header">
-                                    <div class="application-info">
-                                        <h4>${app.customerName}</h4>
-                                        <div class="application-meta">
-                                            <span><i class="fas fa-calendar"></i> ${new Date(app.applicationDate).toLocaleDateString()}</span>
-                                            <span><i class="fas fa-hashtag"></i> ${app.applicationId}</span>
+                        // Filter for pending/under review if "all" is selected
+                        let applications = applicationsData.data;
+                        if (currentFilter === 'all') {
+                            applications = applications.filter(app => 
+                                app.status === 'PENDING' || app.status === 'UNDER_REVIEW'
+                            );
+                        } else if (currentFilter !== 'all') {
+                            applications = applications.filter(app => 
+                                app.status.toLowerCase() === currentFilter.toLowerCase()
+                            );
+                        }
+                        
+                        applicationsElement.innerHTML = applications.map(app => {
+                            // Get customer name safely
+                            let customerName = 'N/A';
+                            if (app.customerName) {
+                                customerName = app.customerName;
+                            } else if (app.customer) {
+                                const firstName = app.customer.firstName || '';
+                                const lastName = app.customer.lastName || '';
+                                if (firstName || lastName) {
+                                    customerName = `${firstName} ${lastName}`.trim();
+                                }
+                            }
+                            
+                            // Get loan type safely
+                            let loanType = 'N/A';
+                            if (app.loanProduct && app.loanProduct.productName) {
+                                loanType = app.loanProduct.productName;
+                            } else if (app.loanProductName) {
+                                loanType = app.loanProductName;
+                            } else if (app.loanType) {
+                                loanType = app.loanType;
+                            }
+                            
+                            return `
+                                <div class="application-item">
+                                    <div class="application-header">
+                                        <div class="application-info">
+                                            <h4>${customerName}</h4>
+                                            <div class="application-meta">
+                                                <span><i class="fas fa-calendar"></i> ${formatDate(app.applicationDate || app.createdAt)}</span>
+                                                <span><i class="fas fa-hashtag"></i> Loan #${app.loanId || app.id}</span>
+                                            </div>
+                                        </div>
+                                        <span class="status-badge ${(app.status || 'pending').toLowerCase().replace('_', '')}">${app.status || 'PENDING'}</span>
+                                    </div>
+                                    <div class="application-details">
+                                        <div class="detail-item">
+                                            <div class="detail-value">Rs. ${formatAmount(app.loanAmount || app.principalAmount)}</div>
+                                            <div class="detail-label">Loan Amount</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="detail-value">${loanType}</div>
+                                            <div class="detail-label">Loan Type</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="detail-value">${app.tenure || app.tenureMonths || 0} months</div>
+                                            <div class="detail-label">Tenure</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="detail-value">${app.interestRate || 0}%</div>
+                                            <div class="detail-label">Interest Rate</div>
                                         </div>
                                     </div>
-                                    <span class="status-badge ${app.status.toLowerCase()}">${app.status}</span>
-                                </div>
-                                <div class="application-details">
-                                    <div class="detail-item">
-                                        <div class="detail-value">Rs. ${app.loanAmount.toLocaleString('en-US')}</div>
-                                        <div class="detail-label">Loan Amount</div>
-                                    </div>
-                                    <div class="detail-item">
-                                        <div class="detail-value">${app.loanType}</div>
-                                        <div class="detail-label">Loan Type</div>
-                                    </div>
-                                    <div class="detail-item">
-                                        <div class="detail-value">${app.tenure} months</div>
-                                        <div class="detail-label">Tenure</div>
-                                    </div>
-                                    <div class="detail-item">
-                                        <div class="detail-value">${app.interestRate}%</div>
-                                        <div class="detail-label">Interest Rate</div>
-                                    </div>
-                                </div>
-                                <div class="application-actions">
-                                    <button class="action-btn view" onclick="viewApplication(${app.id})">
-                                        <i class="fas fa-eye"></i> View
-                                    </button>
-                                    ${app.status === 'PENDING' ? `
-                                        <button class="action-btn approve" onclick="approveApplication(${app.id})">
-                                            <i class="fas fa-check"></i> Approve
+                                    <div class="application-actions">
+                                        <button class="action-btn view" onclick="viewApplication(${app.loanId || app.id})">
+                                            <i class="fas fa-eye"></i> View
                                         </button>
-                                        <button class="action-btn reject" onclick="rejectApplication(${app.id})">
-                                            <i class="fas fa-times"></i> Reject
-                                        </button>
-                                    ` : ''}
+                                        ${(app.status === 'PENDING' || app.status === 'UNDER_REVIEW') ? `
+                                            <button class="action-btn approve" onclick="approveApplication(${app.loanId || app.id}, '${customerName.replace(/'/g, "\\'")}')">
+                                                <i class="fas fa-check"></i> Approve
+                                            </button>
+                                            <button class="action-btn reject" onclick="rejectApplication(${app.loanId || app.id}, '${customerName.replace(/'/g, "\\'")}')">
+                                                <i class="fas fa-times"></i> Reject
+                                            </button>
+                                        ` : ''}
+                                    </div>
                                 </div>
-                            </div>
-                        `).join('');
+                            `;
+                        }).join('');
                     } else {
                         applicationsElement.innerHTML = `
                             <div class="application-item">
                                 <div class="application-info" style="text-align: center; padding: 2rem;">
                                     <i class="fas fa-file-invoice-dollar" style="font-size: 3rem; color: var(--gray-400); margin-bottom: 1rem;"></i>
-                                    <h4>No applications found</h4>
-                                    <p style="color: var(--gray-500);">No loan applications match the current filter</p>
+                                    <h4>No pending applications</h4>
+                                    <p style="color: var(--gray-500);">All applications have been reviewed</p>
                                 </div>
                             </div>
                         `;
@@ -906,32 +948,76 @@
             }
         }
 
-        // Load recent activity
+        // Load recent activity (show APPROVED loans)
         async function loadRecentActivity() {
             const activityElement = document.getElementById('recentActivity');
             
             try {
-                const response = await fetch('/api/loan-manager/recent-activity', {
+                // Fetch all loans and filter for approved
+                const response = await fetch('/api/loan/applications', {
                     credentials: 'include'
                 });
 
                 if (response.ok) {
                     const activityData = await response.json();
                     if (activityData.success && activityData.data.length > 0) {
-                        activityElement.innerHTML = activityData.data.map(activity => `
-                            <div class="activity-item">
-                                <div class="activity-icon">
-                                    <i class="fas fa-${getActivityIcon(activity.type)}"></i>
+                        // Filter for APPROVED status
+                        const approvedLoans = activityData.data.filter(loan => 
+                            loan.status === 'APPROVED'
+                        ).slice(0, 10);
+                        
+                        if (approvedLoans.length > 0) {
+                            activityElement.innerHTML = approvedLoans.map(loan => {
+                                // Get customer name safely
+                                let customerName = 'Customer';
+                                if (loan.customerName) {
+                                    customerName = loan.customerName;
+                                } else if (loan.customer) {
+                                    const firstName = loan.customer.firstName || '';
+                                    const lastName = loan.customer.lastName || '';
+                                    if (firstName || lastName) {
+                                        customerName = `${firstName} ${lastName}`.trim();
+                                    }
+                                }
+                                
+                                // Get loan product name safely
+                                let loanProductName = 'Loan';
+                                if (loan.loanProduct && loan.loanProduct.productName) {
+                                    loanProductName = loan.loanProduct.productName;
+                                } else if (loan.loanProductName) {
+                                    loanProductName = loan.loanProductName;
+                                } else if (loan.loanType) {
+                                    loanProductName = loan.loanType;
+                                }
+                                
+                                return `
+                                    <div class="activity-item">
+                                        <div class="activity-icon" style="background: #ecfdf5; color: var(--success);">
+                                            <i class="fas fa-check-circle"></i>
+                                        </div>
+                                        <div class="activity-content">
+                                            <h4>Loan Approved - ${customerName}</h4>
+                                            <p>Rs. ${formatAmount(loan.loanAmount || loan.principalAmount)} - ${loanProductName}</p>
+                                        </div>
+                                        <div class="activity-time">
+                                            ${formatDate(loan.approvedDate || loan.updatedAt || loan.createdAt)}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('');
+                        } else {
+                            activityElement.innerHTML = `
+                                <div class="activity-item">
+                                    <div class="activity-icon">
+                                        <i class="fas fa-info-circle"></i>
+                                    </div>
+                                    <div class="activity-content">
+                                        <h4>No recent approvals</h4>
+                                        <p>No loans have been approved recently</p>
+                                    </div>
                                 </div>
-                                <div class="activity-content">
-                                    <h4>${activity.description}</h4>
-                                    <p>${activity.details || ''}</p>
-                                </div>
-                                <div class="activity-time">
-                                    ${new Date(activity.timestamp).toLocaleTimeString()}
-                                </div>
-                            </div>
-                        `).join('');
+                            `;
+                        }
                     } else {
                         activityElement.innerHTML = `
                             <div class="activity-item">
@@ -939,12 +1025,14 @@
                                     <i class="fas fa-info-circle"></i>
                                 </div>
                                 <div class="activity-content">
-                                    <h4>No recent activity</h4>
-                                    <p>Start reviewing loan applications</p>
+                                    <h4>No recent approvals</h4>
+                                    <p>No loans have been approved recently</p>
                                 </div>
                             </div>
                         `;
                     }
+                } else {
+                    throw new Error('Failed to fetch approved loans');
                 }
             } catch (error) {
                 console.error('Failed to load recent activity:', error);
@@ -988,23 +1076,96 @@
             loadApplications();
         }
 
-        // Application action functions (placeholders)
-        function viewApplication(applicationId) {
-            alert(`View application ${applicationId} functionality would be implemented here`);
+        // Utility function to format amount
+        function formatAmount(amount) {
+            if (!amount) return '0.00';
+            return parseFloat(amount).toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
         }
 
-        function approveApplication(applicationId) {
-            if (confirm('Are you sure you want to approve this loan application?')) {
-                alert(`Approve application ${applicationId} functionality would be implemented here`);
-                loadApplications(); // Refresh the list
+        // Utility function to format date
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            try {
+                const date = new Date(dateString);
+                const now = new Date();
+                const diff = now - date;
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                
+                if (days === 0) return 'Today';
+                if (days === 1) return 'Yesterday';
+                if (days < 7) return `${days} days ago`;
+                
+                return date.toLocaleDateString('en-GB');
+            } catch (e) {
+                return 'N/A';
             }
         }
 
-        function rejectApplication(applicationId) {
-            const reason = prompt('Please enter reason for rejection:');
-            if (reason) {
-                alert(`Reject application ${applicationId} with reason: ${reason}`);
-                loadApplications(); // Refresh the list
+        // Application action functions
+        function viewApplication(loanId) {
+            window.location.href = `/staff/loan-manager/applications/${loanId}`;
+        }
+
+        async function approveApplication(loanId, customerName) {
+            if (!confirm(`Are you sure you want to approve the loan application for ${customerName}?`)) {
+                return;
+            }
+
+            try {
+                // Backend expects 'comments' as query parameter, not JSON body
+                const comments = encodeURIComponent('Approved from dashboard');
+                const response = await fetch(`/api/loan/applications/${loanId}/approve?comments=${comments}`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Loan application approved successfully!');
+                    // Add a small delay to ensure backend transaction is committed
+                    setTimeout(() => {
+                        loadDashboardData(); // Refresh all data
+                    }, 500);
+                } else {
+                    alert(`Failed to approve application: ${result.message || result.errorDetails || 'Unknown error'}`);
+                }
+            } catch (error) {
+                console.error('Error approving loan:', error);
+                alert(`Error: Failed to approve application: ${error.message || 'An unexpected error occurred'}`);
+            }
+        }
+
+        async function rejectApplication(loanId, customerName) {
+            const reason = prompt(`Please enter reason for rejecting ${customerName}'s application:`);
+            if (!reason || reason.trim() === '') {
+                return;
+            }
+
+            try {
+                // Send rejection reason as query parameter
+                const response = await fetch(`/api/loan/applications/${loanId}/reject?rejectionReason=${encodeURIComponent(reason)}`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Loan application rejected successfully');
+                    // Add a small delay to ensure backend transaction is committed
+                    setTimeout(() => {
+                        loadDashboardData(); // Refresh all data
+                    }, 500);
+                } else {
+                    alert(`Failed to reject application: ${result.message || result.errorDetails || 'Unknown error'}`);
+                }
+            } catch (error) {
+                console.error('Error rejecting loan:', error);
+                alert(`Error: Failed to reject application: ${error.message || 'An unexpected error occurred'}`);
             }
         }
 
@@ -1032,8 +1193,8 @@
             }
         }
 
-        // Auto-refresh dashboard every 5 minutes
-        setInterval(loadDashboardData, 5 * 60 * 1000);
+        // Auto-refresh dashboard every 30 seconds for more real-time updates
+        setInterval(loadDashboardData, 30 * 1000);
     </script>
 </body>
 </html>

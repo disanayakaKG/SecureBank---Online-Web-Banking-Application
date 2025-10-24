@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KYC Document Approvals - Sri Lanka Banking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #570000;
+            --secondary: #8e7171;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #dc2626;
+            --white: #ffffff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+            --radius-lg: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--gray-50);
+            color: var(--gray-800);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary), #7a0000);
+            color: var(--white);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary);
+        }
+
+        .stat-card h3 {
+            font-size: 0.875rem;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        .tab {
+            background: none;
+            border: none;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--gray-600);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab:hover {
+            color: var(--primary);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab .badge {
+            background: var(--gray-200);
+            color: var(--gray-700);
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            margin-left: 0.5rem;
+        }
+
+        .tab.active .badge {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .content-area {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 2rem;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .documents-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .documents-table th,
+        .documents-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .documents-table th {
+            background: var(--gray-50);
+            font-weight: 600;
+            color: var(--gray-700);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+        }
+
+        .documents-table tbody tr:hover {
+            background-color: var(--gray-50);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-badge.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.verified {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: #7a0000;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .btn-secondary {
+            background: var(--gray-200);
+            color: var(--gray-700);
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            max-width: 900px;
+            max-height: 90vh;
+            width: 90%;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+            color: var(--gray-900);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray-400);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .document-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .detail-value {
+            font-size: 1rem;
+            color: var(--gray-900);
+            font-weight: 500;
+        }
+
+        .document-preview {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: var(--gray-50);
+            border-radius: var(--radius);
+            border: 2px dashed var(--gray-300);
+        }
+
+        .doc-preview-placeholder {
+            text-align: center;
+            padding: 3rem;
+            color: var(--gray-500);
+        }
+
+        .spinner {
+            border: 3px solid var(--gray-200);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .modal-actions {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        .rejection-form {
+            display: none;
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: var(--gray-50);
+            border-radius: var(--radius);
+            border-left: 4px solid var(--danger);
+        }
+
+        .rejection-form.active {
+            display: block;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius);
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--gray-500);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .loading-spinner {
+            border: 4px solid var(--gray-200);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <h1><i class="fas fa-file-signature"></i> KYC Document Approvals</h1>
+            <p>Review and verify customer identity documents</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Pending Review</h3>
+                <div class="value" id="pendingCount">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Verified</h3>
+                <div class="value" id="verifiedCount">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Rejected</h3>
+                <div class="value" id="rejectedCount">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total</h3>
+                <div class="value" id="totalCount">0</div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('pending')">
+                Pending <span class="badge" id="badgePending">0</span>
+            </button>
+            <button class="tab" onclick="switchTab('verified')">
+                Verified <span class="badge" id="badgeVerified">0</span>
+            </button>
+            <button class="tab" onclick="switchTab('rejected')">
+                Rejected <span class="badge" id="badgeRejected">0</span>
+            </button>
+        </div>
+
+        <div class="content-area">
+            <div id="tab-pending" class="tab-content active">
+                <div class="loading" id="loadingPending">
+                    <div class="loading-spinner"></div>
+                    <p>Loading...</p>
+                </div>
+                <div id="contentPending" style="display: none;">
+                    <table class="documents-table">
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Document Type</th>
+                                <th>Uploaded</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablePending"></tbody>
+                    </table>
+                </div>
+                <div id="emptyPending" class="empty-state" style="display: none;">
+                    <p>No pending documents</p>
+                </div>
+            </div>
+
+            <div id="tab-verified" class="tab-content">
+                <div class="loading" id="loadingVerified">
+                    <div class="loading-spinner"></div>
+                    <p>Loading...</p>
+                </div>
+                <div id="contentVerified" style="display: none;">
+                    <table class="documents-table">
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Document Type</th>
+                                <th>Verified Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableVerified"></tbody>
+                    </table>
+                </div>
+                <div id="emptyVerified" class="empty-state" style="display: none;">
+                    <p>No verified documents</p>
+                </div>
+            </div>
+
+            <div id="tab-rejected" class="tab-content">
+                <div class="loading" id="loadingRejected">
+                    <div class="loading-spinner"></div>
+                    <p>Loading...</p>
+                </div>
+                <div id="contentRejected" style="display: none;">
+                    <table class="documents-table">
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Document Type</th>
+                                <th>Rejected Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableRejected"></tbody>
+                    </table>
+                </div>
+                <div id="emptyRejected" class="empty-state" style="display: none;">
+                    <p>No rejected documents</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="documentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Document Details</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="document-details" id="documentDetails"></div>
+                <div class="document-preview">
+                    <h3>Document Preview</h3>
+                    <div id="documentPreview"></div>
+                </div>
+                <div id="rejectionForm" class="rejection-form">
+                    <h4>Rejection Reason</h4>
+                    <div class="form-group">
+                        <textarea id="rejectionReason" rows="4" placeholder="Enter reason..."></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+                <button id="btnReject" class="btn btn-danger" onclick="showRejectionForm()">Reject</button>
+                <button id="btnConfirmReject" class="btn btn-danger" onclick="confirmReject()" style="display: none;">Confirm Rejection</button>
+                <button id="btnApprove" class="btn btn-success" onclick="approveDocument()">Approve</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentDocumentId = null;
+        let allDocuments = {pending: [], verified: [], rejected: []};
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDocuments('PENDING', 'pending');
+            loadDocuments('VERIFIED', 'verified');
+            loadDocuments('REJECTED', 'rejected');
+        });
+
+        async function loadDocuments(status, tabName) {
+            const loadingEl = document.getElementById('loading' + capitalize(tabName));
+            const contentEl = document.getElementById('content' + capitalize(tabName));
+            const emptyEl = document.getElementById('empty' + capitalize(tabName));
+            const tableBody = document.getElementById('table' + capitalize(tabName));
+
+            try {
+                const response = await fetch('/api/manager/kyc/documents?status=' + status);
+                const result = await response.json();
+
+                if (result.success && result.data && result.data.length > 0) {
+                    allDocuments[tabName] = result.data;
+                    tableBody.innerHTML = result.data.map(doc => createTableRow(doc, tabName)).join('');
+                    loadingEl.style.display = 'none';
+                    contentEl.style.display = 'block';
+                    document.getElementById('badge' + capitalize(tabName)).textContent = result.data.length;
+                } else {
+                    loadingEl.style.display = 'none';
+                    emptyEl.style.display = 'block';
+                    document.getElementById('badge' + capitalize(tabName)).textContent = '0';
+                }
+                updateStats();
+            } catch (error) {
+                console.error('Error loading documents:', error);
+                loadingEl.style.display = 'none';
+                emptyEl.style.display = 'block';
+            }
+        }
+
+        function createTableRow(doc, tabName) {
+            return '<tr><td><strong>' + doc.userName + '</strong><br><small>' + doc.userEmail + '</small></td>' +
+                   '<td>' + formatDocumentType(doc.documentType) + '</td>' +
+                   '<td>' + formatDate(doc.uploadedAt || doc.verifiedAt || doc.rejectedAt) + '</td>' +
+                   '<td><button class="btn btn-primary btn-sm" onclick="viewDocument(' + doc.documentId + ',\'' + tabName + '\')">View</button></td></tr>';
+        }
+
+        async function viewDocument(documentId, tabName) {
+            currentDocumentId = documentId;
+            const doc = allDocuments[tabName].find(d => d.documentId === documentId);
+            
+            if (!doc) return;
+
+            document.getElementById('documentDetails').innerHTML =
+                '<div class="detail-item"><span class="detail-label">Customer</span><span class="detail-value">' + doc.userName + '</span></div>' +
+                '<div class="detail-item"><span class="detail-label">Email</span><span class="detail-value">' + doc.userEmail + '</span></div>' +
+                '<div class="detail-item"><span class="detail-label">Document Type</span><span class="detail-value">' + formatDocumentType(doc.documentType) + '</span></div>' +
+                '<div class="detail-item"><span class="detail-label">Status</span><span class="detail-value"><span class="status-badge ' + doc.status.toLowerCase() + '">' + doc.status + '</span></span></div>';
+
+            if (doc.status === 'PENDING') {
+                document.getElementById('btnApprove').style.display = 'inline-flex';
+                document.getElementById('btnReject').style.display = 'inline-flex';
+            } else {
+                document.getElementById('btnApprove').style.display = 'none';
+                document.getElementById('btnReject').style.display = 'none';
+            }
+
+            loadDocumentPreview(documentId);
+            document.getElementById('documentModal').classList.add('active');
+        }
+
+        async function loadDocumentPreview(documentId) {
+            const previewContainer = document.getElementById('documentPreview');
+            previewContainer.innerHTML = '<div class="doc-preview-placeholder"><div class="spinner"></div><p>Loading...</p></div>';
+
+            try {
+                const response = await fetch('/api/manager/kyc/documents/' + documentId + '/view');
+                if (!response.ok) throw new Error('Failed to load document');
+
+                const contentType = response.headers.get('Content-Type');
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+
+                if (contentType && contentType.startsWith('image/')) {
+                    previewContainer.innerHTML = '<img src="' + url + '" alt="Document" style="max-width: 100%; max-height: 600px; border-radius: 8px; display: block; margin: 0 auto;">';
+                } else if (contentType && contentType.includes('pdf')) {
+                    previewContainer.innerHTML = '<iframe src="' + url + '" style="width: 100%; height: 600px; border: none; border-radius: 8px;"></iframe>';
+                } else {
+                    previewContainer.innerHTML = '<div class="doc-preview-placeholder"><p>Preview not available</p><a href="' + url + '" download class="btn btn-primary">Download</a></div>';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                previewContainer.innerHTML = '<div class="doc-preview-placeholder"><p>Failed to load preview</p></div>';
+            }
+        }
+
+        async function approveDocument() {
+            if (!currentDocumentId || !confirm('Approve this document?')) return;
+
+            try {
+                const response = await fetch('/api/manager/kyc/documents/' + currentDocumentId + '/approve', {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'}
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert('Document approved!');
+                    closeModal();
+                    location.reload();
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        function showRejectionForm() {
+            document.getElementById('rejectionForm').classList.add('active');
+            document.getElementById('btnReject').style.display = 'none';
+            document.getElementById('btnConfirmReject').style.display = 'inline-flex';
+            document.getElementById('btnApprove').style.display = 'none';
+        }
+
+        async function confirmReject() {
+            const reason = document.getElementById('rejectionReason').value.trim();
+            if (!reason) return alert('Please provide a reason');
+
+            try {
+                const response = await fetch('/api/manager/kyc/documents/' + currentDocumentId + '/reject', {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({rejectionReason: reason})
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert('Document rejected!');
+                    closeModal();
+                    location.reload();
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('documentModal').classList.remove('active');
+            document.getElementById('rejectionForm').classList.remove('active');
+            document.getElementById('rejectionReason').value = '';
+            document.getElementById('btnReject').style.display = 'inline-flex';
+            document.getElementById('btnConfirmReject').style.display = 'none';
+            currentDocumentId = null;
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('tab-' + tabName).classList.add('active');
+        }
+
+        function updateStats() {
+            document.getElementById('pendingCount').textContent = allDocuments.pending.length;
+            document.getElementById('verifiedCount').textContent = allDocuments.verified.length;
+            document.getElementById('rejectedCount').textContent = allDocuments.rejected.length;
+            document.getElementById('totalCount').textContent = allDocuments.pending.length + allDocuments.verified.length + allDocuments.rejected.length;
+        }
+
+        function capitalize(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        function formatDocumentType(type) {
+            return type.replace(/_/g, ' ');
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            return new Date(dateString).toLocaleString();
+        }
+    </script>
+</body>
+</html>

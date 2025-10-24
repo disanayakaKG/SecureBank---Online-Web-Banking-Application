@@ -46,6 +46,9 @@ public class CustomerSettingsServiceImpl implements CustomerSettingsService {
     @Transactional(readOnly = true)
     public CustomerSettingsResponse getCustomerSettings(Long userId) {
         CustomerSettings settings = getCustomerSettingsEntity(userId);
+        log.info("Getting settings for user {}: Daily={}, PerTrans={}, Monthly={}, Status={}", 
+            userId, settings.getDailyTransactionLimit(), settings.getPerTransactionLimit(), 
+            settings.getMonthlyTransactionLimit(), settings.getRequestStatus());
         return mapToResponse(settings);
     }
     
@@ -98,6 +101,9 @@ public class CustomerSettingsServiceImpl implements CustomerSettingsService {
             throw new InvalidTransactionException("Only pending requests can be approved");
         }
         
+        log.info("Before approval - Settings ID: {}, Daily Limit: {}, Requested Daily: {}", 
+            settingsId, settings.getDailyTransactionLimit(), settings.getRequestedDailyLimit());
+        
         // Set approval details first
         settings.setApprovedBy(manager.getUserId());
         settings.setApprovalDate(LocalDateTime.now());
@@ -107,10 +113,13 @@ public class CustomerSettingsServiceImpl implements CustomerSettingsService {
         // Apply the approved limits (this must be done after setting status to APPROVED)
         settings.applyApprovedLimits();
         
+        log.info("After applyApprovedLimits - Daily Limit: {}, Per Trans: {}, Monthly: {}", 
+            settings.getDailyTransactionLimit(), settings.getPerTransactionLimit(), settings.getMonthlyTransactionLimit());
+        
         CustomerSettings savedSettings = customerSettingsRepository.save(settings);
         
-        log.info("Limit update approved by manager: {} for settings ID: {}", 
-            manager.getUserId(), settingsId);
+        log.info("After save - Daily Limit: {}, Per Trans: {}, Monthly: {}", 
+            savedSettings.getDailyTransactionLimit(), savedSettings.getPerTransactionLimit(), savedSettings.getMonthlyTransactionLimit());
         
         return mapToResponse(savedSettings);
     }
@@ -286,9 +295,12 @@ public class CustomerSettingsServiceImpl implements CustomerSettingsService {
         BigDecimal currentMonthly = current.getMonthlyTransactionLimit() != null ? 
             current.getMonthlyTransactionLimit() : DEFAULT_MONTHLY_LIMIT;
         
+        log.info("Validating limit increase - Current daily: {}, Requested daily: {}", 
+            currentDaily, request.getRequestedDailyLimit());
+        
         if (request.getRequestedDailyLimit() != null && 
             request.getRequestedDailyLimit().compareTo(currentDaily) <= 0) {
-            throw new InvalidTransactionException("Requested daily limit must be higher than current limit");
+            throw new InvalidTransactionException("Requested daily limit must be higher than current limit of " + currentDaily);
         }
         
         if (request.getRequestedPerTransactionLimit() != null && 
@@ -314,6 +326,10 @@ public class CustomerSettingsServiceImpl implements CustomerSettingsService {
                 approvedByName = approver.getFirstName() + " " + approver.getLastName();
             }
         }
+        
+        log.info("Mapping response for user {}: dailyLimit={}, perTransLimit={}, monthlyLimit={}", 
+            user.getUserId(), settings.getDailyTransactionLimit(), 
+            settings.getPerTransactionLimit(), settings.getMonthlyTransactionLimit());
         
         return CustomerSettingsResponse.builder()
             .settingsId(settings.getSettingsId())

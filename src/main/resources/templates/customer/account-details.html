@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Details - Sri Lanka Banking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #0f3460; --secondary: #1e5f8c; --accent: #4a90e2; --accent-light: #5ca9fb; --success: #10b981; --warning: #f59e0b; --danger: #ef4444; --white: #ffffff; --gray-50: #f9fafb; --gray-100: #f3f4f6; --gray-600: #4b5563; --gray-800: #1f2937; --border: #e2e8f0; --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1); --radius: 8px; --radius-lg: 12px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-image: linear-gradient(135deg, rgba(15, 52, 96, 0.95) 0%, rgba(10, 37, 64, 0.92) 50%, rgba(22, 33, 62, 0.95) 100%), url('/images/banking/Background.jpg'); background-size: cover; background-position: center; background-attachment: fixed; background-repeat: no-repeat; color: var(--gray-800); line-height: 1.6; min-height: 100vh; }
+        .header { background: linear-gradient(135deg, #0f3460 0%, #1e5f8c 50%, #4a90e2 100%); color: var(--white); padding: 1rem 0; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
+        .header-content { max-width: 1200px; margin: 0 auto; padding: 0 1rem; display: flex; justify-content: space-between; align-items: center; }
+        .logo { display: flex; align-items: center; gap: 0.75rem; font-size: 1.5rem; font-weight: 700; }
+        .logout-btn { background: rgba(255, 255, 255, 0.2); color: var(--white); border: none; padding: 0.5rem 1rem; border-radius: var(--radius); cursor: pointer; }
+        .breadcrumb { max-width: 1200px; margin: 0 auto; padding: 1rem; display: flex; gap: 0.5rem; color: rgba(255, 255, 255, 0.8); }
+        .breadcrumb a { color: rgba(255, 255, 255, 0.9); text-decoration: none; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; }
+        .card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-radius: var(--radius-lg); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.2); padding: 2rem; margin-bottom: 1.5rem; }
+        .account-header { background: linear-gradient(135deg, #0f3460 0%, #1e5f8c 50%, #4a90e2 100%); color: var(--white); padding: 2rem; border-radius: var(--radius-lg); margin-bottom: 2rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); }
+        .account-balance { font-size: 2.5rem; font-weight: 700; margin: 1rem 0; }
+        .account-number { background: rgba(255, 255, 255, 0.2); padding: 0.75rem 1rem; border-radius: var(--radius); font-family: monospace; display: inline-block; }
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+        .info-item { padding: 1rem; background: rgba(249, 250, 251, 0.6); border-radius: var(--radius); border: 1px solid rgba(255, 255, 255, 0.3); }
+        .info-label { font-size: 0.875rem; color: var(--gray-600); margin-bottom: 0.25rem; }
+        .info-value { font-size: 1.125rem; font-weight: 600; color: var(--gray-800); }
+        .section-title { font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .transaction-item { display: flex; justify-content: space-between; padding: 1rem; border-bottom: 1px solid var(--border); }
+        .transaction-item:hover { background: rgba(249, 250, 251, 0.4); }
+        .btn { padding: 0.75rem 1.5rem; border-radius: var(--radius); font-weight: 600; cursor: pointer; text-decoration: none; border: none; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.3s ease; }
+        .btn-primary { background: linear-gradient(135deg, #0f3460 0%, #1e5f8c 50%, #4a90e2 100%); color: var(--white); }
+        .btn-primary:hover { background: linear-gradient(135deg, #0a2540 0%, #16213e 50%, #1e5f8c 100%); transform: translateY(-2px); box-shadow: 0 10px 25px rgba(15, 52, 96, 0.3); }
+        .btn-group { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo"><i class="fas fa-university"></i><span>Sri Lanka Banking</span></div>
+            <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </header>
+
+    <nav class="breadcrumb">
+        <a href="/customer/dashboard"><i class="fas fa-home"></i> Dashboard</a>
+        <i class="fas fa-chevron-right"></i>
+        <a href="/customer/accounts">Accounts</a>
+        <i class="fas fa-chevron-right"></i>
+        <span>Account Details</span>
+    </nav>
+
+    <div class="container">
+        <div class="account-header" id="accountHeader">
+            <div id="accountTypeLabel">Loading...</div>
+            <div class="account-balance" id="accountBalance">Rs. 0.00</div>
+            <div class="account-number" id="accountNumber">Account: ...</div>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title"><i class="fas fa-info-circle"></i>Account Information</h2>
+            <div class="info-grid" id="accountInfo">
+                <div class="info-item"><div class="info-label">Account Type</div><div class="info-value" id="accType">-</div></div>
+                <div class="info-item"><div class="info-label">Status</div><div class="info-value" id="accStatus">-</div></div>
+                <div class="info-item"><div class="info-label">Available Balance</div><div class="info-value" id="accBalance">-</div></div>
+                <div class="info-item"><div class="info-label">Currency</div><div class="info-value">LKR</div></div>
+            </div>
+            <div class="btn-group">
+                <a href="/customer/transfer" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Transfer Money</a>
+                <a href="/customer/transaction-history" class="btn btn-primary"><i class="fas fa-receipt"></i> View Transactions</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title"><i class="fas fa-receipt"></i>Recent Transactions</h2>
+            <div id="transactionsList">Loading transactions...</div>
+        </div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const accountId = urlParams.get('id');
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (accountId) { loadAccountDetails(); } else { alert('No account selected'); window.location.href = '/customer/accounts'; }
+        });
+
+        async function loadAccountDetails() {
+            try {
+                const response = await fetch(`/api/customer/accounts/${accountId}`, { credentials: 'include' });
+                const result = await response.json();
+                if (result.success) {
+                    const acc = result.data;
+                    document.getElementById('accountTypeLabel').textContent = `${acc.accountType || 'SAVINGS'} Account`;
+                    document.getElementById('accountBalance').textContent = `Rs. ${parseFloat(acc.balance || 0).toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+                    document.getElementById('accountNumber').textContent = `Account: ${acc.accountNumber}`;
+                    document.getElementById('accType').textContent = acc.accountType || 'SAVINGS';
+                    document.getElementById('accStatus').textContent = acc.accountStatus || 'ACTIVE';
+                    document.getElementById('accBalance').textContent = `Rs. ${parseFloat(acc.balance || 0).toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+                    loadTransactions();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        async function loadTransactions() {
+            try {
+                const response = await fetch(`/api/customer/transactions?accountId=${accountId}&page=0&size=10`, { credentials: 'include' });
+                const result = await response.json();
+                if (result.success && result.data.content.length > 0) {
+                    document.getElementById('transactionsList').innerHTML = result.data.content.map(tx => `
+                        <div class="transaction-item">
+                            <div><strong>${tx.description || tx.transactionType}</strong><br><small>${new Date(tx.transactionDate || tx.createdAt).toLocaleDateString()}</small></div>
+                            <div style="font-weight: 700; color: ${tx.amount > 0 ? 'var(--success)' : 'var(--danger)'};">${tx.amount > 0 ? '+' : ''}Rs. ${Math.abs(tx.amount).toLocaleString()}</div>
+                        </div>
+                    `).join('');
+                } else {
+                    document.getElementById('transactionsList').innerHTML = '<p>No recent transactions</p>';
+                }
+            } catch (error) {
+                document.getElementById('transactionsList').innerHTML = '<p>Error loading transactions</p>';
+            }
+        }
+
+        async function logout() { await fetch('/api/auth/logout', { method: 'POST' }); window.location.href = '/login'; }
+    </script>
+</body>
+</html>

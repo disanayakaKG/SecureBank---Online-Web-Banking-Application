@@ -59,16 +59,8 @@ public class DashboardController {
         return "staff/support/dashboard";
     }
     
-    /**
-     * IT Administrator Dashboard - System Administration
-     * GET /staff/it/dashboard
-     */
-    @GetMapping("/staff/it/dashboard")
-    public String itAdminDashboard(Model model) {
-        model.addAttribute("pageTitle", "IT Administration - System Portal");
-        model.addAttribute("userRole", "IT_PERSONNEL");
-        return "staff/it/dashboard";
-    }
+    // Note: IT Administrator Dashboard is now in StaffWebController
+    // to keep all IT admin mappings together
     
     // ===================== STAFF MANAGEMENT PAGES =====================
     

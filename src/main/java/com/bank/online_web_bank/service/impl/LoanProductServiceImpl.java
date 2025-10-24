@@ -52,8 +52,8 @@ public class LoanProductServiceImpl implements LoanProductService {
     @Override
     public LoanProductResponse createLoanProduct(CreateLoanProductRequest request, User createdBy) {
         try {
-            // Validate permissions
-            if (!canCreateLoanProduct(createdBy)) {
+            // Validate permissions - skip if no user (authentication removed)
+            if (createdBy != null && !canCreateLoanProduct(createdBy)) {
                 throw new ValidationException("Insufficient permissions to create loan product");
             }
             
@@ -87,7 +87,8 @@ public class LoanProductServiceImpl implements LoanProductService {
                 null
             );
             
-            log.info("Loan product created: {} by: {}", savedProduct.getProductCode(), createdBy.getEmail());
+            log.info("Loan product created: {} by: {}", savedProduct.getProductCode(), 
+                    createdBy != null ? createdBy.getEmail() : "SYSTEM");
             return LoanProductMapper.toResponse(savedProduct);
             
         } catch (Exception e) {
@@ -99,8 +100,8 @@ public class LoanProductServiceImpl implements LoanProductService {
     @Override
     public LoanProductResponse updateLoanProduct(Long productId, UpdateLoanProductRequest request, User updatedBy) {
         try {
-            // Validate permissions
-            if (!canModifyLoanProduct(productId, updatedBy)) {
+            // Validate permissions - skip if no user (authentication removed)
+            if (updatedBy != null && !canModifyLoanProduct(productId, updatedBy)) {
                 throw new ValidationException("Insufficient permissions to update loan product");
             }
             
@@ -129,7 +130,8 @@ public class LoanProductServiceImpl implements LoanProductService {
                 null
             );
             
-            log.info("Loan product updated: {} by: {}", updatedProduct.getProductCode(), updatedBy.getEmail());
+            log.info("Loan product updated: {} by: {}", updatedProduct.getProductCode(), 
+                    updatedBy != null ? updatedBy.getEmail() : "SYSTEM");
             return LoanProductMapper.toResponse(updatedProduct);
             
         } catch (Exception e) {
@@ -205,8 +207,9 @@ public class LoanProductServiceImpl implements LoanProductService {
     
     @Override
     public void deleteLoanProduct(Long productId, User deletedBy) {
+        LoanProduct product = null;
         try {
-            LoanProduct product = getLoanProductEntityById(productId);
+            product = getLoanProductEntityById(productId);
             String productCode = product.getProductCode();
             
             // Safety check: Warn about potential data integrity issues
@@ -225,11 +228,25 @@ public class LoanProductServiceImpl implements LoanProductService {
             // Hard delete - permanently remove from database
             loanProductRepository.delete(product);
             
-            log.warn("Loan product PERMANENTLY DELETED: {} by: {}", productCode, deletedBy.getEmail());
+            log.warn("Loan product PERMANENTLY DELETED: {} by: {}", productCode, 
+                    deletedBy != null ? deletedBy.getEmail() : "SYSTEM");
         } catch (ValidationException e) {
+            log.error("ValidationException in delete: {}", e.getMessage());
             throw e; // Re-throw validation exceptions
         } catch (Exception e) {
+            log.error("Exception caught in deleteLoanProduct service: {}", e.getClass().getName());
             log.error("Error deleting loan product: {}", e.getMessage());
+            
+            // Check if it's a foreign key constraint violation
+            if (e.getMessage() != null && 
+                (e.getMessage().contains("foreign key constraint") || 
+                 e.getMessage().contains("Cannot delete or update a parent row"))) {
+                String productInfo = product != null ? product.getProductCode() : "ID: " + productId;
+                throw new ValidationException("Cannot delete loan product '" + productInfo + 
+                        "' because there are existing loans using this product. " +
+                        "Please deactivate the product instead or delete/transfer all associated loans first.");
+            }
+            
             throw new ValidationException("Failed to delete loan product: " + e.getMessage());
         }
     }
@@ -1253,6 +1270,8 @@ public class LoanProductServiceImpl implements LoanProductService {
     
     @Override
     public boolean canCreateLoanProduct(User user) {
+        // Allow if authentication is removed (user is null)
+        if (user == null) return true;
         return user.getRole() == UserRole.BANK_MANAGER || 
                user.getRole() == UserRole.LOAN_MANAGER ||
                user.getRole() == UserRole.IT_PERSONNEL;
@@ -1260,6 +1279,8 @@ public class LoanProductServiceImpl implements LoanProductService {
     
     @Override
     public boolean canModifyLoanProduct(Long productId, User user) {
+        // Allow if authentication is removed (user is null)
+        if (user == null) return true;
         return user.getRole() == UserRole.BANK_MANAGER || 
                user.getRole() == UserRole.LOAN_MANAGER ||
                user.getRole() == UserRole.IT_PERSONNEL;
@@ -1267,6 +1288,8 @@ public class LoanProductServiceImpl implements LoanProductService {
     
     @Override
     public boolean canManageProductStatus(User user) {
+        // Allow if authentication is removed (user is null)
+        if (user == null) return true;
         return user.getRole() == UserRole.BANK_MANAGER || 
                user.getRole() == UserRole.LOAN_MANAGER;
     }

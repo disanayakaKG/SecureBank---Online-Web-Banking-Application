@@ -10,6 +10,7 @@ import com.bank.online_web_bank.entity.User;
 import com.bank.online_web_bank.enums.UserRole;
 import com.bank.online_web_bank.service.AuthService;
 import com.bank.online_web_bank.service.UserService;
+import com.bank.online_web_bank.service.OtpService;
 
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -39,6 +40,9 @@ public class AuthApiController {
     
     @Autowired
     private UserService userService;
+    
+    @Autowired
+    private OtpService otpService;
     
     // ========== PUBLIC AUTHENTICATION ENDPOINTS ==========
     
@@ -160,7 +164,7 @@ public class AuthApiController {
     }
     
     /**
-     * Customer Login API (Legacy support)
+     * Customer Login API (Legacy support) - WITH 2FA OTP
      * POST /api/auth/customer/login
      */
     @PostMapping("/customer/login")
@@ -180,7 +184,7 @@ public class AuthApiController {
             loginReq.setIpAddress(getClientIpAddress(httpRequest));
             loginReq.setUserAgent(httpRequest.getHeader("User-Agent"));
             
-            // Authenticate using AuthService
+            // Authenticate using AuthService (only verify credentials, don't complete login yet)
             LoginResponse loginResponse = authService.authenticateUser(loginReq);
             
             // Only allow customer login through this endpoint
@@ -189,6 +193,64 @@ public class AuthApiController {
                 response.put("message", "This endpoint is for customer login only");
                 return ResponseEntity.badRequest().body(response);
             }
+            
+            // Generate and send OTP for customers
+            String ipAddress = getClientIpAddress(httpRequest);
+            String userAgent = httpRequest.getHeader("User-Agent");
+            otpService.generateAndSendOtp(email, ipAddress, userAgent);
+            
+            response.put("success", true);
+            response.put("requiresOtp", true);
+            response.put("message", "OTP sent to your registered email. Please verify to continue.");
+            response.put("email", email);
+            return ResponseEntity.ok(response);
+            
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", "Login failed: " + e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
+    
+    /**
+     * Verify OTP and complete customer login
+     * POST /api/auth/customer/verify-otp
+     */
+    @PostMapping("/customer/verify-otp")
+    public ResponseEntity<Map<String, Object>> verifyCustomerOtp(
+            @RequestBody Map<String, String> request,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        Map<String, Object> response = new HashMap<>();
+        
+        try {
+            String email = request.get("email");
+            String otpCode = request.get("otpCode");
+            String password = request.get("password");
+            
+            // Verify OTP
+            boolean otpValid = otpService.verifyOtp(email, otpCode);
+            
+            if (!otpValid) {
+                response.put("success", false);
+                response.put("message", "Invalid or expired OTP. Please try again.");
+                return ResponseEntity.badRequest().body(response);
+            }
+            
+            // OTP verified, now complete the login
+            LoginRequest loginReq = new LoginRequest();
+            loginReq.setEmail(email);
+            loginReq.setPassword(password);
+            loginReq.setIpAddress(getClientIpAddress(httpRequest));
+            loginReq.setUserAgent(httpRequest.getHeader("User-Agent"));
+            
+            LoginResponse loginResponse = authService.authenticateUser(loginReq);
+            
+            // Store user info in session
+            session.setAttribute("userId", loginResponse.getUserId());
+            session.setAttribute("userRole", loginResponse.getRole());
+            session.setAttribute("userEmail", loginResponse.getEmail());
+            session.setMaxInactiveInterval(3600); // 1 hour
             
             response.put("success", true);
             response.put("message", "Login successful");
@@ -200,8 +262,36 @@ public class AuthApiController {
             
         } catch (Exception e) {
             response.put("success", false);
-            response.put("message", "Login failed: " + e.getMessage());
-            return ResponseEntity.internalServerError().body(response);
+            response.put("message", "Verification failed: " + e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
+    
+    /**
+     * Resend OTP for customer login
+     * POST /api/auth/customer/resend-otp
+     */
+    @PostMapping("/customer/resend-otp")
+    public ResponseEntity<Map<String, Object>> resendOtp(
+            @RequestBody Map<String, String> request,
+            HttpServletRequest httpRequest) {
+        Map<String, Object> response = new HashMap<>();
+        
+        try {
+            String email = request.get("email");
+            String ipAddress = getClientIpAddress(httpRequest);
+            String userAgent = httpRequest.getHeader("User-Agent");
+            
+            otpService.generateAndSendOtp(email, ipAddress, userAgent);
+            
+            response.put("success", true);
+            response.put("message", "OTP resent successfully to your email");
+            return ResponseEntity.ok(response);
+            
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", "Failed to resend OTP: " + e.getMessage());
+            return ResponseEntity.badRequest().body(response);
         }
     }
     

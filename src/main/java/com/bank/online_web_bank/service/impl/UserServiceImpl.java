@@ -12,6 +12,7 @@ import com.bank.online_web_bank.exception.custom.ValidationException;
 import com.bank.online_web_bank.mapper.UserMapper;
 import com.bank.online_web_bank.repository.UserRepository;
 import com.bank.online_web_bank.service.UserService;
+import com.bank.online_web_bank.service.StaffNotificationService;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -34,6 +35,9 @@ public class UserServiceImpl implements UserService {
     
     @Autowired
     private PasswordEncoder passwordEncoder;
+    
+    @Autowired
+    private StaffNotificationService staffNotificationService;
     
     // ========== USER REGISTRATION & CREATION ==========
     
@@ -88,10 +92,27 @@ public class UserServiceImpl implements UserService {
             throw new ValidationException("NIC/Passport already registered");
         }
         
+        // Store the plain password before encoding (for email notification)
+        String plainPassword = request.getPassword();
+        
         // Create and save staff user
         String encodedPassword = passwordEncoder.encode(request.getPassword());
         User user = UserMapper.createUserWithPassword(request, encodedPassword);
         User savedUser = userRepository.save(user);
+        
+        // Send welcome email to the new staff member
+        try {
+            staffNotificationService.sendStaffWelcomeEmail(
+                savedUser.getEmail(),
+                savedUser.getFirstName(),
+                savedUser.getLastName(),
+                savedUser.getRole(),
+                plainPassword
+            );
+        } catch (Exception e) {
+            // Log but don't fail the user creation if email fails
+            System.err.println("Failed to send welcome email to " + savedUser.getEmail() + ": " + e.getMessage());
+        }
         
         return UserMapper.toResponse(savedUser);
     }
@@ -280,6 +301,12 @@ public class UserServiceImpl implements UserService {
         if (request.getRole() != null && request.getRole() != UserRole.CUSTOMER) {
             user.setRole(request.getRole());
         }
+        if (request.getStatus() != null) {
+            user.setStatus(request.getStatus());
+        }
+        if (request.getTwoFactorEnabled() != null) {
+            user.setTwoFactorEnabled(request.getTwoFactorEnabled());
+        }
         
         user.setUpdatedAt(LocalDateTime.now());
         User updatedUser = userRepository.save(user);
@@ -294,15 +321,10 @@ public class UserServiceImpl implements UserService {
         
         // Validate updater has permission
         if (!updatedBy.canManageStaff()) {
-            throw new ValidationException("Insufficient permissions to update staff password");
+            throw new ValidationException("Insufficient permissions to update password");
         }
         
-        // Validate it's a staff member
-        if (user.getRole() == UserRole.CUSTOMER) {
-            throw new ValidationException("Cannot update customer password via staff management");
-        }
-        
-        // Update password
+        // Update password (works for both customers and staff)
         user.setPassword(passwordEncoder.encode(newPassword));
         user.setUpdatedAt(LocalDateTime.now());
         userRepository.save(user);
@@ -320,9 +342,9 @@ public class UserServiceImpl implements UserService {
             throw new ValidationException("Insufficient permissions to delete user");
         }
         
-        // Validate it's a staff member
+        // Prevent deleting customers - they should only be soft deleted
         if (user.getRole() == UserRole.CUSTOMER) {
-            throw new ValidationException("Cannot delete customers via staff management");
+            throw new ValidationException("Customers cannot be permanently deleted. Use soft delete instead.");
         }
         
         // Prevent deleting own account
@@ -330,7 +352,7 @@ public class UserServiceImpl implements UserService {
             throw new ValidationException("Cannot delete your own account");
         }
         
-        // Hard delete from database
+        // Hard delete from database - this permanently removes the staff record
         userRepository.delete(user);
         return true;
     }

@@ -12,10 +12,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
     <style>
-        /* CSS Variables */
+        /* CSS Variables - Navy Blue Theme */
         :root {
-            --primary: #1e40af;
-            --secondary: #3b82f6;
+            --primary: #0f3460;
+            --primary-light: #16213e;
+            --secondary: #1e5f8c;
+            --accent: #4a90e2;
+            --accent-light: #5ca9fb;
             --success: #10b981;
             --warning: #f59e0b;
             --danger: #ef4444;
@@ -37,22 +40,50 @@
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-image: 
+                linear-gradient(135deg, 
+                    rgba(15, 52, 96, 0.95) 0%, 
+                    rgba(10, 37, 64, 0.92) 50%,
+                    rgba(22, 33, 62, 0.95) 100%
+                ),
+                url('/images/banking/Background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 80%, rgba(74, 144, 226, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(92, 169, 251, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
         }
         
         .auth-container {
-            background: var(--white);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
             border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-lg);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
             overflow: hidden;
             width: 100%;
             max-width: 450px;
             animation: fadeInUp 0.6s ease-out;
+            position: relative;
+            z-index: 1;
         }
 
         @keyframes fadeInUp {
@@ -67,10 +98,29 @@
         }
         
         .auth-card-header {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            background: linear-gradient(135deg, #0f3460 0%, #1e5f8c 50%, #4a90e2 100%);
             color: var(--white);
             padding: 2rem;
             text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-card-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 0.8; }
         }
         
         .banking-logo {
@@ -213,7 +263,7 @@
         /* Buttons */
         .login-btn {
             width: 100%;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            background: linear-gradient(135deg, #0f3460 0%, #1e5f8c 50%, #4a90e2 100%);
             color: var(--white);
             border: none;
             padding: 1rem 1.5rem;
@@ -226,12 +276,31 @@
             align-items: center;
             justify-content: center;
             gap: 0.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .login-btn:hover:not(:disabled)::before {
+            width: 300px;
+            height: 300px;
         }
 
         .login-btn:hover:not(:disabled) {
-            background: linear-gradient(135degrees, #1e3a8a, #2563eb);
-            transform: translateY(-1px);
-            box-shadow: 0 8px 20px rgba(30, 64, 175, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(15, 52, 96, 0.4);
         }
 
         .login-btn:disabled {
@@ -457,11 +526,11 @@
                 const formData = new FormData(this);
                 const loginData = {
                     email: formData.get('email'),
-                    password: formData.get('password'),
-                    rememberMe: formData.get('rememberMe') === 'on'
+                    password: formData.get('password')
                 };
 
-                const response = await fetch('/api/auth/login', {
+                // Use customer login endpoint with OTP flow
+                const response = await fetch('/api/auth/customer/login', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -472,18 +541,21 @@
                 const result = await response.json();
 
                 if (result.success) {
-                    // Check if user is a customer
-                    if (result.data.role === 'CUSTOMER') {
-                        showMessage('✅ Login successful! Redirecting to your dashboard...', 'success');
+                    if (result.requiresOtp) {
+                        // OTP required - store credentials and redirect to OTP verification
+                        sessionStorage.setItem('otpEmail', loginData.email);
+                        sessionStorage.setItem('otpPassword', loginData.password);
+                        
+                        showMessage('✅ OTP sent to your email! Redirecting...', 'success');
                         setTimeout(() => {
-                            window.location.href = '/customer/dashboard';
+                            window.location.href = '/auth/verify-otp';
                         }, 1500);
                     } else {
-                        // Not a customer - redirect to staff login
-                        showMessage('⚠️ Please use Staff Portal for your login', 'warning');
+                        // No OTP required (shouldn't happen for customers, but handle it)
+                        showMessage('✅ Login successful! Redirecting to your dashboard...', 'success');
                         setTimeout(() => {
-                            window.location.href = '/staff/login';
-                        }, 2000);
+                            window.location.href = result.redirectUrl || '/customer/dashboard';
+                        }, 1500);
                     }
                 } else {
                     showMessage('❌ ' + (result.message || 'Login failed'), 'error');
