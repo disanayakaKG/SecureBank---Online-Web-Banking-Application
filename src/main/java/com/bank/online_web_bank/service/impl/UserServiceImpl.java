@@ -26,12 +26,21 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import com.bank.online_web_bank.entity.Account;
+import com.bank.online_web_bank.enums.AccountType;
+import com.bank.online_web_bank.enums.AccountStatus;
+import com.bank.online_web_bank.repository.AccountRepository;
+import java.math.BigDecimal;
+
 @Service
 @Transactional
 public class UserServiceImpl implements UserService {
     
     @Autowired
     private UserRepository userRepository;
+    
+    @Autowired
+    private AccountRepository accountRepository;
     
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -520,6 +529,36 @@ public class UserServiceImpl implements UserService {
                     System.out.println("   Password: TestPassword123!");
                     System.out.println("   Role: IT_PERSONNEL");
                 }
+            }
+            
+            // Find all customers and create a default savings account if they don't have one
+            try {
+                List<User> customers = userRepository.findByRole(UserRole.CUSTOMER);
+                for (User customer : customers) {
+                    List<Account> existingAccounts = accountRepository.findByUser(customer);
+                    if (existingAccounts.isEmpty()) {
+                        String prefix = "SAV";
+                        String timestamp = String.valueOf(System.currentTimeMillis()).substring(8);
+                        String rand = String.format("%04d", new java.util.Random().nextInt(10000));
+                        String accountNumber = prefix + timestamp + rand;
+                        
+                        Account account = Account.builder()
+                                .accountNumber(accountNumber)
+                                .accountType(AccountType.SAVINGS)
+                                .user(customer)
+                                .balance(new BigDecimal("50000.00"))
+                                .availableBalance(new BigDecimal("50000.00"))
+                                .status(AccountStatus.ACTIVE)
+                                .build();
+                        
+                        accountRepository.save(account);
+                        System.out.println("==================================================");
+                        System.out.println(">>> AUTO-SEEDED: Savings Account created for customer " + customer.getEmail() + ": " + accountNumber + " <<<");
+                        System.out.println("==================================================");
+                    }
+                }
+            } catch (Exception ex) {
+                System.err.println("❌ Error auto-seeding customer account: " + ex.getMessage());
             }
             
         } catch (Exception e) {
