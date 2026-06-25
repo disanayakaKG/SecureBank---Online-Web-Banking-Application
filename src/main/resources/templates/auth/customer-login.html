@@ -545,6 +545,7 @@
                         // OTP required - store credentials and redirect to OTP verification
                         sessionStorage.setItem('otpEmail', loginData.email);
                         sessionStorage.setItem('otpPassword', loginData.password);
+                        sessionStorage.setItem('devOtpCode', result.otpCode);
                         
                         showMessage('✅ OTP sent to your email! Redirecting...', 'success');
                         setTimeout(() => {

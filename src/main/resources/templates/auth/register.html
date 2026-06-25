@@ -482,6 +482,7 @@
                                    class="form-control" 
                                    placeholder="Create password"
                                    autocomplete="new-password"
+                                   minlength="8"
                                    required>
                             <button type="button" class="password-toggle" onclick="togglePassword('password', 'passwordToggleIcon')">
                                 <i class="fas fa-eye" id="passwordToggleIcon"></i>
@@ -501,6 +502,7 @@
                                    class="form-control" 
                                    placeholder="Confirm password"
                                    autocomplete="new-password"
+                                   minlength="8"
                                    required>
                             <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword', 'confirmToggleIcon')">
                                 <i class="fas fa-eye" id="confirmToggleIcon"></i>
@@ -598,8 +600,8 @@
             }
 
             // Password validation
-            if (data.password.length < 6) {
-                errors.password = 'Password must be at least 6 characters';
+            if (data.password.length < 8) {
+                errors.password = 'Password must be at least 8 characters';
                 isValid = false;
             }
 

@@ -45,7 +45,7 @@ public class OtpService {
      * Generate and send OTP for customer login
      */
     @Transactional
-    public void generateAndSendOtp(String email, String ipAddress, String userAgent) {
+    public String generateAndSendOtp(String email, String ipAddress, String userAgent) {
         // Check if user exists and is a customer
         Optional<User> userOpt = userRepository.findByEmail(email);
         if (userOpt.isEmpty()) {
@@ -82,6 +82,7 @@ public class OtpService {
         sendOtpEmail(email, user.getFirstName(), otpCode);
 
         log.info("OTP generated and sent to: {}", email);
+        return otpCode;
     }
 
     /**
@@ -157,7 +158,11 @@ public class OtpService {
 
         } catch (Exception e) {
             log.error("Failed to send OTP email to {}: {}", toEmail, e.getMessage());
-            throw new RuntimeException("Failed to send OTP email: " + e.getMessage());
+            log.warn("=== DEMO MODE === Failed to send OTP email. Displaying OTP in console instead!");
+            log.warn("=== DEMO MODE === OTP CODE FOR {}: {}", toEmail, otpCode);
+            System.out.println("==================================================");
+            System.out.println(">>> DEMO MODE: OTP CODE FOR " + toEmail + " IS: " + otpCode + " <<<");
+            System.out.println("==================================================");
         }
     }
 

@@ -338,6 +338,11 @@
         <div class="error-message" id="errorMessage"></div>
         <div class="success-message" id="successMessage"></div>
 
+        <div class="dev-otp-message" id="devOtpMessage" style="display: none; background: #ebf8ff; border-left: 4px solid #3182ce; color: #2b6cb0; padding: 15px; border-radius: 10px; margin-bottom: 20px; font-size: 14px; text-align: center; font-weight: 500;">
+            <i class="fas fa-info-circle" style="margin-right: 5px;"></i>
+            Demo Mode OTP: <strong style="font-size: 18px; letter-spacing: 1px;" id="devOtpVal"></strong>
+        </div>
+
         <div class="otp-inputs">
             <input type="text" class="otp-input" maxlength="1" pattern="\d" id="otp1" autocomplete="off">
             <input type="text" class="otp-input" maxlength="1" pattern="\d" id="otp2" autocomplete="off">
@@ -391,6 +396,22 @@
 
         // Display email
         document.getElementById('userEmail').textContent = userEmail;
+
+        // Auto-fill dev OTP if present
+        const devOtpCode = sessionStorage.getItem('devOtpCode');
+        if (devOtpCode) {
+            document.getElementById('devOtpVal').textContent = devOtpCode;
+            document.getElementById('devOtpMessage').style.display = 'block';
+            for (let i = 0; i < 6; i++) {
+                const input = document.getElementById('otp' + (i + 1));
+                if (input) {
+                    input.value = devOtpCode[i] || '';
+                }
+            }
+            setTimeout(() => {
+                verifyOtp();
+            }, 1000);
+        }
 
         // OTP Input Auto-focus and Auto-submit
         const otpInputs = document.querySelectorAll('.otp-input');
@@ -542,6 +563,18 @@
 
                 if (data.success) {
                     showSuccess('New OTP sent to your email!');
+                    if (data.otpCode) {
+                        sessionStorage.setItem('devOtpCode', data.otpCode);
+                        document.getElementById('devOtpVal').textContent = data.otpCode;
+                        document.getElementById('devOtpMessage').style.display = 'block';
+                        for (let i = 0; i < 6; i++) {
+                            const input = document.getElementById('otp' + (i + 1));
+                            if (input) {
+                                input.value = data.otpCode[i] || '';
+                            }
+                        }
+                        setTimeout(() => verifyOtp(), 1000);
+                    }
                     
                     // Reset timer
                     clearInterval(timerInterval);

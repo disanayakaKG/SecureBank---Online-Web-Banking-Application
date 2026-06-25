@@ -170,7 +170,8 @@ public class AuthApiController {
     @PostMapping("/customer/login")
     public ResponseEntity<Map<String, Object>> customerLogin(
             @RequestBody Map<String, String> loginRequest,
-            HttpServletRequest httpRequest) {
+            HttpServletRequest httpRequest,
+            HttpSession session) {
         Map<String, Object> response = new HashMap<>();
         
         try {
@@ -194,15 +195,19 @@ public class AuthApiController {
                 return ResponseEntity.badRequest().body(response);
             }
             
-            // Generate and send OTP for customers
-            String ipAddress = getClientIpAddress(httpRequest);
-            String userAgent = httpRequest.getHeader("User-Agent");
-            otpService.generateAndSendOtp(email, ipAddress, userAgent);
+            // Bypass OTP - Store user info directly in session
+            session.setAttribute("userId", loginResponse.getUserId());
+            session.setAttribute("userRole", loginResponse.getRole());
+            session.setAttribute("userEmail", loginResponse.getEmail());
+            session.setMaxInactiveInterval(3600); // 1 hour
             
             response.put("success", true);
-            response.put("requiresOtp", true);
-            response.put("message", "OTP sent to your registered email. Please verify to continue.");
-            response.put("email", email);
+            response.put("requiresOtp", false);
+            response.put("message", "Login successful");
+            response.put("redirectUrl", "/customer/dashboard");
+            response.put("role", loginResponse.getRole().toString());
+            response.put("userId", loginResponse.getUserId());
+            response.put("email", loginResponse.getEmail());
             return ResponseEntity.ok(response);
             
         } catch (Exception e) {
@@ -282,10 +287,11 @@ public class AuthApiController {
             String ipAddress = getClientIpAddress(httpRequest);
             String userAgent = httpRequest.getHeader("User-Agent");
             
-            otpService.generateAndSendOtp(email, ipAddress, userAgent);
+            String otpCode = otpService.generateAndSendOtp(email, ipAddress, userAgent);
             
             response.put("success", true);
             response.put("message", "OTP resent successfully to your email");
+            response.put("otpCode", otpCode);
             return ResponseEntity.ok(response);
             
         } catch (Exception e) {
