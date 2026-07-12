@@ -86,8 +86,11 @@ public class CustomerApiController {
     private BeneficiaryService beneficiaryService;
     
     @Autowired
-    private TransactionRepository transactionRepository;
+    private com.bank.online_web_bank.service.AccountRequestService accountRequestService;
     
+    @Autowired
+    private TransactionRepository transactionRepository;
+
     // ========== PROFILE MANAGEMENT ==========
     
     /**
@@ -369,6 +372,81 @@ public class CustomerApiController {
                 ApiResponse.<Map<String, Object>>builder()
                     .success(false)
                     .message("Failed to retrieve balance")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+    
+    // ========== ACCOUNT OPENING REQUESTS ==========
+
+    /**
+     * Submit Account Opening Request
+     * POST /api/customer/accounts/requests
+     */
+    @PostMapping("/accounts/requests")
+    public ResponseEntity<ApiResponse<com.bank.online_web_bank.dto.response.AccountRequestResponse>> createAccountRequest(
+            @Valid @RequestBody com.bank.online_web_bank.dto.request.AccountRequestCreate request,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            Long userId = validateCustomerSession(session);
+            log.info("Creating account request for user: {}", userId);
+            
+            com.bank.online_web_bank.dto.response.AccountRequestResponse response = 
+                accountRequestService.createRequest(userId, request);
+            
+            return ResponseEntity.ok(
+                ApiResponse.<com.bank.online_web_bank.dto.response.AccountRequestResponse>builder()
+                    .success(true)
+                    .message("Account request submitted successfully")
+                    .data(response)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        } catch (Exception e) {
+            log.error("Create account request failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<com.bank.online_web_bank.dto.response.AccountRequestResponse>builder()
+                    .success(false)
+                    .message("Failed to submit account request")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+
+    /**
+     * Get Customer Account Requests
+     * GET /api/customer/accounts/requests
+     */
+    @GetMapping("/accounts/requests")
+    public ResponseEntity<ApiResponse<List<com.bank.online_web_bank.dto.response.AccountRequestResponse>>> getAccountRequests(
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            Long userId = validateCustomerSession(session);
+            log.info("Getting account requests for user: {}", userId);
+            
+            List<com.bank.online_web_bank.dto.response.AccountRequestResponse> response = 
+                accountRequestService.getCustomerRequests(userId);
+            
+            return ResponseEntity.ok(
+                ApiResponse.<List<com.bank.online_web_bank.dto.response.AccountRequestResponse>>builder()
+                    .success(true)
+                    .message("Account requests retrieved successfully")
+                    .data(response)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        } catch (Exception e) {
+            log.error("Get account requests failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<List<com.bank.online_web_bank.dto.response.AccountRequestResponse>>builder()
+                    .success(false)
+                    .message("Failed to retrieve account requests")
                     .errorDetails(e.getMessage())
                     .path(httpRequest.getRequestURI())
                     .build()

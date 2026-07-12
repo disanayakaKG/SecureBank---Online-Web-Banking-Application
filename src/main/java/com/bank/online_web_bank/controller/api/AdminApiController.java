@@ -57,6 +57,9 @@ public class AdminApiController {
     @Autowired
     private com.bank.online_web_bank.service.CustomerSettingsService customerSettingsService;
     
+    @Autowired
+    private com.bank.online_web_bank.service.AccountRequestService accountRequestService;
+    
     // ========== ADMIN DASHBOARD ==========
     
     @GetMapping("/dashboard")
@@ -782,5 +785,249 @@ public class AdminApiController {
         report.put("failedLoginAttempts", 5);
         report.put("generatedAt", LocalDateTime.now());
         return report;
+    }
+
+    // ========== TRANSACTION LIMIT MANAGEMENT ==========
+    
+    @GetMapping("/limit-requests")
+    public ResponseEntity<ApiResponse<List<com.bank.online_web_bank.dto.response.CustomerSettingsResponse>>> getPendingLimitRequests(
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            validateAdminSession(session);
+            
+            List<com.bank.online_web_bank.dto.response.CustomerSettingsResponse> pendingRequests = 
+                customerSettingsService.getPendingLimitRequests();
+            
+            return ResponseEntity.ok(
+                ApiResponse.<List<com.bank.online_web_bank.dto.response.CustomerSettingsResponse>>builder()
+                    .success(true)
+                    .message("Pending limit requests retrieved successfully")
+                    .data(pendingRequests)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("Get pending limit requests failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<List<com.bank.online_web_bank.dto.response.CustomerSettingsResponse>>builder()
+                    .success(false)
+                    .message("Failed to retrieve pending limit requests")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+    
+    @PutMapping("/limit-requests/{settingsId}/approve")
+    public ResponseEntity<ApiResponse<com.bank.online_web_bank.dto.response.CustomerSettingsResponse>> approveLimitRequest(
+            @PathVariable Long settingsId,
+            @RequestParam(required = false) String comments,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            Long adminUserId = validateAdminSession(session);
+            User adminUser = userService.getUserEntityById(adminUserId);
+            
+            log.info("Limit request approval by admin: {} for settings: {}", adminUserId, settingsId);
+            
+            com.bank.online_web_bank.dto.response.CustomerSettingsResponse approvedRequest = 
+                customerSettingsService.approveLimitUpdate(settingsId, adminUser, comments);
+            
+            auditLogService.createAuditLog(
+                adminUser,
+                "APPROVE_LIMIT_REQUEST",
+                "Admin approved limit request for settings " + settingsId + ". Comments: " + comments,
+                null
+            );
+            
+            return ResponseEntity.ok(
+                ApiResponse.<com.bank.online_web_bank.dto.response.CustomerSettingsResponse>builder()
+                    .success(true)
+                    .message("Limit request approved successfully")
+                    .data(approvedRequest)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("Limit request approval failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<com.bank.online_web_bank.dto.response.CustomerSettingsResponse>builder()
+                    .success(false)
+                    .message("Limit request approval failed")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+    
+    @PutMapping("/limit-requests/{settingsId}/reject")
+    public ResponseEntity<ApiResponse<com.bank.online_web_bank.dto.response.CustomerSettingsResponse>> rejectLimitRequest(
+            @PathVariable Long settingsId,
+            @RequestParam(required = false) String comments,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            Long adminUserId = validateAdminSession(session);
+            User adminUser = userService.getUserEntityById(adminUserId);
+            
+            log.info("Limit request rejection by admin: {} for settings: {}", adminUserId, settingsId);
+            
+            com.bank.online_web_bank.dto.response.CustomerSettingsResponse rejectedRequest = 
+                customerSettingsService.rejectLimitUpdate(settingsId, adminUser, comments);
+            
+            auditLogService.createAuditLog(
+                adminUser,
+                "REJECT_LIMIT_REQUEST",
+                "Admin rejected limit request for settings " + settingsId + ". Comments: " + comments,
+                null
+            );
+            
+            return ResponseEntity.ok(
+                ApiResponse.<com.bank.online_web_bank.dto.response.CustomerSettingsResponse>builder()
+                    .success(true)
+                    .message("Limit request rejected successfully")
+                    .data(rejectedRequest)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("Limit request rejection failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<com.bank.online_web_bank.dto.response.CustomerSettingsResponse>builder()
+                    .success(false)
+                    .message("Limit request rejection failed")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+
+    // ========== ACCOUNT OPENING REQUESTS MANAGEMENT ==========
+
+    @GetMapping("/accounts/requests/pending")
+    public ResponseEntity<ApiResponse<List<com.bank.online_web_bank.dto.response.AccountRequestResponse>>> getPendingAccountRequests(
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            validateAdminSession(session);
+            
+            List<com.bank.online_web_bank.dto.response.AccountRequestResponse> pendingRequests = 
+                accountRequestService.getPendingRequests();
+            
+            return ResponseEntity.ok(
+                ApiResponse.<List<com.bank.online_web_bank.dto.response.AccountRequestResponse>>builder()
+                    .success(true)
+                    .message("Pending account requests retrieved successfully")
+                    .data(pendingRequests)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("Get pending account requests failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<List<com.bank.online_web_bank.dto.response.AccountRequestResponse>>builder()
+                    .success(false)
+                    .message("Failed to retrieve pending account requests")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+    
+    @PutMapping("/accounts/requests/{requestId}/approve")
+    public ResponseEntity<ApiResponse<com.bank.online_web_bank.dto.response.AccountRequestResponse>> approveAccountRequest(
+            @PathVariable Long requestId,
+            @RequestParam(required = false) String comments,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            Long adminUserId = validateAdminSession(session);
+            User adminUser = userService.getUserEntityById(adminUserId);
+            
+            log.info("Account request approval by admin: {} for request: {}", adminUserId, requestId);
+            
+            com.bank.online_web_bank.dto.response.AccountRequestResponse approved = 
+                accountRequestService.approveRequest(requestId, comments, adminUser);
+            
+            auditLogService.createAuditLog(
+                adminUser,
+                "APPROVE_ACCOUNT_REQUEST",
+                "Admin approved account opening request: " + requestId + ". Comments: " + comments,
+                null
+            );
+            
+            return ResponseEntity.ok(
+                ApiResponse.<com.bank.online_web_bank.dto.response.AccountRequestResponse>builder()
+                    .success(true)
+                    .message("Account request approved successfully")
+                    .data(approved)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("Account request approval failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<com.bank.online_web_bank.dto.response.AccountRequestResponse>builder()
+                    .success(false)
+                    .message("Account request approval failed")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
+    }
+    
+    @PutMapping("/accounts/requests/{requestId}/reject")
+    public ResponseEntity<ApiResponse<com.bank.online_web_bank.dto.response.AccountRequestResponse>> rejectAccountRequest(
+            @PathVariable Long requestId,
+            @RequestParam(required = false) String comments,
+            HttpServletRequest httpRequest,
+            HttpSession session) {
+        try {
+            Long adminUserId = validateAdminSession(session);
+            User adminUser = userService.getUserEntityById(adminUserId);
+            
+            log.info("Account request rejection by admin: {} for request: {}", adminUserId, requestId);
+            
+            com.bank.online_web_bank.dto.response.AccountRequestResponse rejected = 
+                accountRequestService.rejectRequest(requestId, comments, adminUser);
+            
+            auditLogService.createAuditLog(
+                adminUser,
+                "REJECT_ACCOUNT_REQUEST",
+                "Admin rejected account opening request: " + requestId + ". Comments: " + comments,
+                null
+            );
+            
+            return ResponseEntity.ok(
+                ApiResponse.<com.bank.online_web_bank.dto.response.AccountRequestResponse>builder()
+                    .success(true)
+                    .message("Account request rejected successfully")
+                    .data(rejected)
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+            
+        } catch (Exception e) {
+            log.error("Account request rejection failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(
+                ApiResponse.<com.bank.online_web_bank.dto.response.AccountRequestResponse>builder()
+                    .success(false)
+                    .message("Account request rejection failed")
+                    .errorDetails(e.getMessage())
+                    .path(httpRequest.getRequestURI())
+                    .build()
+            );
+        }
     }
 }

@@ -1,16 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register - Sri Lanka Banking</title>
-    
+
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
+
     <style>
         /* CSS Variables - Navy Blue Theme */
         :root {
@@ -40,12 +41,11 @@
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-image: 
-                linear-gradient(135deg, 
-                    rgba(15, 52, 96, 0.95) 0%, 
+            background-image:
+                linear-gradient(135deg,
+                    rgba(15, 52, 96, 0.95) 0%,
                     rgba(10, 37, 64, 0.92) 50%,
-                    rgba(22, 33, 62, 0.95) 100%
-                ),
+                    rgba(22, 33, 62, 0.95) 100%),
                 url('/images/banking/Background.jpg');
             background-size: cover;
             background-position: center;
@@ -67,11 +67,11 @@
             width: 100%;
             height: 100%;
             background: radial-gradient(circle at 20% 80%, rgba(74, 144, 226, 0.1) 0%, transparent 50%),
-                        radial-gradient(circle at 80% 20%, rgba(92, 169, 251, 0.1) 0%, transparent 50%);
+                radial-gradient(circle at 80% 20%, rgba(92, 169, 251, 0.1) 0%, transparent 50%);
             pointer-events: none;
             z-index: 0;
         }
-        
+
         .auth-container {
             background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(10px);
@@ -91,12 +91,13 @@
                 opacity: 0;
                 transform: translateY(30px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
             }
         }
-        
+
         .auth-card-header {
             background: linear-gradient(135deg, #0f3460 0%, #1e5f8c 50%, #4a90e2 100%);
             color: var(--white);
@@ -119,10 +120,19 @@
         }
 
         @keyframes pulse {
-            0%, 100% { transform: scale(1); opacity: 0.5; }
-            50% { transform: scale(1.2); opacity: 0.8; }
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.5;
+            }
+
+            50% {
+                transform: scale(1.2);
+                opacity: 0.8;
+            }
         }
-        
+
         .banking-logo {
             display: flex;
             align-items: center;
@@ -135,20 +145,20 @@
             font-size: 2rem;
             color: var(--white);
         }
-        
+
         .banking-logo h1 {
             font-size: 1.75rem;
             font-weight: 700;
             margin: 0;
         }
-        
+
         .auth-subtitle {
             opacity: 0.9;
             margin: 0.5rem 0 0 0;
             font-size: 0.95rem;
             font-weight: 400;
         }
-        
+
         .auth-body {
             padding: 2rem;
         }
@@ -312,7 +322,9 @@
         }
 
         @keyframes spin {
-            to { transform: rotate(360deg); }
+            to {
+                transform: rotate(360deg);
+            }
         }
 
         /* Auth Links */
@@ -354,12 +366,12 @@
                 margin: 10px;
                 max-width: none;
             }
-            
+
             .auth-card-header,
             .auth-body {
                 padding: 1.5rem;
             }
-            
+
             .banking-logo h1 {
                 font-size: 1.5rem;
             }
@@ -389,12 +401,8 @@
                         <label for="firstName" class="form-label">
                             <i class="fas fa-user"></i> First Name
                         </label>
-                        <input type="text" 
-                               id="firstName" 
-                               name="firstName" 
-                               class="form-control" 
-                               placeholder="First name"
-                               required>
+                        <input type="text" id="firstName" name="firstName" class="form-control" placeholder="First name"
+                            required>
                         <div class="form-error" id="firstNameError"></div>
                     </div>
 
@@ -402,12 +410,8 @@
                         <label for="lastName" class="form-label">
                             <i class="fas fa-user"></i> Last Name
                         </label>
-                        <input type="text" 
-                               id="lastName" 
-                               name="lastName" 
-                               class="form-control" 
-                               placeholder="Last name"
-                               required>
+                        <input type="text" id="lastName" name="lastName" class="form-control" placeholder="Last name"
+                            required>
                         <div class="form-error" id="lastNameError"></div>
                     </div>
                 </div>
@@ -417,13 +421,8 @@
                     <label for="email" class="form-label">
                         <i class="fas fa-envelope"></i> Email Address
                     </label>
-                    <input type="email" 
-                           id="email" 
-                           name="email" 
-                           class="form-control" 
-                           placeholder="Enter your email address"
-                           autocomplete="username"
-                           required>
+                    <input type="email" id="email" name="email" class="form-control"
+                        placeholder="Enter your email address" autocomplete="username" required>
                     <div class="form-error" id="emailError"></div>
                 </div>
 
@@ -432,12 +431,7 @@
                     <label for="phone" class="form-label">
                         <i class="fas fa-phone"></i> Phone Number
                     </label>
-                    <input type="tel" 
-                           id="phone" 
-                           name="phone" 
-                           class="form-control" 
-                           placeholder="0771234567"
-                           required>
+                    <input type="tel" id="phone" name="phone" class="form-control" placeholder="0771234567" required>
                     <div class="form-error" id="phoneError"></div>
                 </div>
 
@@ -446,12 +440,8 @@
                     <label for="nicPassport" class="form-label">
                         <i class="fas fa-id-card"></i> NIC/Passport Number
                     </label>
-                    <input type="text" 
-                           id="nicPassport" 
-                           name="nicPassport" 
-                           class="form-control" 
-                           placeholder="123456789V or A1234567"
-                           required>
+                    <input type="text" id="nicPassport" name="nicPassport" class="form-control"
+                        placeholder="123456789V or A1234567" required>
                     <div class="form-error" id="nicPassportError"></div>
                 </div>
 
@@ -460,12 +450,8 @@
                     <label for="address" class="form-label">
                         <i class="fas fa-map-marker-alt"></i> Address
                     </label>
-                    <textarea id="address" 
-                              name="address" 
-                              class="form-control" 
-                              placeholder="Enter your residential address"
-                              rows="3"
-                              required></textarea>
+                    <textarea id="address" name="address" class="form-control"
+                        placeholder="Enter your residential address" rows="3" required></textarea>
                     <div class="form-error" id="addressError"></div>
                 </div>
 
@@ -476,15 +462,10 @@
                             <i class="fas fa-lock"></i> Password
                         </label>
                         <div class="password-input-wrapper">
-                            <input type="password" 
-                                   id="password" 
-                                   name="password" 
-                                   class="form-control" 
-                                   placeholder="Create password"
-                                   autocomplete="new-password"
-                                   minlength="8"
-                                   required>
-                            <button type="button" class="password-toggle" onclick="togglePassword('password', 'passwordToggleIcon')">
+                            <input type="password" id="password" name="password" class="form-control"
+                                placeholder="Create password" autocomplete="new-password" minlength="8" required>
+                            <button type="button" class="password-toggle"
+                                onclick="togglePassword('password', 'passwordToggleIcon')">
                                 <i class="fas fa-eye" id="passwordToggleIcon"></i>
                             </button>
                         </div>
@@ -496,15 +477,10 @@
                             <i class="fas fa-lock"></i> Confirm Password
                         </label>
                         <div class="password-input-wrapper">
-                            <input type="password" 
-                                   id="confirmPassword" 
-                                   name="confirmPassword" 
-                                   class="form-control" 
-                                   placeholder="Confirm password"
-                                   autocomplete="new-password"
-                                   minlength="8"
-                                   required>
-                            <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword', 'confirmToggleIcon')">
+                            <input type="password" id="confirmPassword" name="confirmPassword" class="form-control"
+                                placeholder="Confirm password" autocomplete="new-password" minlength="8" required>
+                            <button type="button" class="password-toggle"
+                                onclick="togglePassword('confirmPassword', 'confirmToggleIcon')">
                                 <i class="fas fa-eye" id="confirmToggleIcon"></i>
                             </button>
                         </div>
@@ -521,8 +497,8 @@
 
             <!-- Terms -->
             <div class="terms-text">
-                By creating an account, you agree to our 
-                <a href="/terms">Terms of Service</a> and 
+                By creating an account, you agree to our
+                <a href="/terms">Terms of Service</a> and
                 <a href="/privacy">Privacy Policy</a>
             </div>
 
@@ -539,7 +515,7 @@
         function togglePassword(fieldId, iconId) {
             const passwordField = document.getElementById(fieldId);
             const toggleIcon = document.getElementById(iconId);
-            
+
             if (passwordField.type === 'password') {
                 passwordField.type = 'text';
                 toggleIcon.classList.remove('fa-eye');
@@ -632,21 +608,21 @@
         }
 
         // Form submission handler
-        document.getElementById('registrationForm').addEventListener('submit', async function(e) {
+        document.getElementById('registrationForm').addEventListener('submit', async function (e) {
             e.preventDefault();
-            
+
             if (!validateForm()) {
                 return;
             }
 
             const registerBtn = document.getElementById('registerBtn');
             const originalText = registerBtn.innerHTML;
-            
+
             // Show loading state
             registerBtn.classList.add('loading');
             registerBtn.disabled = true;
             registerBtn.innerHTML = '<span class="btn-loading-spinner"></span>Creating Account...';
-            
+
             try {
                 const formData = new FormData(this);
                 const registrationData = {
@@ -675,7 +651,7 @@
                         window.location.href = '/login?message=Account created successfully';
                     }, 2000);
                 } else {
-                    showMessage('❌ ' + (result.message || 'Registration failed'), 'error');
+                    showMessage('❌ ' + (result.message || 'Registration failed') + (result.errorDetails ? ': ' + result.errorDetails : ''), 'error');
                 }
             } catch (error) {
                 console.error('Registration error:', error);
@@ -691,21 +667,21 @@
         // Message display function
         function showMessage(message, type) {
             const messagesContainer = document.getElementById('messages');
-            
+
             // Remove existing messages
             messagesContainer.innerHTML = '';
-            
+
             // Create new message
             const messageDiv = document.createElement('div');
             messageDiv.className = `alert alert-${type}`;
-            
+
             const icon = type === 'success' ? 'check-circle' : 'times-circle';
-            
+
             messageDiv.innerHTML = `<i class="fas fa-${icon}"></i><span>${message}</span>`;
-            
+
             // Insert message
             messagesContainer.appendChild(messageDiv);
-            
+
             // Auto-remove after 5 seconds
             setTimeout(() => {
                 if (messageDiv.parentNode) {
@@ -715,11 +691,12 @@
         }
 
         // Real-time validation
-        document.getElementById('registrationForm').addEventListener('input', function(e) {
+        document.getElementById('registrationForm').addEventListener('input', function (e) {
             if (e.target.tagName === 'INPUT') {
                 validateForm();
             }
         });
     </script>
 </body>
+
 </html>

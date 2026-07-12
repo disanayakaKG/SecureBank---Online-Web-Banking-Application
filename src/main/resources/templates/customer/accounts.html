@@ -52,21 +52,80 @@
     </nav>
 
     <div class="container">
-        <div class="page-header">
-            <h1 class="page-title"><i class="fas fa-credit-card"></i>My Accounts</h1>
-            <p style="color: var(--gray-600);">View and manage all your banking accounts</p>
+        <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h1 class="page-title"><i class="fas fa-credit-card"></i>My Accounts</h1>
+                <p style="color: var(--gray-600);">View and manage all your banking accounts</p>
+            </div>
+            <button onclick="openRequestModal()" style="background: var(--primary); color: var(--white); border: none; padding: 0.75rem 1.5rem; border-radius: var(--radius); cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; transition: background 0.2s;">
+                <i class="fas fa-plus"></i> Request New Account
+            </button>
         </div>
 
         <div id="accountsContainer">
             <div class="loading" id="loadingIndicator"><i class="fas fa-spinner fa-spin" style="font-size: 2rem;"></i><p>Loading accounts...</p></div>
             <div class="accounts-grid" id="accountsList" style="display: none;"></div>
         </div>
+
+        <!-- Submitted Requests -->
+        <div style="margin-top: 3rem; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); padding: 2rem; border-radius: var(--radius-lg); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.2);">
+            <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-history" style="color: var(--secondary);"></i> Submitted Account Requests
+            </h2>
+            <div id="requestsListContainer">
+                <p style="color: var(--gray-600);">No requests submitted yet.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Request Modal -->
+    <div id="requestModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; padding: 20px;">
+        <div style="background: white; border-radius: var(--radius-lg); padding: 2rem; max-width: 500px; width: 100%; position: relative; box-shadow: var(--shadow-lg);">
+            <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-wallet" style="color: var(--primary);"></i> Request New Account
+            </h2>
+            <form id="requestForm" onsubmit="submitAccountRequest(event)">
+                <div style="margin-bottom: 1.25rem;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; font-size: 0.9rem;">Account Type</label>
+                    <select id="requestAccountType" required onchange="updateMinDepositMessage()" style="width: 100%; padding: 0.75rem; border: 2px solid var(--border); border-radius: var(--radius); font-size: 1rem; background: white;">
+                        <option value="SAVINGS">Savings Account</option>
+                        <option value="CURRENT">Current Account</option>
+                        <option value="FIXED_DEPOSIT">Fixed Deposit Account</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; font-size: 0.9rem;">Initial Deposit (LKR)</label>
+                    <input type="number" id="requestInitialDeposit" min="0.01" step="0.01" required style="width: 100%; padding: 0.75rem; border: 2px solid var(--border); border-radius: var(--radius); font-size: 1rem;">
+                    <small id="minDepositMsg" style="color: var(--gray-600); display: block; margin-top: 0.25rem; font-size: 0.8rem;"></small>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <button type="button" onclick="closeRequestModal()" style="background: var(--gray-200); color: var(--gray-800); border: none; padding: 0.75rem 1.5rem; border-radius: var(--radius); cursor: pointer; font-weight: 600;">Cancel</button>
+                    <button type="submit" style="background: var(--primary); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: var(--radius); cursor: pointer; font-weight: 600;">Submit Request</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', loadAccounts);
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAccounts();
+            loadSubmittedRequests();
+        });
 
         async function loadAccounts() {
+            // Load user profile details
+            try {
+                const profileResponse = await fetch('/api/customer/profile', { credentials: 'include' });
+                if (profileResponse.ok) {
+                    const profileResult = await profileResponse.json();
+                    if (profileResult.success) {
+                        document.getElementById('userName').textContent = profileResult.data.fullName || profileResult.data.email;
+                    }
+                }
+            } catch (err) {
+                console.error('Error loading profile:', err);
+            }
+
             try {
                 const response = await fetch('/api/customer/accounts', { credentials: 'include' });
                 const result = await response.json();
@@ -97,6 +156,101 @@
             document.getElementById('accountsList').innerHTML = html;
             document.getElementById('accountsList').style.display = 'grid';
             document.getElementById('loadingIndicator').style.display = 'none';
+        }
+
+        function openRequestModal() {
+            document.getElementById('requestModal').style.display = 'flex';
+            updateMinDepositMessage();
+        }
+
+        function closeRequestModal() {
+            document.getElementById('requestModal').style.display = 'none';
+            document.getElementById('requestForm').reset();
+        }
+
+        function updateMinDepositMessage() {
+            const type = document.getElementById('requestAccountType').value;
+            const minMsg = document.getElementById('minDepositMsg');
+            const input = document.getElementById('requestInitialDeposit');
+            
+            let minAmount = 500;
+            if (type === 'CURRENT') minAmount = 1000;
+            else if (type === 'FIXED_DEPOSIT') minAmount = 10000;
+            
+            minMsg.textContent = `Minimum required initial deposit: Rs. ${minAmount.toLocaleString('en-US')}.00`;
+            input.min = minAmount;
+        }
+
+        async function submitAccountRequest(e) {
+            e.preventDefault();
+            const type = document.getElementById('requestAccountType').value;
+            const deposit = document.getElementById('requestInitialDeposit').value;
+
+            try {
+                const response = await fetch('/api/customer/accounts/requests', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ accountType: type, initialDeposit: parseFloat(deposit) })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    alert('✅ Account opening request submitted successfully!');
+                    closeRequestModal();
+                    loadAccounts();
+                    loadSubmittedRequests();
+                } else {
+                    alert('❌ Failed to submit request: ' + (result.errorDetails || result.message));
+                }
+            } catch (error) {
+                console.error('Error submitting request:', error);
+                alert('❌ Error submitting request. Please try again.');
+            }
+        }
+
+        async function loadSubmittedRequests() {
+            try {
+                const response = await fetch('/api/customer/accounts/requests');
+                const result = await response.json();
+                if (result.success && result.data.length > 0) {
+                    const html = `
+                        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                            <thead>
+                                <tr style="border-bottom: 2px solid var(--border); color: var(--gray-600); font-weight: 600;">
+                                    <th style="padding: 0.75rem;">Date</th>
+                                    <th style="padding: 0.75rem;">Account Type</th>
+                                    <th style="padding: 0.75rem;">Initial Deposit</th>
+                                    <th style="padding: 0.75rem;">Status</th>
+                                    <th style="padding: 0.75rem;">Comments</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${result.data.map(req => {
+                                    let statusColor = 'var(--warning)';
+                                    if (req.status === 'APPROVED') statusColor = 'var(--success)';
+                                    else if (req.status === 'REJECTED') statusColor = 'var(--danger)';
+                                    
+                                    const dateStr = new Date(req.createdAt).toLocaleDateString();
+                                    
+                                    return `
+                                        <tr style="border-bottom: 1px solid var(--border);">
+                                            <td style="padding: 0.75rem;">${dateStr}</td>
+                                            <td style="padding: 0.75rem; font-weight: 500;">${req.accountType}</td>
+                                            <td style="padding: 0.75rem;">Rs. ${parseFloat(req.initialDeposit).toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
+                                            <td style="padding: 0.75rem; font-weight: 600; color: ${statusColor};">${req.status}</td>
+                                            <td style="padding: 0.75rem; color: var(--gray-600); font-size: 0.9rem;">${req.adminComments || '-'}</td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                    document.getElementById('requestsListContainer').innerHTML = html;
+                } else {
+                    document.getElementById('requestsListContainer').innerHTML = '<p style="color: var(--gray-600);">No requests submitted yet.</p>';
+                }
+            } catch (error) {
+                console.error('Error loading requests:', error);
+            }
         }
 
         function viewDetails(id) { window.location.href = `/customer/account-details?id=${id}`; }

@@ -439,4 +439,24 @@ public class StaffWebController {
         model.addAttribute("pageTitle", "System Logs - Sri Lanka Banking");
         return "staff/it/logs";
     }
+    
+    /**
+     * IT Limit Requests
+     * GET /staff/it/limit-requests
+     */
+    @GetMapping("/staff/it/limit-requests")
+    public String itLimitRequests(Model model) {
+        model.addAttribute("pageTitle", "Transaction Limit Requests - Sri Lanka Banking");
+        return "staff/it/limit-requests";
+    }
+    
+    /**
+     * IT Account Requests
+     * GET /staff/it/account-requests
+     */
+    @GetMapping("/staff/it/account-requests")
+    public String itAccountRequests(Model model) {
+        model.addAttribute("pageTitle", "Account Opening Requests - Sri Lanka Banking");
+        return "staff/it/account-requests";
+    }
 }
